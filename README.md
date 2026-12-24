@@ -171,3 +171,7 @@ merval/
 ## 🤖 Skill para LLMs
 
 Versionado en el repo como **`SKILL.md`** — la copia instalada en `~/.agents/skills/merval/SKILL.md` es un **symlink** a este archivo (se actualizan juntos). OpenCode lo detecta automáticamente: un agente puede responder consultas de horarios/tarifas del Merval invocando el binario en PATH (`~/.local/bin/merval`).
+
+## 📄 Licencia
+
+[MIT](LICENSE) © [Ninjas.cl](https://ninjas.cl)
