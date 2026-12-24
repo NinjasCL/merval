@@ -19,7 +19,84 @@
       "lat": -33.0393,
       "lng": -71.626,
       "alias": [],
-      "kmDesdePuerto": 0.0
+      "kmDesdePuerto": 0.0,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Discapacidad"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Reclamos"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        }
+      ],
+      "combinaciones": [
+        {
+          "tipo": "Combinaciones",
+          "descripcion": "Combinación con Trolebuses y Ascensores."
+        },
+        {
+          "tipo": "Colectivos",
+          "descripcion": "Lí­nea 9 (Gómez Carreño-Aduana)."
+        },
+        {
+          "tipo": "Buses Interurbanos",
+          "descripcion": "Quillota, La Calera, Maitencillo, La Ligua."
+        },
+        {
+          "tipo": "Buses Locales",
+          "descripcion": "Centro de Viña, Gómez Carreño, 15 norte Mall, Miraflores, Chorrillos, Forestal y otros."
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Muelle Prat",
+          "lat": -33.0373883,
+          "lng": -71.6295247
+        },
+        {
+          "nombre": "Monumento Arturo Prat",
+          "lat": -33.0383213,
+          "lng": -71.6305127
+        },
+        {
+          "nombre": "Plaza Sotomayor",
+          "lat": -33.0385585,
+          "lng": -71.6309469
+        },
+        {
+          "nombre": "Museo Naval y Marí­timo",
+          "lat": -33.0319291,
+          "lng": -71.6334239
+        },
+        {
+          "nombre": "Consejo Nacional de la Cultura y las Artes",
+          "lat": -33.0319288,
+          "lng": -71.63999
+        }
+      ],
+      "calles": [
+        "Avenida Errázuriz",
+        "Urriola",
+        "Gómez Carreño",
+        "Blanco"
+      ]
     },
     {
       "apiId": 2,
@@ -32,7 +109,50 @@
       "lat": -33.0429,
       "lng": -71.621,
       "alias": [],
-      "kmDesdePuerto": 0.72
+      "kmDesdePuerto": 0.72,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Museo de Historia Natural",
+          "lat": -33.2441128,
+          "lng": -71.4317347
+        },
+        {
+          "nombre": "Plaza Aníbal Pinto",
+          "lat": -33.0432151,
+          "lng": -71.6269716
+        },
+        {
+          "nombre": "Biblioteca Santiago Severín",
+          "lat": -33.0450321,
+          "lng": -71.621584
+        },
+        {
+          "nombre": "Plaza Victoria",
+          "lat": -33.2458114,
+          "lng": -71.406032
+        },
+        {
+          "nombre": "Catedral de Valparaí­so",
+          "lat": -33.046062,
+          "lng": -71.6212908
+        }
+      ],
+      "calles": [
+        "Avenida Errázuriz",
+        "Pudeto",
+        "Blanco",
+        "Bellavista"
+      ]
     },
     {
       "apiId": 3,
@@ -45,7 +165,36 @@
       "lat": -33.0438,
       "lng": -71.6128,
       "alias": [],
-      "kmDesdePuerto": 1.62
+      "kmDesdePuerto": 1.62,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Parque Italia",
+          "lat": -33.0477515,
+          "lng": -71.616383
+        },
+        {
+          "nombre": "Facultad de Derecho",
+          "lat": -33.0439155,
+          "lng": -71.6235688
+        }
+      ],
+      "calles": [
+        "Avenida Errázuriz",
+        "Blanco",
+        "General Cruz",
+        "Avenida Francia",
+        "Avenida Brasil"
+      ]
     },
     {
       "apiId": 4,
@@ -58,7 +207,40 @@
       "lat": -33.0425,
       "lng": -71.6058,
       "alias": [],
-      "kmDesdePuerto": 2.4
+      "kmDesdePuerto": 2.4,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Teatro Municipal",
+          "lat": -33.0477512,
+          "lng": -71.6229491
+        },
+        {
+          "nombre": "Plaza O’Higgins",
+          "lat": -33.0479891,
+          "lng": -71.6097011
+        },
+        {
+          "nombre": "Rodoviario",
+          "lat": -33.0479891,
+          "lng": -71.6097011
+        }
+      ],
+      "calles": [
+        "Avenida España",
+        "Avenida Errázuriz",
+        "Avenida Argentina",
+        "Ascensor Barón"
+      ]
     },
     {
       "apiId": 5,
@@ -71,7 +253,40 @@
       "lat": -33.0328,
       "lng": -71.5922,
       "alias": [],
-      "kmDesdePuerto": 4.35
+      "kmDesdePuerto": 4.35,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Caleta Portales",
+          "lat": -33.0313,
+          "lng": -71.5947
+        },
+        {
+          "nombre": "Universidad Técnica Federico Santa María",
+          "lat": -33.0351828,
+          "lng": -71.5952743,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM (Nominatim)"
+        },
+        {
+          "nombre": "INACAP Valparaíso",
+          "lat": -33.0329416,
+          "lng": -71.5893391,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM (Nominatim)"
+        }
+      ],
+      "calles": [
+        "Paseo Wheelwright",
+        "Avenida España"
+      ]
     },
     {
       "apiId": 6,
@@ -84,7 +299,37 @@
       "lat": -33.0271,
       "lng": -71.5753,
       "alias": [],
-      "kmDesdePuerto": 6.34
+      "kmDesdePuerto": 6.34,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Club de Yates de Recreo",
+          "lat": -33.0258457,
+          "lng": -71.5840774
+        },
+        {
+          "nombre": "Parroquia San Miguel Padres Capuchinos",
+          "lat": -33.0258288,
+          "lng": -71.5738554
+        }
+      ],
+      "calles": [
+        "Avenida España",
+        "Fernández",
+        "Condell",
+        "Bustos",
+        "Campino",
+        "Covadonga"
+      ]
     },
     {
       "apiId": 7,
@@ -97,7 +342,66 @@
       "lat": -33.0242,
       "lng": -71.5648,
       "alias": [],
-      "kmDesdePuerto": 7.55
+      "kmDesdePuerto": 7.55,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Discapacidad"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Reloj de Flores",
+          "lat": -33.0231888,
+          "lng": -71.5675589
+        },
+        {
+          "nombre": "Cerro Castillo",
+          "lat": -33.0200334,
+          "lng": -71.5664019
+        },
+        {
+          "nombre": "Santuario de la Virgen de Lourdes",
+          "lat": -33.0285075,
+          "lng": -71.5655611
+        },
+        {
+          "nombre": "Centro de Viña del Mar",
+          "lat": -33.0243425,
+          "lng": -71.5582203
+        },
+        {
+          "nombre": "Palacio Presidencial",
+          "lat": -33.0200289,
+          "lng": -71.5664019
+        }
+      ],
+      "calles": [
+        "Viana",
+        "Avenida España",
+        "Álamos",
+        "Callao",
+        "Muñoz Rodríguez",
+        "Toro Herrera",
+        "Oliveira Braga",
+        "Prat"
+      ]
     },
     {
       "apiId": 8,
@@ -112,7 +416,86 @@
       "alias": [
         "vina"
       ],
-      "kmDesdePuerto": 9.06
+      "kmDesdePuerto": 9.06,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Discapacidad"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Reclamos"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Castaño"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Quinta Vergara",
+          "lat": -33.0280767,
+          "lng": -71.5547107
+        },
+        {
+          "nombre": "Centro de Viña del Mar",
+          "lat": -33.0243425,
+          "lng": -71.5582203
+        },
+        {
+          "nombre": "Palacio Vergara",
+          "lat": -33.0280767,
+          "lng": -71.5547107
+        },
+        {
+          "nombre": "Anfiteatro Quinta Vergara",
+          "lat": -33.0295617,
+          "lng": -71.5545447
+        },
+        {
+          "nombre": "Parroquia Viña del Mar",
+          "lat": -33.0264289,
+          "lng": -71.5548694
+        },
+        {
+          "nombre": "Plaza de Viña del Mar",
+          "lat": -33.0245351,
+          "lng": -71.5517987
+        },
+        {
+          "nombre": "Museo Artequín",
+          "lat": -33.0248817,
+          "lng": -71.5558125
+        },
+        {
+          "nombre": "Teatro Municipal de Viña del Mar",
+          "lat": -33.0247214,
+          "lng": -71.5528589
+        }
+      ],
+      "calles": [
+        "Álvarez",
+        "Viana",
+        "Plaza Sucre",
+        "Grove",
+        "Montaña"
+      ]
     },
     {
       "apiId": 9,
@@ -125,7 +508,54 @@
       "lat": -33.0295,
       "lng": -71.5394,
       "alias": [],
-      "kmDesdePuerto": 10.41
+      "kmDesdePuerto": 10.41,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Discapacidad"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Mercado Municipal de Viña",
+          "lat": -33.0247038,
+          "lng": -71.5471825
+        },
+        {
+          "nombre": "Terminal de Buses Viña del Mar",
+          "lat": -33.0255657,
+          "lng": -71.5492588
+        },
+        {
+          "nombre": "Hospital Gustavo Fricke",
+          "lat": -33.0295215,
+          "lng": -71.5445787
+        }
+      ],
+      "calles": [
+        "Álvarez",
+        "Viana",
+        "Limache",
+        "Pasaje Limache 1723",
+        "Montenegro",
+        "Víctor Domingo Silva"
+      ]
     },
     {
       "apiId": 10,
@@ -135,10 +565,46 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Limache 2260",
-      "lat": -33.0411,
-      "lng": -71.5213,
+      "lat": -33.0333528,
+      "lng": -71.5328447,
       "alias": [],
-      "kmDesdePuerto": 12.89
+      "kmDesdePuerto": 12.89,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Discapacidad"
+        }
+      ],
+      "calles": [
+        "Limache",
+        "Álvarez",
+        "Lusitania",
+        "Pasaje Walbaum",
+        "Portugal",
+        "Cantera"
+      ],
+      "entornos": [
+        {
+          "nombre": "Hipódromo Valparaíso Sporting (Viña del Mar)",
+          "lat": -33.0223167,
+          "lng": -71.5357504,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "Duoc UC Sede Viña del Mar",
+          "lat": -33.0346988,
+          "lng": -71.533708,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        }
+      ]
     },
     {
       "apiId": 11,
@@ -148,12 +614,33 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Limache 3250",
-      "lat": -33.0488,
-      "lng": -71.51,
+      "lat": -33.0412344,
+      "lng": -71.5211845,
       "alias": [
         "salto"
       ],
-      "kmDesdePuerto": 14.48
+      "kmDesdePuerto": 14.48,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Barrio Industrial",
+          "lat": -33.0438452,
+          "lng": -71.5265328
+        },
+        {
+          "nombre": "Jardín Botánico",
+          "lat": -33.0443944,
+          "lng": -71.5038669
+        }
+      ],
+      "calles": [
+        "Limache"
+      ]
     },
     {
       "apiId": 12,
@@ -163,10 +650,59 @@
       "comuna": "Quilpué",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Enrique Costa 500",
-      "lat": -33.0401,
-      "lng": -71.4709,
+      "lat": -33.0401664,
+      "lng": -71.4688252,
       "alias": [],
-      "kmDesdePuerto": 18.89
+      "kmDesdePuerto": 18.89,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Discapacidad"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        }
+      ],
+      "calles": [
+        "Condell Sur",
+        "Pasaje Once",
+        "Pasaje Trece",
+        "Pasaje Doce",
+        "Pasaje Quince"
+      ],
+      "entornos": [
+        {
+          "nombre": "Parroquia Sagrado Corazón de Jesús",
+          "lat": -33.042492,
+          "lng": -71.4651079,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "Camino a Paso Hondo",
+          "lat": -33.041451,
+          "lng": -71.475804,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "Universidad Técnica Federico Santa María Sede Viña del Mar",
+          "lat": -33.037878,
+          "lng": -71.487598,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        }
+      ]
     },
     {
       "apiId": 13,
@@ -179,7 +715,46 @@
       "lat": -33.0452,
       "lng": -71.445,
       "alias": [],
-      "kmDesdePuerto": 21.8
+      "kmDesdePuerto": 21.8,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Zoológico de Quilpué",
+          "lat": -33.0413316,
+          "lng": -71.4516415
+        },
+        {
+          "nombre": "Fundo del Carmen Quilpué"
+        },
+        {
+          "nombre": "Teatro Municipal Juan Bustos Ramírez",
+          "lat": -33.0459238,
+          "lng": -71.447692
+        }
+      ],
+      "calles": [
+        "Condell Sur",
+        "Condell Norte",
+        "Enrique Costa",
+        "Irarrázabal",
+        "Aníbal Pinto",
+        "Vicuña Mackenna",
+        "Enrique Costa 515",
+        "General Cruz"
+      ]
     },
     {
       "apiId": 14,
@@ -194,7 +769,27 @@
       "alias": [
         "sol"
       ],
-      "kmDesdePuerto": 23.71
+      "kmDesdePuerto": 23.71,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "calles": [
+        "Avenida Aviador Acevedo",
+        "Long Beach",
+        "Baquedano",
+        "Doctor Santelices",
+        "Los Ángeles",
+        "Pedro González",
+        "Pasaje González",
+        "26 de Octubre"
+      ]
     },
     {
       "apiId": 15,
@@ -209,7 +804,28 @@
       "alias": [
         "belloto"
       ],
-      "kmDesdePuerto": 26.19
+      "kmDesdePuerto": 26.19,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "calles": [
+        "Baquedano",
+        "Almirante Wilson",
+        "Aviador Acevedo",
+        "Avenida El Belloto",
+        "Almirante Gómez Carreño"
+      ]
     },
     {
       "apiId": 16,
@@ -224,7 +840,27 @@
       "alias": [
         "americas"
       ],
-      "kmDesdePuerto": 27.49
+      "kmDesdePuerto": 27.49,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "calles": [
+        "Berlín",
+        "Avenida Las Américas",
+        "General Carlos Ibáñez del Campo",
+        "Pasaje Berlín",
+        "Jerusalén",
+        "El Roble",
+        "Río Bueno",
+        "Nazareth"
+      ]
     },
     {
       "apiId": 17,
@@ -239,7 +875,26 @@
       "alias": [
         "concepcion"
       ],
-      "kmDesdePuerto": 28.91
+      "kmDesdePuerto": 28.91,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "calles": [
+        "Berlín",
+        "General Carlos Ibáñez del Campo",
+        "Camino al Fundo",
+        "Pudeto",
+        "Pasaje Goepfert",
+        "Concepción",
+        "Taitao"
+      ]
     },
     {
       "apiId": 18,
@@ -254,7 +909,39 @@
       "alias": [
         "villa"
       ],
-      "kmDesdePuerto": 29.84
+      "kmDesdePuerto": 29.84,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Paseo Latorre",
+          "lat": -33.0377966,
+          "lng": -71.3770627
+        }
+      ],
+      "calles": [
+        "Berlín",
+        "Avenida Almirante Latorre",
+        "Buenos Aires",
+        "Paseo Almirante Latorre",
+        "Londres"
+      ]
     },
     {
       "apiId": 19,
@@ -270,7 +957,27 @@
         "aldea",
         "sargento"
       ],
-      "kmDesdePuerto": 30.67
+      "kmDesdePuerto": 30.67,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        }
+      ],
+      "calles": [
+        "Domingo Composto",
+        "Togo",
+        "Calle 4",
+        "Francisco Peña Calquin",
+        "Ignacio Carrera Pinto",
+        "Sargento Aldea",
+        "Tercera",
+        "Tokio"
+      ]
     },
     {
       "apiId": 20,
@@ -283,7 +990,31 @@
       "lat": -33.0402,
       "lng": -71.3529,
       "alias": [],
-      "kmDesdePuerto": 32.11
+      "kmDesdePuerto": 32.11,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Discapacidad"
+        }
+      ],
+      "calles": [
+        "Sargento Aldea",
+        "Presidente Montt",
+        "Baquedano",
+        "Pasaje Baquedano",
+        "Gerónimo Cristinich",
+        "Santa Elena",
+        "Covadonga",
+        "Villa del Sol"
+      ]
     },
     {
       "apiId": 21,
@@ -296,7 +1027,46 @@
       "lat": -32.9846,
       "lng": -71.2783,
       "alias": [],
-      "kmDesdePuerto": 43.0
+      "kmDesdePuerto": 43.0,
+      "equipamiento": [
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Cajero automático"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Wifi"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "EFE Bike"
+        },
+        {
+          "tipo": "Equipamiento",
+          "nombre": "Reclamos"
+        },
+        {
+          "tipo": "Comercio",
+          "nombre": "Vendomática"
+        }
+      ],
+      "entornos": [
+        {
+          "nombre": "Estación Terminal Limache",
+          "lat": -32.9857089,
+          "lng": -71.2768065
+        },
+        {
+          "nombre": "Plaza de Armas",
+          "lat": -33.0019568,
+          "lng": -71.2662577
+        }
+      ],
+      "calles": [
+        "Avenida José Tomás Urmeneta",
+        "Arturo Prat",
+        "Chorrillos"
+      ]
     }
   ],
   "horarios": {
@@ -395,24 +1165,24 @@
   },
   "franjasTarifarias": [
     {
-      "tipo": "punta",
-      "desde": "06:30",
-      "hasta": "09:29"
-    },
-    {
-      "tipo": "punta",
-      "desde": "16:00",
-      "hasta": "19:59"
-    },
-    {
       "tipo": "fuera_de_punta",
       "desde": "06:00",
       "hasta": "06:29"
     },
     {
+      "tipo": "punta",
+      "desde": "06:30",
+      "hasta": "09:29"
+    },
+    {
       "tipo": "fuera_de_punta",
       "desde": "09:30",
       "hasta": "15:59"
+    },
+    {
+      "tipo": "punta",
+      "desde": "16:00",
+      "hasta": "19:59"
     },
     {
       "tipo": "fuera_de_punta",
@@ -1091,10 +1861,2221 @@
       "perfil": "normal",
       "tipoPasajero": 1,
       "precioCLP": 610
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1030,
+      "notaProcedencia": "validada en viaje real 2026-12-24 17:15 (coincide con fórmula: 250 + A 360 + B 420)"
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1030
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 510
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 610
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 168
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 201
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 383
+    },
+    {
+      "origen": "Miramar",
+      "destino": "Viña del Mar",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 458
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Miramar",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1030
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 510
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 610
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 168
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 201
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 383
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Villa Alemana",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 458
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1030
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Quilpué",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1030
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Barón",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 510
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 610
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 255
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 305
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 255
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 305
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 168
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 201
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 383
+    },
+    {
+      "origen": "El Sol",
+      "destino": "Sargento Aldea",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 458
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 510
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 610
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 168
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 201
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 383
+    },
+    {
+      "origen": "Villa Alemana",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 458
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1030
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 510
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 610
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 255
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 305
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 168
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 201
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 383
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 458
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1030
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Peñablanca",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1290
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 645
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 695
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 645
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 695
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 426
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 459
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 968
+    },
+    {
+      "origen": "Limache",
+      "destino": "Puerto",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 1043
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Limache",
+      "destino": "Quilpué",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Limache",
+      "destino": "Peñablanca",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1290
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1390
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 645
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 695
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 645
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 695
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 426
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 459
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 968
+    },
+    {
+      "origen": "Recreo",
+      "destino": "Limache",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 1043
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 1290
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 645
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 695
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 645
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 695
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 426
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 459
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 968
+    },
+    {
+      "origen": "Limache",
+      "destino": "Miramar",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 1043
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "normal",
+      "tipoPasajero": 1,
+      "precioCLP": 930
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "adulto_mayor",
+      "tipoPasajero": 3,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 465
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "discapacidad",
+      "tipoPasajero": 4,
+      "precioCLP": 515
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 307
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "estudiante",
+      "tipoPasajero": 8,
+      "precioCLP": 340
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "fuera_de_punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 698
+    },
+    {
+      "origen": "Limache",
+      "destino": "El Sol",
+      "tipo": "punta",
+      "perfil": "convenio",
+      "tipoPasajero": 9,
+      "precioCLP": 773
     }
   ],
+  "tiempoReal": {
+    "fecha": "2026-12-24 18:27:07",
+    "tipoDia": "laboral",
+    "fuente": "ms4.metrovalparaiso.cl (RPC oficial, mismos args que la app EFE v1.26.7)",
+    "operatividad": {
+      "activo": 1,
+      "via1": "YES",
+      "via2": "YES",
+      "dia": "JUEVES"
+    },
+    "salidas": {
+      "baron": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "3 minutos",
+            "idServicio": "608"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "7 minutos",
+            "idServicio": "438"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "13 minutos",
+            "idServicio": "609"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "2 minutos",
+            "idServicio": "439"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "610"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "18 minutos",
+            "idServicio": "431"
+          }
+        ]
+      },
+      "bellavista": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "3 minutos",
+            "idServicio": "438"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "609"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "15 minutos",
+            "idServicio": "439"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "432"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "7 minutos",
+            "idServicio": "612"
+          }
+        ]
+      },
+      "chorrillos": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "607"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "437"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "16 minutos",
+            "idServicio": "608"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "431"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "6 minutos",
+            "idServicio": "611"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "11 minutos",
+            "idServicio": "432"
+          }
+        ]
+      },
+      "elbelloto": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "2 minutos",
+            "idServicio": "605"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "8 minutos",
+            "idServicio": "435"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "16 minutos",
+            "idServicio": "606"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "2 minutos",
+            "idServicio": "433"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "18 minutos",
+            "idServicio": "602"
+          }
+        ]
+      },
+      "elsalto": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "436"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "6 minutos",
+            "idServicio": "607"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "12 minutos",
+            "idServicio": "437"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "431"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "611"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "432"
+          }
+        ]
+      },
+      "elsol": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "605"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "7 minutos",
+            "idServicio": "435"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "15 minutos",
+            "idServicio": "606"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "433"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "601"
+          }
+        ]
+      },
+      "francia": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "608"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "438"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "609"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "5 minutos",
+            "idServicio": "439"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "11 minutos",
+            "idServicio": "610"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "20 minutos",
+            "idServicio": "431"
+          }
+        ]
+      },
+      "hospital": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "3 minutos",
+            "idServicio": "607"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "8 minutos",
+            "idServicio": "437"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "15 minutos",
+            "idServicio": "608"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "5 minutos",
+            "idServicio": "431"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "8 minutos",
+            "idServicio": "611"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "13 minutos",
+            "idServicio": "432"
+          }
+        ]
+      },
+      "laconcepcion": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "434"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "6 minutos",
+            "idServicio": "605"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "12 minutos",
+            "idServicio": "435"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "5 minutos",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "15 minutos",
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "21 minutos",
+            "idServicio": "434"
+          }
+        ]
+      },
+      "lasamericas": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "605"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "435"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "18 minutos",
+            "idServicio": "606"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "433"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "7 minutos",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "16 minutos",
+            "idServicio": "602"
+          }
+        ]
+      },
+      "limache": {},
+      "miramar": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "5 minutos",
+            "idServicio": "437"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "11 minutos",
+            "idServicio": "608"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "16 minutos",
+            "idServicio": "438"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "610"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "431"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "12 minutos",
+            "idServicio": "611"
+          }
+        ]
+      },
+      "penablanca": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "604"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "21 minutos",
+            "idServicio": "605"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "35 minutos",
+            "idServicio": "606"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "13 minutos",
+            "idServicio": "603"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "28 minutos",
+            "idServicio": "604"
+          }
+        ]
+      },
+      "portales": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "6 minutos",
+            "idServicio": "608"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "438"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "16 minutos",
+            "idServicio": "609"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "6 minutos",
+            "idServicio": "610"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "15 minutos",
+            "idServicio": "431"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "18 minutos",
+            "idServicio": "611"
+          }
+        ]
+      },
+      "puerto": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "2 minutos",
+            "idServicio": "438"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "8 minutos",
+            "idServicio": "609"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "14 minutos",
+            "idServicio": "439"
+          }
+        ]
+      },
+      "quilpue": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "435"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "12 minutos",
+            "idServicio": "606"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "15 minutos",
+            "idServicio": "436"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "612"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "7 minutos",
+            "idServicio": "433"
+          }
+        ]
+      },
+      "recreo": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "2 minutos",
+            "idServicio": "437"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "608"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "13 minutos",
+            "idServicio": "438"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "3 minutos",
+            "idServicio": "610"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "11 minutos",
+            "idServicio": "431"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "14 minutos",
+            "idServicio": "611"
+          }
+        ]
+      },
+      "sargentoaldea": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "605"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "24 minutos",
+            "idServicio": "606"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "33 minutos",
+            "idServicio": "607"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "22 minutos",
+            "idServicio": "603"
+          }
+        ]
+      },
+      "valencia": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "2 minutos",
+            "idServicio": "435"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "606"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "13 minutos",
+            "idServicio": "436"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "4 minutos",
+            "idServicio": "612"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "9 minutos",
+            "idServicio": "433"
+          }
+        ]
+      },
+      "villaalemana": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "2 minutos",
+            "idServicio": "434"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "8 minutos",
+            "idServicio": "605"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "14 minutos",
+            "idServicio": "435"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "3 minutos",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "13 minutos",
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "19 minutos",
+            "idServicio": "434"
+          }
+        ]
+      },
+      "vinadelmar": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "cercano",
+            "idServicio": "607"
+          },
+          {
+            "hasta": "Hasta Sargento Aldea",
+            "tipo": "simple",
+            "tiempo": "6 minutos",
+            "idServicio": "437"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "13 minutos",
+            "idServicio": "608"
+          }
+        ],
+        "hacia_puerto": [
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "7 minutos",
+            "idServicio": "431"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "10 minutos",
+            "idServicio": "611"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "15 minutos",
+            "idServicio": "432"
+          }
+        ]
+      }
+    }
+  },
   "meta": {
-    "fuente": "JSON reconstruido desde capturas mitmproxy de la app EFE Trenes de Chile (v1.26.7) + OCR del horario oficial HORARIO-2026-1 (www.efe.cl)",
+    "fuente": "JSON reconstruido desde capturas mitmproxy de la app EFE Trenes de Chile (v1.26.7) + OCR del horario oficial HORARIO-2026-1 (www.efe.cl) + validación de campo en viaje real (Miramar→El Sol, 2026-12-24)",
     "capturado": "2026-12-24",
     "versionHorario": "HORARIO-2026-1",
     "aviso": "Salidas, llegadas, tiempos de viaje y tarifas no capturadas son ESTIMACIONES: grilla desde primer servicio con la frecuencia oficial; tiempos desde distancia geográfica calibrada a 43 km y velocidad comercial asumida; tarifas desde matriz de zonas derivada de las capturadas. Detección automática de día: feriados nacionales 2026-2027 incluidos; fuera de ese rango usar --dia."
@@ -1160,9 +4141,9 @@
         "fuente": "simétrica de A->B"
       },
       "B->B": {
-        "punta": 670,
-        "fueraDePunta": 570,
-        "fuente": "inferida por fórmula (base+zonas), sin captura"
+        "punta": 610,
+        "fueraDePunta": 510,
+        "fuente": "capturada por --sync (Quilpué→V.Alemana, El Sol→Sargento Aldea, V.Alemana→Peñablanca, Peñablanca→El Sol; 2026-12-24)"
       },
       "B->C": {
         "punta": 1030,
@@ -1180,7 +4161,7 @@
         "fuente": "capturada (simétrica de B->C)"
       }
     },
-    "nota": "FÓRMULA (validada 86/86): round_half_up((base + Σ valorZona de zonas atravesadas) × ratioPerfil). Base 250 punta / 150 fuera (suplemento punta 100). Zonas: A=360, B=420, C=360. Ratios: estudiante 33%, adulto mayor 50%, discapacidad 50%, convenio 75%. Para recalibrar todo el escalafón basta aumentar basePunta/baseFueraDePunta. La tarifa es por ZONAS, no por distancia (Limache→Peñablanca 10,9 km = $1.030 < Limache→El Salto 28,5 km = $1.390).",
+    "nota": "FÓRMULA (validada contra TODAS las capturas: mitmproxy + viaje real + --sync): round_half_up((base + Σ valorZona de zonas atravesadas) × ratioPerfil); misma zona → base + valorMismaZona ($360). Base 250 punta / 150 fuera (suplemento punta 100). Zonas cruzadas: A=360, B=420, C=360. Ratios: estudiante 33%, adulto mayor 50%, discapacidad 50%, convenio 75%. Para recalibrar todo el escalafón basta aumentar basePunta/baseFueraDePunta. La tarifa es por ZONAS, no por distancia (Limache→Peñablanca 10,9 km = $1.030 < Limache→El Salto 28,5 km = $1.390).",
     "ratiosPerfil": {
       "estudiante": 0.33,
       "adulto_mayor": 0.5,
@@ -1196,8 +4177,9 @@
         "B": 420,
         "C": 360
       },
+      "valorMismaZona": 360,
       "redondeo": "half-up (los .5 suben)",
-      "inferidoDe": "Sistema exactamente determinado resuelto desde las 97 tarifas capturadas (86 útiles): tarifa = round_half_up((base + suma de valorZona de TODAS las zonas atravesadas entre origen y destino) × ratio del perfil). Validado 86/86. Predicción pendiente de verificación: B↔B = 670 punta / 570 fuera."
+      "inferidoDe": "Sistema exactamente determinado resuelto desde las 97 tarifas capturadas (86 útiles): tarifa = round_half_up((base + suma de valorZona de TODAS las zonas atravesadas entre origen y destino) × ratio del perfil), EXCEPTO tramos dentro de una misma zona que cobran base + valorMismaZona (360). La predicción B↔B = 670/570 resultó FALSA: --sync capturó B↔B = 610/510 (2026-12-24), igual que A↔A; la regla de misma zona explica las tres celdas (A↔A, B↔B y el par same-station Limache→Limache = 610 de la sesión 2)."
     }
   },
   "perfilesPasajero": [

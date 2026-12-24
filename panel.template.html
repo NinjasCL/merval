@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merval · Tren Limache-Puerto</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚆</text></svg>">
 <style>
   :root {
     --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3;
@@ -20,6 +21,7 @@
   h1 { font-size: 1.35rem; color: var(--teal); }
   #clock { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums;
     color: var(--teal); letter-spacing: 1px; }
+  #tzinfo { color: var(--dim); font-size: .72rem; margin-top: 2px; }
   #dayinfo { color: var(--dim); font-size: .9rem; }
   #dayinfo b { color: var(--yellow); }
   .sim { color: var(--red); font-weight: 700; margin-left: 8px; }
@@ -105,6 +107,37 @@
   .sin { color: var(--dim); font-size: .8rem; font-style: italic; }
   .tarifas-mini { font-size: .72rem; color: var(--magenta); margin-top: 8px;
     border-top: 1px dashed var(--border); padding-top: 6px; }
+  .amen { font-size: .82rem; margin-bottom: 10px; letter-spacing: 3px; }
+  .amen span { cursor: help; }
+  .card h3 { cursor: pointer; }
+  .card h3:hover { color: var(--teal); text-decoration: underline dotted; }
+  .card h3::after { content: " ⓘ"; color: var(--dim); font-size: .7rem; text-decoration: none; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65);
+    z-index: 100; padding: 20px; overflow-y: auto; }
+  .modal.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal-box { background: var(--card); border: 1px solid var(--teal); border-radius: 12px;
+    max-width: 560px; width: 100%; margin-top: 40px; padding: 18px 20px; position: relative; }
+  #modalClose { position: absolute; top: 10px; right: 12px; background: var(--bg);
+    color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+    cursor: pointer; padding: 4px 10px; }
+  #modalClose:hover { border-color: var(--teal); }
+  .modal-box h2 { color: var(--teal); font-size: 1.2rem; margin-bottom: 2px; padding-right: 40px; }
+  .modal-box .sub { color: var(--dim); font-size: .85rem; margin-bottom: 12px; }
+  .modal-box h4 { color: var(--yellow); font-size: .85rem; margin: 14px 0 4px; }
+  .modal-box p, .modal-box li { font-size: .88rem; line-height: 1.45; }
+  .modal-box ul { margin-left: 18px; }
+  .modal-box a { color: var(--blue); text-decoration: none; }
+  .modal-box a:hover { text-decoration: underline; }
+  .ficha-geo { display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    font-size: .88rem; margin-bottom: 4px; }
+  .ficha-geo code { background: var(--bg); padding: 2px 8px; border-radius: 6px;
+    border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .vecinas { display: flex; gap: 18px; flex-wrap: wrap; font-size: .88rem;
+    margin-bottom: 12px; color: var(--dim); }
+  .vecina { background: none; border: none; color: var(--blue); cursor: pointer;
+    padding: 0; font-size: .88rem; text-decoration: underline dotted; }
+  .vecina:hover { text-decoration: underline; color: var(--teal); }
+  .dim { color: var(--dim); font-size: .75rem; }
   footer { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 12px;
     color: var(--dim); font-size: .8rem; }
   footer details { margin: 8px 0; }
@@ -122,7 +155,10 @@
     <h1>🚆 <span id="linea"></span></h1>
     <div id="dayinfo"></div>
   </div>
-  <div id="clock">--:--:--</div>
+  <div id="clockWrap">
+    <div id="clock">--:--:--</div>
+    <div id="tzinfo"></div>
+  </div>
 </header>
 
 <div class="toolbar">
@@ -137,10 +173,10 @@
       <div id="msLista"></div>
     </div>
   </div>
-  <div class="simul-inline" title="Simulación de fecha y hora">
+  <div class="simul-inline" title="Simulación de fecha y hora — interpretada como hora de Santiago (America/Santiago)">
     <span aria-hidden="true">🕐</span>
-    <input type="date" id="simDate" aria-label="Fecha de simulación">
-    <input type="time" id="simTime" aria-label="Hora de simulación">
+    <input type="date" id="simDate" aria-label="Fecha de simulación (hora de Santiago)">
+    <input type="time" id="simTime" aria-label="Hora de simulación (hora de Santiago)">
     <button type="button" id="simReset">Hora real</button>
     <span id="simTag" class="sim"></span>
   </div>
@@ -161,12 +197,22 @@
 
 <main id="grid"></main>
 
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <div class="modal-box">
+    <button id="modalClose" type="button" aria-label="Cerrar ficha">✕</button>
+    <h2 id="modalTitulo"></h2>
+    <div class="sub" id="modalSub"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
 <footer>
   <details id="tarifasDet">
     <summary>🎫 Tarifas por zona y perfil (capturadas de la app oficial)</summary>
     <div id="tarifasHTML"></div>
   </details>
   <p class="warn">⚠ Las salidas son <b>estimaciones</b> desde la frecuencia oficial (EFE no publica minutario exacto). Llegadas calculadas con 54 km/h de marcha + ~25 s por detención (calibrado con datos reales del modo Viajando: El Sol→Limache = 24 min).</p>
+  <p style="margin-top:4px">🕐 Hora de referencia del panel: <b>America/Santiago</b> (Chile continental: GMT-3 en verano, GMT-4 en invierno) — independiente de la zona horaria del navegador que lo ve. La simulación también se interpreta como hora de Santiago.</p>
   <p id="aviso" style="margin-top:6px"></p>
 </footer>
 
@@ -180,23 +226,73 @@ const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "
 const est = apiId => DATA.estaciones.find(e => e.apiId === apiId);
 const PUERTO = est(1), LIMACHE = est(21);
 
-// estado de simulación
-let simDate = null, simTime = null;
-function nowSec() {
-  const d = simDate ? new Date(simDate + "T" + (simTime || "12:00")) : new Date();
-  return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+// ---------- hora: siempre America/Santiago ----------
+// Los próximos trenes se calculan con la hora del servicio (Chile continental),
+// independiente de la zona horaria del navegador que ve el panel. La zona usada
+// se muestra bajo el reloj. La simulación se interpreta como hora de Santiago.
+const TZ = "America/Santiago";
+let TZ_FALLBACK = false;
+let PARTES_FMT = null;
+try {
+  PARTES_FMT = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ, hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit", weekday: "short",
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  });
+} catch (e) { TZ_FALLBACK = true; }
+const DOW_EN = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+const MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const DIAS_ES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const pd = n => String(n).padStart(2, "0");
+
+// partes de fecha/hora en America/Santiago (fallback: hora local del navegador)
+function partesStgo(date) {
+  if (TZ_FALLBACK) return {
+    y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate(),
+    hh: date.getHours(), mm: date.getMinutes(), ss: date.getSeconds(),
+    dow: date.getDay(), ms: date.getTime(), sim: false
+  };
+  const p = {};
+  for (const { type, value } of PARTES_FMT.formatToParts(date)) p[type] = value;
+  return {
+    y: +p.year, m: +p.month, d: +p.day,
+    hh: (+p.hour) % 24, mm: +p.minute, ss: +p.second,
+    dow: DOW_EN[p.weekday], ms: date.getTime(), sim: false
+  };
 }
-function fechaActual() {
-  return simDate ? new Date(simDate + "T" + (simTime || "12:00")) : new Date();
+
+// etiqueta de la zona usada (bajo el reloj): incluye el offset vigente
+function tzEtiqueta(a) {
+  if (a.sim) return "SIMULACIÓN · hora de " + TZ;
+  if (TZ_FALLBACK) return "⚠ zona no soportada · hora local del navegador";
+  const comoUTC = Date.UTC(a.y, a.m - 1, a.d, a.hh, a.mm, a.ss);
+  const off = Math.round((comoUTC - a.ms) / 60000); // -180 verano / -240 invierno
+  const offStr = off === 0 ? "±0" : (off < 0 ? "-" : "+") + Math.abs(off) / 60;
+  return "🕐 " + TZ + " · GMT" + offStr;
+}
+
+// estado de simulación: fecha/hora interpretadas como hora de Santiago
+let simDate = null, simTime = null;
+function ahora() {
+  const real = partesStgo(new Date());
+  if (!simDate && !simTime) return real;
+  const hoy = real.y + "-" + pd(real.m) + "-" + pd(real.d);
+  const [y, m, d] = (simDate || hoy).split("-").map(Number);
+  const hhmm = simTime || (simDate ? "12:00" : pd(real.hh) + ":" + pd(real.mm));
+  const [hh, mm] = hhmm.split(":").map(Number);
+  return { y, m, d, hh, mm, ss: 0, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), ms: undefined, sim: true };
+}
+function nowSec() {
+  const a = ahora();
+  return a.hh * 3600 + a.mm * 60 + a.ss;
 }
 function tipoDia() {
-  const d = fechaActual();
-  const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const a = ahora();
+  const key = a.y + "-" + pd(a.m) + "-" + pd(a.d);
   const festivo = DATA.feriados[key];
   if (festivo) return { tipo: "domingo_festivo", festivo };
-  const dow = d.getDay();
-  if (dow === 6) return { tipo: "sabado", festivo: null };
-  if (dow === 0) return { tipo: "domingo_festivo", festivo: null };
+  if (a.dow === 6) return { tipo: "sabado", festivo: null };
+  if (a.dow === 0) return { tipo: "domingo_festivo", festivo: null };
   return { tipo: "laboral", festivo: null };
 }
 const diaLabel = t => ({ laboral: "lunes a viernes (laboral)", sabado: "sábado", domingo_festivo: "domingo y festivos" }[t]);
@@ -365,12 +461,108 @@ function renderTramo(atSec) {
   cont.innerHTML = html;
 }
 
+// ficha de estación: íconos con tooltip (equipamiento, combinaciones, calles, entornos)
+const EQ_ICONS = { "EFE Bike": "🚲", "Wifi": "📶", "Discapacidad": "♿", "Cajero automático": "🏧", "Vendomática": "🥤", "Reclamos": "📣", "Castaño": "☕" };
+const CON_ICONS = { "Combinaciones": "🔁", "Colectivos": "🚐", "Buses Interurbanos": "🚌", "Buses Locales": "🚏" };
+const escAttr = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+function amenHTML(e) {
+  const parts = [];
+  for (const q of (e.equipamiento || []))
+    parts.push(`<span title="${escAttr(q.nombre)}">${EQ_ICONS[q.nombre] || "•"}</span>`);
+  for (const c of (e.combinaciones || []))
+    parts.push(`<span title="${escAttr(c.tipo + ": " + c.descripcion)}">${CON_ICONS[c.tipo] || "•"}</span>`);
+  const tt = [];
+  if (e.direccion) tt.push(e.direccion);
+  if ((e.calles || []).length) tt.push("calles: " + e.calles.join(", "));
+  if (tt.length) parts.push(`<span title="${escAttr(tt.join(" — "))}">🛣️</span>`);
+  if ((e.entornos || []).length)
+    parts.push(`<span title="${escAttr("entornos: " + e.entornos.map(x => x.nombre).join(", "))}">🗺️</span>`);
+  return parts.length ? `<div class="amen">${parts.join(" ")}</div>` : "";
+}
+
+// ficha completa de la estación (modal al hacer clic en el nombre)
+function fichaHTML(e) {
+  const gmaps = "https://www.google.com/maps/search/?api=1&query=" + e.lat + "," + e.lng;
+  const llegar = "https://www.google.com/maps/dir/?api=1&destination=" + e.lat + "," + e.lng;
+  let h = '<div class="ficha-geo">📍 <code>' + e.lat.toFixed(4) + "," + e.lng.toFixed(4) + '</code>' +
+    '<a href="' + gmaps + '" target="_blank" rel="noopener">🗺️ Ver en Google Maps</a>' +
+    '<a href="' + llegar + '" target="_blank" rel="noopener">🧭 Cómo llegar</a></div>';
+  if (e.direccion) h += "<h4>🚏 Dirección</h4><p>" + escAttr(e.direccion) + "</p>";
+  if ((e.calles || []).length) h += "<h4>🛣️ Calles colindantes</h4><p>" + escAttr(e.calles.join(" · ")) + "</p>";
+  if ((e.equipamiento || []).length) {
+    h += "<h4>Equipamiento</h4><ul>" + e.equipamiento.map(q =>
+      "<li>" + (EQ_ICONS[q.nombre] || "•") + " " + escAttr(q.nombre) +
+      ' <span class="dim">(' + escAttr(q.tipo) + ")</span></li>").join("") + "</ul>";
+  }
+  if ((e.combinaciones || []).length) {
+    h += "<h4>Combinaciones</h4><ul>" + e.combinaciones.map(c =>
+      "<li>" + (CON_ICONS[c.tipo] || "•") + " <b>" + escAttr(c.tipo) + ":</b> " + escAttr(c.descripcion) + "</li>").join("") + "</ul>";
+  }
+  if ((e.entornos || []).length) {
+    h += "<h4>🗺️ Entornos (puntos de interés)</h4><ul>" + e.entornos.map(x => {
+      // cada POI enlaza a Google Maps: por coordenadas si EFE las informa,
+      // si no por búsqueda de texto
+      const tieneCo = x.lat !== undefined && x.lng !== undefined;
+      const q = tieneCo ? x.lat + "," + x.lng : encodeURIComponent(x.nombre + ", Gran Valparaíso");
+      const co = tieneCo
+        ? ' <span class="dim">(' + x.lat.toFixed(4) + "," + x.lng.toFixed(4) + ")</span>"
+        : ' <span class="dim">(búsqueda por nombre)</span>';
+      return '<li><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">' + escAttr(x.nombre) + "</a>" + co + "</li>";
+    }).join("") + "</ul>";
+  }
+  return h;
+}
+
+// estaciones vecinas en el orden de la línea (anterior hacia Puerto,
+// siguiente hacia Limache) — clicables para abrir su ficha
+function vecinasHTML(e) {
+  const idx = DATA.estaciones.findIndex(x => x.apiId === e.apiId);
+  if (idx < 0) return "";
+  const prev = idx > 0 ? DATA.estaciones[idx - 1] : null;
+  const next = idx < DATA.estaciones.length - 1 ? DATA.estaciones[idx + 1] : null;
+  const btn = s => `<button class="vecina" data-apiid="${s.apiId}" type="button" title="abrir ficha de ${escAttr(s.nombre)}">${escAttr(s.nombre)}</button>`;
+  let h = '<div class="vecinas">';
+  if (prev) h += '<span title="estación anterior en la línea">⬇️ hacia Puerto: ' + btn(prev) + '</span>';
+  if (next) h += '<span title="estación siguiente en la línea">⬆️ hacia Limache: ' + btn(next) + '</span>';
+  return h + "</div>";
+}
+
+const modal = document.getElementById("modal");
+function abrirFicha(e) {
+  document.getElementById("modalTitulo").textContent = e.nombre;
+  document.getElementById("modalSub").textContent =
+    e.comuna + " · km " + e.kmDesdePuerto.toFixed(1) + " desde Puerto · " + diaLabel(tipoDia().tipo);
+  document.getElementById("modalBody").innerHTML = vecinasHTML(e) + fichaHTML(e);
+  modal.classList.add("open");
+  modal.scrollTop = 0;
+}
+function cerrarFicha() { modal.classList.remove("open"); }
+document.getElementById("modalClose").addEventListener("click", cerrarFicha);
+modal.addEventListener("click", ev => { if (ev.target === modal) cerrarFicha(); });
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && modal.classList.contains("open")) cerrarFicha();
+});
+// delegación sobre #grid: sobrevive a los re-render por minuto
+document.getElementById("grid").addEventListener("click", ev => {
+  if (!ev.target.closest(".card")) return;
+  const h3 = ev.target.closest("h3");
+  if (!h3) return;
+  const e = est(Number(h3.closest(".card").dataset.apiid));
+  if (e) abrirFicha(e);
+});
+// clic en una estación vecina dentro del modal → abre su ficha
+document.getElementById("modalBody").addEventListener("click", ev => {
+  const b = ev.target.closest("button.vecina");
+  if (!b) return;
+  const e = est(Number(b.dataset.apiid));
+  if (e) abrirFicha(e);
+});
+
 // ---------- render ----------
 const seleccion = new Set(DATA.estaciones.map(e => e.apiId)); // por defecto: todas
 let ultimoMinuto = -1, ultimoTipo = "";
 
 function renderAll(force) {
-  const d = fechaActual();
   const atSec = nowSec(), atMin = Math.floor(atSec / 60);
   const { tipo, festivo } = tipoDia();
   // re-render completo solo cuando cambia el minuto, el tipo de día o la selección
@@ -392,6 +584,7 @@ function renderAll(force) {
     return `<div class="card" data-apiid="${e.apiId}">
       <h3>${e.nombre}</h3>
       <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
+      ${amenHTML(e)}
       ${dirs.join("")}
       <div class="tarifas-mini">🎫 a Puerto $${tp ?? "—"} · a Limache $${tl ?? "—"} · perfil normal · ${franjaLabel(franja)}</div>
     </div>`;
@@ -415,15 +608,15 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
     <span class="badge ${r.freq.ventana ? "freq6" : ""}">${r.freq.detalle}</span></div>${cuerpo}</div>`;
 }
 
-// tick cada segundo: reloj + cuentas regresivas
+// tick cada segundo: reloj + cuentas regresivas (siempre en America/Santiago)
 function tick() {
-  const d = fechaActual();
-  document.getElementById("clock").textContent =
-    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+  const a = ahora();
+  document.getElementById("clock").textContent = pd(a.hh) + ":" + pd(a.mm) + ":" + pd(a.ss);
+  document.getElementById("tzinfo").textContent = tzEtiqueta(a);
   const { tipo, festivo } = tipoDia();
   document.getElementById("dayinfo").innerHTML =
     diaLabel(tipo) + (festivo ? " · <b>festivo: " + festivo + "</b>" : "") +
-    " · " + d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    " · " + DIAS_ES[a.dow] + " " + a.d + " de " + MESES_ES[a.m - 1] + " de " + a.y;
   renderAll(false);
   const atSec = nowSec();
   document.querySelectorAll(".cnt").forEach(el => {
@@ -449,7 +642,7 @@ function renderTarifas() {
   const f = m.formula;
   let html = "";
   if (f) {
-    html += "<h4>Fórmula inferida (validada 86/86 contra las capturas)</h4>" +
+    html += "<h4>Fórmula inferida (validada contra todas las capturas: mitmproxy + viaje real + --sync; misma zona → base + $360)</h4>" +
       "<p>tarifa = redondeo(<b>base $" + f.basePunta + "</b> (punta) / $" + f.baseFueraDePunta +
       " (fuera de punta) + suma del valor de <b>todas las zonas atravesadas</b>) × ratio del perfil</p>" +
       "<table><tr><th>zona</th><th>valor</th></tr>";

@@ -9,6 +9,7 @@
 //   merval --from limache --to puerto --at 07:15    a una hora dada
 //   merval --from vina --to limache --perfil estudiante
 //   merval --from elsol --to puerto --json          salida para LLM/tooling
+//   merval --sync                                   actualizar merval.json desde los servicios EFE
 //   merval --stations | --search quilpue | --tarifas | --info
 package main
 
@@ -35,6 +36,85 @@ var panelTemplate string
 
 // ---------- modelos ----------
 
+// Ficha de estación desde getStationData de la app EFE: equipamientos
+// (🚲 EFE Bike, ♿, 📶…), combinaciones de transporte y entornos (POIs).
+type Equipo struct {
+	Tipo   string `json:"tipo"`
+	Nombre string `json:"nombre"`
+}
+
+type Combinacion struct {
+	Tipo        string `json:"tipo"`
+	Descripcion string `json:"descripcion"`
+}
+
+type Entorno struct {
+	Nombre string   `json:"nombre"`
+	Lat    *float64 `json:"lat,omitempty"`
+	Lng    *float64 `json:"lng,omitempty"`
+}
+
+// iconoEquipo mapea los equipamientos oficiales a íconos.
+func iconoEquipo(nombre string) string {
+	switch nombre {
+	case "EFE Bike":
+		return "🚲"
+	case "Wifi":
+		return "📶"
+	case "Discapacidad":
+		return "♿"
+	case "Cajero automático":
+		return "🏧"
+	case "Vendomática":
+		return "🥤"
+	case "Reclamos":
+		return "📣"
+	case "Castaño":
+		return "☕"
+	}
+	return ""
+}
+
+// iconoCombinacion mapea los tipos de conexión de transporte a íconos.
+func iconoCombinacion(tipo string) string {
+	switch tipo {
+	case "Combinaciones":
+		return "🔁"
+	case "Colectivos":
+		return "🚐"
+	case "Buses Interurbanos":
+		return "🚌"
+	case "Buses Locales":
+		return "🚏"
+	}
+	return "•"
+}
+
+// iconosEquipo resume los equipamientos de la estación en íconos.
+func (s *Station) iconosEquipo() string {
+	var b strings.Builder
+	for _, e := range s.Equipamiento {
+		if ic := iconoEquipo(e.Nombre); ic != "" {
+			b.WriteString(ic)
+		}
+	}
+	return b.String()
+}
+
+// resumenEntornos junta los nombres de los POIs (máx. 5 + conteo).
+func resumenEntornos(es []Entorno) string {
+	const max = 5
+	nombres := make([]string, 0, len(es))
+	for i, e := range es {
+		if i == max {
+			nombres = append(nombres, fmt.Sprintf("… (+%d entornos)", len(es)-max))
+			break
+		}
+		nombres = append(nombres, e.Nombre)
+	}
+	return strings.Join(nombres, " · ")
+}
+
 type Station struct {
 	APIID     int     `json:"apiId"`
 	StationID int     `json:"stationId"`
@@ -47,6 +127,10 @@ type Station struct {
 	Lat       float64 `json:"lat"`
 	Lng       float64 `json:"lng"`
 	KmDesdePuerto float64 `json:"kmDesdePuerto,omitempty"`
+	Equipamiento  []Equipo      `json:"equipamiento,omitempty"`
+	Combinaciones []Combinacion `json:"combinaciones,omitempty"`
+	Entornos      []Entorno     `json:"entornos,omitempty"`
+	Calles        []string      `json:"calles,omitempty"`
 }
 
 type Override struct {
@@ -96,8 +180,12 @@ type FormulaTarifaria struct {
 	BaseFueraDePunta int            `json:"baseFueraDePunta"`
 	SuplementoPunta  int            `json:"suplementoPunta"`
 	ValorZona        map[string]int `json:"valorZona"`
-	Redondeo         string         `json:"redondeo"`
-	InferidoDe       string         `json:"inferidoDe"`
+	// ValorMismaZona: lo que se cobra por un tramo dentro de una misma zona,
+	// independiente del valor nominal de esa zona (EFE cobra B↔B = $610/$510,
+	// no base+B = $670/$570; capturado por --sync 2026-12-24).
+	ValorMismaZona int    `json:"valorMismaZona,omitempty"`
+	Redondeo       string `json:"redondeo"`
+	InferidoDe     string `json:"inferidoDe"`
 }
 
 type ModeloTarifario struct {
@@ -269,8 +357,10 @@ func fmtMin(total int) string {
 	return fmt.Sprintf("%02d:%02d", total/60, total%60)
 }
 
-func loadData() Data {
-	// 1) $MERVAL_DATA  2) ./merval.json  3) junto al binario  4) embebido
+// loadDataWithPath devuelve los datos y la ruta del archivo usado ("" si se
+// cargó el embebido). Orden: 1) $MERVAL_DATA  2) ./merval.json
+// 3) junto al binario  4) embebido.
+func loadDataWithPath() (Data, string) {
 	candidates := []string{}
 	if p := os.Getenv("MERVAL_DATA"); p != "" {
 		candidates = append(candidates, p)
@@ -283,7 +373,7 @@ func loadData() Data {
 		if raw, err := os.ReadFile(p); err == nil {
 			var d Data
 			if json.Unmarshal(raw, &d) == nil {
-				return d
+				return d, p
 			}
 		}
 	}
@@ -292,7 +382,7 @@ func loadData() Data {
 		fmt.Fprintln(os.Stderr, "ERROR: datos embebidos inválidos:", err)
 		os.Exit(1)
 	}
-	return d
+	return d, ""
 }
 
 func (d *Data) resolve(q string) (Station, []string) {
@@ -462,7 +552,8 @@ func (d *Data) tarifaPara(from, to Station, perfilSlug, franja string) *TarifaIn
 	}
 	}
 
-	// 2) fórmula inferida y validada (86/86 contra capturas):
+	// 2) fórmula inferida y validada contra todas las capturas
+	//    (mitmproxy + viaje real + --sync; misma zona → base + valorMismaZona):
 	//    round( (base + Σ valorZona de zonas atravesadas) × ratioPerfil )
 	if fi := d.tarifaFormula(from, to, perfilSlug, franja); fi != nil {
 		return fi
@@ -530,9 +621,10 @@ func indexOf(xs []string, v string) int {
 //	tarifa = round_half_up( (base + Σ valorZona de zonas atravesadas) × ratioPerfil )
 //
 // donde base es 250 en punta / 150 fuera de punta (suplemento punta fijo de
-// 100). Validada contra las 86 tarifas capturadas (86/86 exactas).
-// Recalibrar todo el escalafón basta con aumentar basePunta/baseFueraDePunta
-// en merval.json.
+// 100). Tramos dentro de una MISMA zona cobran base + valorMismaZona ($360),
+// regla confirmada por --sync (B↔B real = $610/$510). Validada contra todas
+// las tarifas capturadas (mitmproxy + viaje real + sync). Para recalibrar
+// todo el escalafón basta con aumentar basePunta/baseFueraDePunta en merval.json.
 func (d *Data) tarifaFormula(from, to Station, perfilSlug, franja string) *TarifaInfo {
 	f := d.ModeloTarifario.Formula
 	if f.BasePunta == 0 || len(f.ValorZona) == 0 {
@@ -548,9 +640,14 @@ func (d *Data) tarifaFormula(from, to Station, perfilSlug, franja string) *Tarif
 	}
 	total := base
 	ruta := ""
-	for _, z := range zs {
-		total += f.ValorZona[z]
-		ruta += z
+	if len(zs) == 1 && f.ValorMismaZona > 0 {
+		total += f.ValorMismaZona
+		ruta = zs[0] + " (misma zona)"
+	} else {
+		for _, z := range zs {
+			total += f.ValorZona[z]
+			ruta += z
+		}
 	}
 	ratio := 1.0
 	if perfilSlug != "normal" {
@@ -1204,13 +1301,18 @@ type panelEstacion struct {
 	KmDesdePuerto float64  `json:"kmDesdePuerto"`
 	Lat           float64  `json:"lat"`
 	Lng           float64  `json:"lng"`
+	Direccion     string       `json:"direccion,omitempty"`
+	Equipamiento  []Equipo     `json:"equipamiento,omitempty"`
+	Combinaciones []Combinacion `json:"combinaciones,omitempty"`
+	Entornos      []Entorno    `json:"entornos,omitempty"`
+	Calles        []string     `json:"calles,omitempty"`
 }
 
 // panelJSON produce el subconjunto de datos que consume el dashboard
 func (d *Data) panelJSON() []byte {
 	ests := make([]panelEstacion, 0, len(d.Estaciones))
 	for _, e := range d.Estaciones {
-		ests = append(ests, panelEstacion{e.APIID, e.Nombre, e.Slug, e.Alias, e.Comuna, e.KmDesdePuerto, e.Lat, e.Lng})
+		ests = append(ests, panelEstacion{e.APIID, e.Nombre, e.Slug, e.Alias, e.Comuna, e.KmDesdePuerto, e.Lat, e.Lng, e.Direccion, e.Equipamiento, e.Combinaciones, e.Entornos, e.Calles})
 	}
 	sort.Slice(ests, func(i, j int) bool { return ests[i].APIID < ests[j].APIID })
 	viaje := struct {
@@ -1306,10 +1408,19 @@ func main() {
 	flag.Var(&mdFlagValue, "markdown", "guardar la respuesta en un archivo Markdown (--markdown solo, o --markdown=ruta.md)")
 	var htmlFlagValue markdownFlag
 	flag.Var(&htmlFlagValue, "html", "generar el panel HTML autocontenido (--html solo, o --html=ruta.html)")
+	syncMode := flag.Bool("sync", false, "actualizar merval.json desde los servicios EFE en línea: franjas, próximos trenes reales por estación y tarifas por zona × perfil × franja")
+	syncDelay := flag.Int("sync-delay", 400, "con --sync: pausa en ms entre consultas (mínimo 200; cortesía con los servidores)")
+	syncFull := flag.Bool("sync-full", false, "con --sync: capturar los 420 tramos × 5 perfiles × 2 franjas (pesado; el modo normal deduplica por zonas)")
+	syncDry := flag.Bool("sync-dry", false, "con --sync: solo planificar (sin consultas ni escritura)")
 	flag.CommandLine.Parse(reordenarArgv(os.Args[1:]))
 
-	data := loadData()
+	data, dataPath := loadDataWithPath()
 	data.ForzarFormula = *forzarFormula
+
+	if *syncMode {
+		runSync(&data, dataPath, *syncDelay, *syncFull, *syncDry, *asJSON)
+		return
+	}
 
 	switch {
 	case *info:
@@ -1422,6 +1533,11 @@ func main() {
 			Linea:         data.Linea.Nombre,
 			Desde:         stFrom.Nombre,
 			DesdeGPS:      &GPSPoint{stFrom.Lat, stFrom.Lng},
+			Direccion:     stFrom.Direccion,
+			Equipamiento:  stFrom.Equipamiento,
+			Combinaciones: stFrom.Combinaciones,
+			Entornos:      stFrom.Entornos,
+			Calles:        stFrom.Calles,
 			TipoDia:       tipoDia,
 			Festivo:       festivo,
 			FechaConsulta: fechaConsulta.Format("2006-01-02"),
@@ -1575,6 +1691,11 @@ type BothResult struct {
 	Linea         string    `json:"linea"`
 	Desde         string    `json:"desde"`
 	DesdeGPS      *GPSPoint `json:"desde_gps,omitempty"`
+	Direccion     string    `json:"direccion,omitempty"`
+	Equipamiento  []Equipo      `json:"equipamiento,omitempty"`
+	Combinaciones []Combinacion `json:"combinaciones,omitempty"`
+	Entornos      []Entorno     `json:"entornos,omitempty"`
+	Calles        []string      `json:"calles,omitempty"`
 	TipoDia       string    `json:"tipo_dia"`
 	Festivo       string    `json:"festivo,omitempty"`
 	FechaConsulta string    `json:"fecha_consulta"`
@@ -1598,6 +1719,29 @@ func renderBothPretty(b BothResult) {
 	fmt.Printf("  %s\n", paint(ansiDim, b.FechaConsulta+" "+b.HoraConsulta))
 	if b.DesdeGPS != nil {
 		fmt.Printf("  %s\n", paint(ansiBlue, fmt.Sprintf("📍 %.4f,%.4f", b.DesdeGPS.Lat, b.DesdeGPS.Lng)))
+	}
+	if b.Direccion != "" {
+		fmt.Printf("  %s\n", paint(ansiDim, "🚏 "+b.Direccion))
+	}
+	if len(b.Calles) > 0 {
+		fmt.Printf("  %s\n", paint(ansiDim, "🛣️ "+strings.Join(b.Calles, " · ")))
+	}
+	if len(b.Equipamiento) > 0 {
+		var partes []string
+		for _, eq := range b.Equipamiento {
+			if ic := iconoEquipo(eq.Nombre); ic != "" {
+				partes = append(partes, ic+" "+eq.Nombre)
+			} else {
+				partes = append(partes, eq.Nombre)
+			}
+		}
+		fmt.Printf("  %s\n", strings.Join(partes, " · "))
+	}
+	if len(b.Entornos) > 0 {
+		fmt.Printf("  %s\n", paint(ansiDim, "🗺️ "+resumenEntornos(b.Entornos)))
+	}
+	for _, c := range b.Combinaciones {
+		fmt.Printf("  %s\n", paint(ansiDim, iconoCombinacion(c.Tipo)+" "+c.Tipo+": "+c.Descripcion))
 	}
 	previo := false
 	for _, r := range []*Result{b.HaciaPuerto, b.HaciaLimache} {
@@ -1665,6 +1809,29 @@ func renderBothMarkdown(b BothResult) string {
 	if b.DesdeGPS != nil {
 		sb.WriteString(fmt.Sprintf("📍 `%.4f,%.4f`\n\n", b.DesdeGPS.Lat, b.DesdeGPS.Lng))
 	}
+	if b.Direccion != "" {
+		sb.WriteString("🚏 Dirección: " + b.Direccion + "\n\n")
+	}
+	if len(b.Calles) > 0 {
+		sb.WriteString("🛣️ Calles colindantes: " + strings.Join(b.Calles, " · ") + "\n\n")
+	}
+	if len(b.Equipamiento) > 0 {
+		var partes []string
+		for _, eq := range b.Equipamiento {
+			if ic := iconoEquipo(eq.Nombre); ic != "" {
+				partes = append(partes, ic+" "+eq.Nombre)
+			} else {
+				partes = append(partes, eq.Nombre)
+			}
+		}
+		sb.WriteString("Equipamiento: " + strings.Join(partes, " · ") + "\n\n")
+	}
+	if len(b.Entornos) > 0 {
+		sb.WriteString("🗺️ Entornos: " + resumenEntornos(b.Entornos) + "\n\n")
+	}
+	for _, c := range b.Combinaciones {
+		sb.WriteString(iconoCombinacion(c.Tipo) + " **" + c.Tipo + ":** " + c.Descripcion + "\n\n")
+	}
 	for _, r := range []*Result{b.HaciaPuerto, b.HaciaLimache} {
 		if r == nil {
 			continue
@@ -1716,13 +1883,13 @@ func printStations(d Data, asJSON bool) {
 		enc.Encode(d.Estaciones)
 		return
 	}
-	fmt.Printf("%s — %d estaciones (apiId · slug · alias · nombre · comuna · km)\n\n", d.Linea.Nombre, len(d.Estaciones))
+	fmt.Printf("%s — %d estaciones (apiId · slug · alias · nombre · comuna · km · equipamiento)\n\n", d.Linea.Nombre, len(d.Estaciones))
 	for _, s := range d.Estaciones {
 		alias := "-"
 		if len(s.Alias) > 0 {
 			alias = strings.Join(s.Alias, ", ")
 		}
-		fmt.Printf("%3d  %-16s %-16s %-18s %-16s %5.1f\n", s.APIID, s.Slug, alias, s.Nombre, s.Comuna, s.KmDesdePuerto)
+		fmt.Printf("%3d  %-16s %-16s %-18s %-16s %5.1f  %s\n", s.APIID, s.Slug, alias, s.Nombre, s.Comuna, s.KmDesdePuerto, s.iconosEquipo())
 	}
 }
 

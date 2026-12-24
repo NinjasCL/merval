@@ -29,9 +29,11 @@ Dashboard autocontenido (un solo archivo, cero dependencias externas, funciona o
 - Las **21 estaciones** con próximos trenes en ambas direcciones y **cuenta regresiva por segundo** (`en 6:42`, `¡ahora!` con pulso)
 - **Selector múltiple** de estaciones (checkboxes agrupados por zona tarifaria)
 - Detección automática de tipo de día, **feriados chilenos 2026-2027** (con nombre)
+- **Hora siempre en America/Santiago** (GMT-3 en verano / GMT-4 en invierno), independiente de la zona horaria del navegador que lo ve — la zona usada se muestra bajo el reloj y la simulación se interpreta como hora de Santiago
+- **Ficha completa al hacer clic en el nombre** de cada estación: modal con **estaciones vecinas clicables** (⬇️ hacia Puerto / ⬆️ hacia Limache — se puede recorrer toda la línea desde el modal), GPS, **link a Google Maps** (ver ubicación y cómo llegar), dirección, calles colindantes, equipamiento, combinaciones y entornos — **cada POI también enlaza a Google Maps** (por coordenadas EFE, o búsqueda por nombre si no las tiene); íconos rápidos con tooltip en cada tarjeta (🚲 ♿ 📶 🛣️ 🗺️)
 - Badges de frecuencia con las **ventanas de 6 min** en horario punta
 - **Simulación** de fecha y hora para planificar cualquier momento
-- Tabla de tarifas por zonas, fórmula documentada, ratios por perfil y las 86 tarifas capturadas
+- Tabla de tarifas por zonas, fórmula documentada, ratios por perfil y todas las tarifas capturadas (mitmproxy + validaciones en viaje real + `merval --sync`)
 
 ## 📋 El CLI
 
@@ -46,7 +48,10 @@ merval --stations | --search quilpue | --tarifas | --tramos | --info
 merval --from sol --to vina --json           # para LLMs/tooling
 merval --from sol --to vina --markdown       # informe Markdown a archivo
 merval --html                                # panel HTML autocontenido
+merval --sync                                # actualizar merval.json desde los servicios EFE
 ```
+
+**`--sync`** — refresca `merval.json` consultando los mismos servicios en línea que la app EFE (UA `okhttp/4.9.2`): franjas oficiales, próximos trenes reales por estación (RPC `ms4`, sección `tiempoReal` del JSON) y tarifas por zona × perfil × franja (`calculateTariff`), validando cada valor contra la fórmula. Cortesía: pausa de 400 ms entre consultas (`--sync-delay`), reintentos con backoff y deduplicación por zonas (`--sync-full` para el barrido literal de los 420 tramos; `--sync-dry` para solo planificar). Credenciales en `efe-auth.json` junto al JSON (gitignored) o env `MERVAL_EFE_*`.
 
 **Argumento posicional**: `merval sol` ≡ `merval --from sol`; los flags van en cualquier orden (`merval sol --json`). **Estaciones** por slug, alias (`vina`, `sol`, `aldea`, `villa`…) o nombre parcial sin acentos.
 
@@ -81,8 +86,9 @@ Las de una palabra se usan directo: `puerto`, `bellavista`, `francia`, `baron`, 
 | Consulta | Respuesta |
 |---|---|
 | Próximo tren en una estación | ambas direcciones con cuenta regresiva y llegada estimada al terminal |
+| Ficha de estación | dirección, **calles colindantes** (OpenStreetMap, ≤120 m), equipamiento (🚲 EFE Bike, ♿, 📶, 🏧…), entornos/POI y combinaciones de transporte |
 | Tramo A→B | salidas (`en N min`), llegadas, viaje y distancia, tarifas por los 5 perfiles |
-| Tarifas | 86 pares capturados + matriz de zonas × ratios: estudiante 33%, adulto mayor 50%, discapacidad 50%, convenio 75% |
+| Tarifas | pares capturados (mitmproxy + viaje real + `--sync`) + matriz de zonas × ratios: estudiante 33%, adulto mayor 50%, discapacidad 50%, convenio 75% |
 | Feriados | detecta automáticamente los 33 feriados nacionales de 2026-2027 (incluye traslados y el 17-sep-2027) |
 | Modo GPS | a pie / vehículo / metrotren con velocidades promedio alcanzables |
 | Tramos | distancia en metros entre estaciones consecutivas (`--tramos`) |
@@ -100,9 +106,11 @@ Todo lo no capturado se estima y **se etiqueta** en el campo `fuente`:
 
 ```
 tarifa = round_half_up( (base + Σ valorZona de zonas atravesadas) × ratioPerfil )
+         tramos dentro de una MISMA zona → base + valorMismaZona ($360)
 
 base (abordaje):   $250 punta · $150 fuera de punta    ← suplemento punta fijo: $100
 valorZona:         A = $360 · B = $420 · C = $360       ← se suman TODAS las zonas origen→destino (ambas inclusive)
+valorMismaZona:    $360                                  ← A↔A, B↔B y C↔C cobran lo mismo (capturado por --sync)
 ratioPerfil:       normal 100% · estudiante 33% · adulto mayor 50% · discapacidad 50% · convenio 75%
 redondeo:          half-up (verificado: 610 × 0.75 = 457.5 → 458)
 ```
@@ -117,12 +125,12 @@ redondeo:          half-up (verificado: 610 × 0.75 = 457.5 → 458)
 | `base + B + C = 1030` | Limache→Quilpué…Peñablanca (B↔C) |
 | `base + C = 610` | Limache→Limache (C↔C) |
 
-→ **base=250, A=360, B=420, C=360**. Las 86 tarifas (todas las franjas × perfiles) coinciden exactamente.
+→ **base=250, A=360, B=420, C=360**. Todas las tarifas capturadas (mitmproxy + validación en viaje real + `--sync`) coinciden exactamente.
 
 **Ejemplos:**
 - El Sol→Limache punta = 250 + 420 + 360 = **$1.030** · estudiante = round(1030×0.33) = **$340** · adulto mayor = **$515**
 - Puerto→Limache punta = 250 + 360 + 420 + 360 = **$1.390** · convenio = round(1390×0.75) = **$1.043** ✓ capturado
-- Predicción pendiente de verificación: **B↔B (ej. Quilpué→Villa Alemana) = $670/$570**
+- Quilpué→Villa Alemana (misma zona B) = 250 + 360 = **$610** punta / $510 fuera ✓ capturado por `--sync` (2026-12-24). La predicción teórica B↔B = $670/$570 resultó **falsa**: EFE cobra la misma zona a valor fijo, no al valor nominal de la zona
 
 ### Recalibración: un solo número mueve todo el escalafón
 
@@ -166,11 +174,11 @@ merval/
 └── README.md
 ```
 
-**Actualizar datos**: editar `merval.json` (tarifas nuevas de una captura, feriados 2028…) y correr `task html` — el binario prioriza el JSON externo sobre el embebido.
+**Actualizar datos**: `merval --sync` (desde los servicios EFE en línea: tarifas, franjas y próximos trenes reales) o editar `merval.json` a mano (feriados 2028…), y correr `task html` — el binario prioriza el JSON externo sobre el embebido.
 
 ## 🤖 Skill para LLMs
 
-Versionado en el repo como **`SKILL.md`** — la copia instalada en `~/.agents/skills/merval/SKILL.md` es un **symlink** a este archivo (se actualizan juntos). OpenCode lo detecta automáticamente: un agente puede responder consultas de horarios/tarifas del Merval invocando el binario en PATH (`~/.local/bin/merval`).
+Versionado en el repo como **`SKILL.md`** . OpenCode lo detecta automáticamente: un agente puede responder consultas de horarios/tarifas del Merval invocando el binario en PATH (`~/.local/bin/merval`).
 
 ## 📄 Licencia
 

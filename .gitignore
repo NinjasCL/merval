@@ -3,3 +3,5 @@ merval
 merval.html
 merval-*.md
 .task/
+# credenciales EFE para --sync (extraídas de los HAR; no versionar)
+efe-auth.json
