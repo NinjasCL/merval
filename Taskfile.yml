@@ -1,0 +1,39 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Compila el binario merval (merval.json y plantilla HTML embebidos)
+    sources:
+      - main.go
+      - go.mod
+      - merval.json
+      - panel.template.html
+    generates:
+      - merval
+    cmds:
+      - go build -o merval .
+
+  html:
+    desc: Genera el panel merval.html y lo publica en docs/index.html (GitHub Pages)
+    deps: [build]
+    cmds:
+      - mkdir -p docs
+      - ./merval --html
+      - mv merval.html docs/index.html
+
+  serve:
+    desc: Sirve docs/ en http://localhost:8000 para probar el panel como lo haría Pages
+    deps: [html]
+    cmds:
+      - python3 -m http.server 8000 --directory docs
+
+  clean:
+    desc: Elimina el binario y los artefactos generados
+    cmds:
+      - rm -f merval merval.html
+      - rm -rf docs
+
+  default:
+    desc: Igual que html (build + panel)
+    cmds:
+      - task: html
