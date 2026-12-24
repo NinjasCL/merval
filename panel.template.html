@@ -68,7 +68,7 @@
   .tramo-tarifas td, .tramo-tarifas th { border: 1px solid var(--border); padding: 4px 10px; }
   .tramo-tarifas th { color: var(--teal); text-align: left; }
   .tramo-tarifas .precio { color: var(--magenta); font-weight: 700; text-align: right; }
-  .tramo-tarifas .fuente { color: var(--dim); font-size: .7rem; }
+  .tramo-tarifas .fuente-nota { color: var(--dim); font-size: .68rem; margin-top: 4px; }
   .tramo-meta { color: var(--dim); font-size: .8rem; margin: 3px 0; }
   .tramo-meta b { color: var(--text); }
   .simul-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -346,14 +346,22 @@ function renderTramo(atSec) {
       '<br><span class="lleg">llega ' + d.nombre + ' ~' + t.llega + '</span></div>').join("") + '</div>';
   } else html += '<div class="sin">sin más trenes hoy</div>';
 
-  html += '<div class="tramo-tarifas"><table><tr><th>perfil</th><th class="precio">tarifa</th><th>fuente</th></tr>';
+  html += '<div class="tramo-tarifas"><table><tr><th>perfil</th><th class="precio">tarifa</th></tr>';
+  let hayFormula = false;
   for (const p of (DATA.perfiles || [{ slug: "normal", nombre: "Pasajero general" }])) {
     const tp = tarifaPerfil(o, d, p.slug, franja);
-    html += '<tr><td>' + perfilLabel(p.slug) + '</td>' +
-      '<td class="precio">' + (tp ? "$" + tp.clp : "—") + '</td>' +
-      '<td class="fuente">' + (tp ? tp.fuente : "") + '</td></tr>';
+    let precio = "—";
+    if (tp) {
+      precio = "$" + tp.clp;
+      if (tp.fuente === "fórmula") { precio += "*"; hayFormula = true; }
+    }
+    html += '<tr><td>' + perfilLabel(p.slug) + '</td><td class="precio">' + precio + '</td></tr>';
   }
-  html += '</table></div></div>';
+  html += '</table>';
+  if (hayFormula) {
+    html += '<div class="fuente-nota">(*) estimado con la fórmula inferida (base + zonas × ratio) — sin asterisco: tarifa capturada de la app oficial</div>';
+  }
+  html += '</div></div>';
   cont.innerHTML = html;
 }
 
