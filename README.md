@@ -95,7 +95,7 @@ Todo lo no capturado se estima y **se etiqueta** en el campo `fuente`:
 - **Salidas**: grilla `primer servicio + n×frecuencia` con las frecuencias oficiales por día/estación (L-V 12 min base con ventanas de 6 min en Puerto y Sargento Aldea; sábado 12; domingo/festivo 15). EFE no publica minutario exacto.
 - **Tiempo de viaje**: distancia geográfica calibrada a los 43 km oficiales ÷ 54 km/h de marcha **+ 25 s por estación intermedia** — calibrado con datos reales del modo Viajando (El Sol→Limache = 24 min exacto).
 - **Vehículo**: 18 km/h base urbana (semáforos, cruces) + 0,8 km/h por km de recorrido, tope 50 km/h.
-- **Tarifas no capturadas**: matriz de zonas (A: Valparaíso-Viña · B: Quilpué-Villa Alemana · C: Limache) × ratio del perfil. Solo B↔B sigue asumida.
+- **Tarifas no capturadas**: **fórmula inferida** `round(base + Σ valorZona) × ratioPerfil` — validada 86/86 contra las capturas. Base $250 punta/$150 fuera; zonas A=360, B=420, C=360. **Recalibración**: subir `formula.basePunta` en merval.json recalcula todo; con `--formula` (what-if) recalcula incluso las capturadas.
 - Confirmado con datos: la tarifa es **por zonas, no por distancia** (Limache→Peñablanca 10,9 km = $1.030 < Limache→El Salto 28,5 km = $1.390).
 
 ---

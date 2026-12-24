@@ -1160,9 +1160,9 @@
         "fuente": "simétrica de A->B"
       },
       "B->B": {
-        "punta": 610,
-        "fueraDePunta": 510,
-        "fuente": "asumida (misma zona, sin captura)"
+        "punta": 670,
+        "fueraDePunta": 570,
+        "fuente": "inferida por fórmula (base+zonas), sin captura"
       },
       "B->C": {
         "punta": 1030,
@@ -1180,12 +1180,24 @@
         "fuente": "capturada (simétrica de B->C)"
       }
     },
-    "nota": "Matriz por zonas con datos REALES de las sesiones 1-2 (97 tarifas capturadas). Zona A: Puerto-El Salto (apiId 1-11); B: Valencia-Peñablanca (12-20); C: Limache (21). Los perfiles se calculan con ratios capturados: estudiante 33%, adulto mayor 50%, discapacidad 50%, convenio 75% del normal. B->B (misma zona B) sigue siendo asumida (610/510). Confirmado: la tarifa es por ZONAS, no por distancia (Limache→Peñablanca 10,9 km = $1.030 < Limache→El Salto 28,5 km = $1.390).",
+    "nota": "FÓRMULA (validada 86/86): round_half_up((base + Σ valorZona de zonas atravesadas) × ratioPerfil). Base 250 punta / 150 fuera (suplemento punta 100). Zonas: A=360, B=420, C=360. Ratios: estudiante 33%, adulto mayor 50%, discapacidad 50%, convenio 75%. Para recalibrar todo el escalafón basta aumentar basePunta/baseFueraDePunta. La tarifa es por ZONAS, no por distancia (Limache→Peñablanca 10,9 km = $1.030 < Limache→El Salto 28,5 km = $1.390).",
     "ratiosPerfil": {
       "estudiante": 0.33,
       "adulto_mayor": 0.5,
       "discapacidad": 0.5,
       "convenio": 0.75
+    },
+    "formula": {
+      "basePunta": 250,
+      "baseFueraDePunta": 150,
+      "suplementoPunta": 100,
+      "valorZona": {
+        "A": 360,
+        "B": 420,
+        "C": 360
+      },
+      "redondeo": "half-up (los .5 suben)",
+      "inferidoDe": "Sistema exactamente determinado resuelto desde las 97 tarifas capturadas (86 útiles): tarifa = round_half_up((base + suma de valorZona de TODAS las zonas atravesadas entre origen y destino) × ratio del perfil). Validado 86/86. Predicción pendiente de verificación: B↔B = 670 punta / 570 fuera."
     }
   },
   "perfilesPasajero": [

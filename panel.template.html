@@ -214,7 +214,26 @@ const perfilLabel = s => {
   return (s || "normal").replace(/_/g, " ");
 };
 const franjaLabel = s => s === "fuera_de_punta" ? "fuera de punta" : (s || "").replace(/_/g, " ");
+// zonas atravesadas entre dos estaciones (inclusive)
+function zonasAtravesadas(a, b) {
+  const orden = Object.keys(DATA.modeloTarifario.zonas).sort();
+  const za = zonaDe(a.apiId), zb = zonaDe(b.apiId);
+  let i = orden.indexOf(za), j = orden.indexOf(zb);
+  if (i < 0 || j < 0) return null;
+  if (i > j) [i, j] = [j, i];
+  return orden.slice(i, j + 1);
+}
+// tarifa normal estación→terminal por la fórmula inferida (fallback: matriz)
 function tarifaNormal(a, b, franja) {
+  const f = DATA.modeloTarifario.formula;
+  if (f && f.valorZona) {
+    const base = franja === "fuera_de_punta" ? f.baseFueraDePunta : f.basePunta;
+    const zs = zonasAtravesadas(a, b);
+    if (!zs) return null;
+    let total = base;
+    for (const z of zs) total += f.valorZona[z] || 0;
+    return total;
+  }
   const za = zonaDe(a.apiId), zb = zonaDe(b.apiId);
   const c = DATA.modeloTarifario.matriz[za + "->" + zb];
   if (!c) return null;
@@ -304,7 +323,20 @@ function tick() {
 // ---------- tarifas (footer) ----------
 function renderTarifas() {
   const m = DATA.modeloTarifario;
-  let html = "<h4>Matriz por zonas (perfil normal)</h4><table><tr><th>zonas</th><th>punta</th><th>fuera de punta</th></tr>";
+  const f = m.formula;
+  let html = "";
+  if (f) {
+    html += "<h4>Fórmula inferida (validada 86/86 contra las capturas)</h4>" +
+      "<p>tarifa = redondeo(<b>base $" + f.basePunta + "</b> (punta) / $" + f.baseFueraDePunta +
+      " (fuera de punta) + suma del valor de <b>todas las zonas atravesadas</b>) × ratio del perfil</p>" +
+      "<table><tr><th>zona</th><th>valor</th></tr>";
+    for (const [z, v] of Object.entries(f.valorZona)) {
+      const nom = ((m.zonas[z] || {}).nombre || "");
+      html += `<tr><td>${z} · ${nom}</td><td>$${v}</td></tr>`;
+    }
+    html += "</table><p>" + f.inferidoDe + "</p>";
+  }
+  html += "<h4>Matriz por zonas (perfil normal)</h4><table><tr><th>zonas</th><th>punta</th><th>fuera de punta</th></tr>";
   for (const [k, c] of Object.entries(m.matriz)) {
     html += `<tr><td>${k.replace("->", " ↔ ")}</td><td>$${c.punta}</td><td>$${c.fueraDePunta}</td></tr>`;
   }

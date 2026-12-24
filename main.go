@@ -91,11 +91,21 @@ type CeldaTarifa struct {
 	Fuente       string `json:"fuente"`
 }
 
+type FormulaTarifaria struct {
+	BasePunta        int            `json:"basePunta"`
+	BaseFueraDePunta int            `json:"baseFueraDePunta"`
+	SuplementoPunta  int            `json:"suplementoPunta"`
+	ValorZona        map[string]int `json:"valorZona"`
+	Redondeo         string         `json:"redondeo"`
+	InferidoDe       string         `json:"inferidoDe"`
+}
+
 type ModeloTarifario struct {
-	Zonas       map[string]Zona        `json:"zonas"`
-	Matriz      map[string]CeldaTarifa `json:"matriz"`
-	RatiosPerfil map[string]float64    `json:"ratiosPerfil"`
-	Nota        string                 `json:"nota"`
+	Zonas        map[string]Zona        `json:"zonas"`
+	Matriz       map[string]CeldaTarifa `json:"matriz"`
+	RatiosPerfil map[string]float64     `json:"ratiosPerfil"`
+	Formula      FormulaTarifaria       `json:"formula"`
+	Nota         string                 `json:"nota"`
 }
 
 type Perfil struct {
@@ -158,6 +168,7 @@ type Data struct {
 	Horarios         map[string]map[string]Direction `json:"horarios"`
 	Franjas          []Franja                      `json:"franjasTarifarias"`
 	Tarifas          []Tarifa                      `json:"tarifas"`
+	ForzarFormula    bool                          `json:"-"` // --formula: what-if, ignora capturas
 	ModeloTarifario  ModeloTarifario               `json:"modeloTarifario"`
 	Perfiles         []Perfil                      `json:"perfilesPasajero"`
 	Parametros       Parametros                    `json:"parametrosEstimacion"`
@@ -420,9 +431,10 @@ func (d *Data) viajeMinutos(from, to Station) int {
 func (d *Data) tarifaPara(from, to Station, perfilSlug, franja string) *TarifaInfo {
 	info := &TarifaInfo{Perfil: perfilSlug, Origen: from.Nombre, Destino: to.Nombre}
 
-	// 1) tarifa exacta capturada para este perfil
+	// 1) tarifa exacta capturada para este perfil (salvo en modo --formula)
 	var alt *Tarifa
-	for i := range d.Tarifas {
+	if !d.ForzarFormula {
+		for i := range d.Tarifas {
 		t := &d.Tarifas[i]
 		tPerfil := t.Perfil
 		if tPerfil == "" {
@@ -448,8 +460,15 @@ func (d *Data) tarifaPara(from, to Station, perfilSlug, franja string) *TarifaIn
 		info.Fuente = "capturada (otra franja: " + alt.Tipo + ")"
 		return info
 	}
+	}
 
-	// 2) matriz de zonas × ratio del perfil
+	// 2) fórmula inferida y validada (86/86 contra capturas):
+	//    round( (base + Σ valorZona de zonas atravesadas) × ratioPerfil )
+	if fi := d.tarifaFormula(from, to, perfilSlug, franja); fi != nil {
+		return fi
+	}
+
+	// 3) matriz de zonas (compatibilidad con datos sin fórmula)
 	zFrom, zTo := d.zonaDe(from.APIID), d.zonaDe(to.APIID)
 	if zFrom != "" && zTo != "" {
 		if c, ok := d.ModeloTarifario.Matriz[zFrom+"->"+zTo]; ok {
@@ -474,6 +493,84 @@ func (d *Data) tarifaPara(from, to Station, perfilSlug, franja string) *TarifaIn
 		}
 	}
 	return nil
+}
+
+// zonasAtravesadas devuelve las letras de zona entre origen y destino (inclusive)
+func (d *Data) zonasAtravesadas(from, to Station) []string {
+	z1, z2 := d.zonaDe(from.APIID), d.zonaDe(to.APIID)
+	if z1 == "" || z2 == "" {
+		return nil
+	}
+	orden := make([]string, 0, len(d.ModeloTarifario.Zonas))
+	for z := range d.ModeloTarifario.Zonas {
+		orden = append(orden, z)
+	}
+	sort.Strings(orden)
+	i, j := indexOf(orden, z1), indexOf(orden, z2)
+	if i < 0 || j < 0 {
+		return nil
+	}
+	if i > j {
+		i, j = j, i
+	}
+	return orden[i : j+1]
+}
+
+func indexOf(xs []string, v string) int {
+	for i, x := range xs {
+		if x == v {
+			return i
+		}
+	}
+	return -1
+}
+
+// tarifaFormula calcula la tarifa con la fórmula inferida de las capturas:
+//
+//	tarifa = round_half_up( (base + Σ valorZona de zonas atravesadas) × ratioPerfil )
+//
+// donde base es 250 en punta / 150 fuera de punta (suplemento punta fijo de
+// 100). Validada contra las 86 tarifas capturadas (86/86 exactas).
+// Recalibrar todo el escalafón basta con aumentar basePunta/baseFueraDePunta
+// en merval.json.
+func (d *Data) tarifaFormula(from, to Station, perfilSlug, franja string) *TarifaInfo {
+	f := d.ModeloTarifario.Formula
+	if f.BasePunta == 0 || len(f.ValorZona) == 0 {
+		return nil
+	}
+	base := f.BasePunta
+	if franja == "fuera_de_punta" {
+		base = f.BaseFueraDePunta
+	}
+	zs := d.zonasAtravesadas(from, to)
+	if zs == nil {
+		return nil
+	}
+	total := base
+	ruta := ""
+	for _, z := range zs {
+		total += f.ValorZona[z]
+		ruta += z
+	}
+	ratio := 1.0
+	if perfilSlug != "normal" {
+		if r, ok := d.ModeloTarifario.RatiosPerfil[perfilSlug]; ok {
+			ratio = r
+		}
+	}
+	info := &TarifaInfo{
+		Perfil:  perfilSlug,
+		Origen:  from.Nombre,
+		Destino: to.Nombre,
+		Tipo:    franja,
+		CLP:     int(math.Round(float64(total) * ratio)), // round-half-up
+	}
+	if perfilSlug == "normal" {
+		info.Fuente = fmt.Sprintf("formula (base $%d + zonas %s)", base, ruta)
+	} else {
+		info.Fuente = fmt.Sprintf("formula (base $%d + zonas %s) × %.0f%%", base, ruta, ratio*100)
+	}
+	return info
 }
 
 // slugPerfil mapea el id de pasajero al slug de perfil
@@ -825,6 +922,8 @@ func fuenteCorta(f string) string {
 		return "capturada"
 	case strings.HasPrefix(f, "capturada"):
 		return "capturada (otra franja)"
+	case strings.HasPrefix(f, "formula"):
+		return "fórmula inferida"
 	case strings.HasPrefix(f, "matriz_zonas"):
 		return "matriz de zonas"
 	case f == "sin_datos_capturados":
@@ -1198,6 +1297,7 @@ func main() {
 	stations := flag.Bool("stations", false, "listar estaciones")
 	search := flag.String("search", "", "buscar estaciones por texto (nombre/comuna/dirección)")
 	tramos := flag.Bool("tramos", false, "distancias entre estaciones consecutivas (m) y tiempo estimado por tramo")
+	forzarFormula := flag.Bool("formula", false, "calcular todas las tarifas con la fórmula inferida (what-if: recalcula también las capturadas)")
 	tarifas := flag.Bool("tarifas", false, "listar tarifas capturadas")
 	info := flag.Bool("info", false, "información de la línea")
 	gps := flag.String("gps", "", "coordenada de destino \"lat,lng\" (con --from): compara a pie / vehículo / metrotren")
@@ -1209,6 +1309,7 @@ func main() {
 	flag.CommandLine.Parse(reordenarArgv(os.Args[1:]))
 
 	data := loadData()
+	data.ForzarFormula = *forzarFormula
 
 	switch {
 	case *info:
@@ -1417,8 +1518,8 @@ func (d *Data) queryDirection(stFrom, stTo Station, tipoDia, festivo string, fec
 			t = &TarifaInfo{Perfil: p.Slug, Origen: stFrom.Nombre, Destino: stTo.Nombre, Tipo: franja, Fuente: "sin_datos_capturados"}
 		}
 		tarifas = append(tarifas, t)
-		if strings.HasPrefix(t.Fuente, "matriz_zonas") {
-			notas = append(notas, "tarifa del perfil "+etiquetaDisplay(p.Slug)+" estimada por matriz de zonas (tramo sin captura exacta)")
+		if strings.HasPrefix(t.Fuente, "formula") || strings.HasPrefix(t.Fuente, "matriz_zonas") {
+			notas = append(notas, "tarifa del perfil "+etiquetaDisplay(p.Slug)+" estimada por la fórmula inferida (tramo sin captura exacta)")
 		}
 	}
 	if perfilQ == "" && len(d.Perfiles) > 1 {
