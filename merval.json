@@ -789,6 +789,38 @@
         "Pedro González",
         "Pasaje González",
         "26 de Octubre"
+      ],
+      "entornos": [
+        {
+          "nombre": "Portal El Belloto",
+          "lat": -33.0455415,
+          "lng": -71.4229248,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "Jumbo",
+          "lat": -33.0451527,
+          "lng": -71.4227695,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "Líder El Belloto",
+          "lat": -33.0463684,
+          "lng": -71.4182852,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "CEIA — Centro de Educación Integrada de Adultos",
+          "lat": -33.0436226,
+          "lng": -71.4282738,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "Terminal de Buses de Quilpué (TurBus/Pullman)",
+          "lat": -33.0479699,
+          "lng": -71.4318544,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        }
       ]
     },
     {
