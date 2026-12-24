@@ -1,8 +1,6 @@
-# 🚆 merval — Tren Limache-Puerto, sin internet
+# 🚆 Merval — Tren Limache-Puerto
 
-CLI en Go + panel web que responden consultas del **Merval (Tren Limache-Puerto, Gran Valparaíso, Chile)** usando **solo un JSON local**: próximas salidas, llegadas estimadas, tarifas por perfil de pasajero, feriados chilenos y comparador de modos de transporte. **Cero llamadas a APIs** — todo el conocimiento está embebido.
-
-> **Datos reales**: extraídos de la app oficial *EFE Trenes de Chile* (v1.26.7) mediante ingeniería inversa con mitmproxy + OCR del horario oficial. Registro completo en [`~/Developer/ninjascl/efe/efe.md`](../efe/efe.md).
+CLI en Go + panel web que responden consultas del **Merval (Tren Limache-Puerto, Gran Valparaíso, Chile)** usando **solo un JSON local**: próximas salidas, llegadas estimadas, tarifas por perfil de pasajero, feriados chilenos y comparador de modos de transporte. **Cero llamadas a APIs**.
 
 ---
 
@@ -98,9 +96,7 @@ Todo lo no capturado se estima y **se etiqueta** en el campo `fuente`:
 - **Vehículo**: 18 km/h base urbana (semáforos, cruces) + 0,8 km/h por km de recorrido, tope 50 km/h.
 - Confirmado con datos: la tarifa es **por zonas, no por distancia** (Limache→Peñablanca 10,9 km = $1.030 < Limache→El Salto 28,5 km = $1.390).
 
-## 🧮 Cálculo tarifario — fórmula inferida (validada 86/86)
-
-Las 86 tarifas capturadas de la app revelan una estructura aditiva **exactamente determinada**:
+## 🧮 Cálculo tarifario 
 
 ```
 tarifa = round_half_up( (base + Σ valorZona de zonas atravesadas) × ratioPerfil )
@@ -157,14 +153,6 @@ task serve      # generar + servir en http://localhost:8000
 task clean      # limpiar artefactos
 ```
 
-## 🌐 Publicar en GitHub Pages
-
-1. Sube este repo a GitHub
-2. **Settings → Pages → Deploy from a branch** → rama `main`, carpeta `/docs`
-3. Cada vez que actualices datos: `task html` + commit de `docs/index.html` + push
-
-El panel es 100% estático (un solo HTML sin recursos externos) — funciona tal cual en Pages.
-
 ## 📦 Estructura del proyecto
 
 ```
@@ -182,4 +170,4 @@ merval/
 
 ## 🤖 Skill para LLMs
 
-Instalado en `~/.agents/skills/merval/SKILL.md` (OpenCode lo detecta automáticamente): un agente puede responder consultas de horarios/tarifas del Merval invocando el binario en PATH (`~/.local/bin/merval`).
+Versionado en el repo como **`SKILL.md`** — la copia instalada en `~/.agents/skills/merval/SKILL.md` es un **symlink** a este archivo (se actualizan juntos). OpenCode lo detecta automáticamente: un agente puede responder consultas de horarios/tarifas del Merval invocando el binario en PATH (`~/.local/bin/merval`).
