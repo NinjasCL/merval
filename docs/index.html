@@ -50,6 +50,27 @@
   .msopt .km { color: var(--blue); font-size: .72rem; margin-left: auto; }
   .vacio { color: var(--dim); font-style: italic; padding: 20px; text-align: center; }
   .toolbar .count { color: var(--dim); font-size: .85rem; }
+  .tramo { background: var(--card); border: 1px solid var(--teal); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 14px; }
+  .tramo h2 { font-size: 1rem; color: var(--teal); margin-bottom: 10px; }
+  .tramo-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    justify-content: space-between; }
+  .tramo-selects { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tramo-selects label { color: var(--dim); font-size: .8rem; display: flex;
+    gap: 6px; align-items: center; }
+  .tramo-selects select { background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: .9rem; cursor: pointer; color-scheme: dark; }
+  .tramo-selects select:focus { outline: 1px solid var(--teal); }
+  .tramo-body { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px;
+    align-items: flex-start; }
+  .tramo-tarifas { flex: 1; min-width: 280px; }
+  .tramo-tarifas table { border-collapse: collapse; font-size: .8rem; width: 100%; }
+  .tramo-tarifas td, .tramo-tarifas th { border: 1px solid var(--border); padding: 4px 10px; }
+  .tramo-tarifas th { color: var(--teal); text-align: left; }
+  .tramo-tarifas .precio { color: var(--magenta); font-weight: 700; text-align: right; }
+  .tramo-tarifas .fuente { color: var(--dim); font-size: .7rem; }
+  .tramo-meta { color: var(--dim); font-size: .8rem; margin: 3px 0; }
+  .tramo-meta b { color: var(--text); }
   .simul-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .simul-inline input { background: var(--card); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 6px 10px; font-size: .85rem; color-scheme: dark; }
@@ -125,6 +146,18 @@
   </div>
   <span class="count" id="countInfo"></span>
 </div>
+
+<section class="tramo" id="tramo">
+  <div class="tramo-head">
+    <h2>🧭 Planificador de tramo</h2>
+    <div class="tramo-selects">
+      <label>Origen <select id="origenSel"></select></label>
+      <span style="color:var(--dim)">→</span>
+      <label>Destino <select id="destinoSel"></select></label>
+    </div>
+  </div>
+  <div id="tramoInfo"></div>
+</section>
 
 <main id="grid"></main>
 
@@ -244,6 +277,86 @@ function franjaAhora(atMin) {
   return "punta";
 }
 
+// ---------- planificador de tramo (origen → destino) ----------
+function poblarSelectTramo(sel, valorDefault) {
+  sel.innerHTML = "";
+  const grupos = {};
+  for (const e of DATA.estaciones) {
+    const z = zonaDe(e.apiId) || "A";
+    (grupos[z] = grupos[z] || []).push(e);
+  }
+  for (const [z, list] of Object.entries(grupos)) {
+    const og = document.createElement("optgroup");
+    og.label = "Zona " + z;
+    for (const e of list) {
+      const o = document.createElement("option");
+      o.value = e.apiId;
+      o.textContent = e.nombre;
+      if (e.apiId === valorDefault) o.selected = true;
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+}
+
+// tarifa por perfil: 1) par exacto capturado → 2) fórmula inferida
+function tarifaPerfil(o, d, perfilSlug, franja) {
+  const cap = DATA.tarifas.find(t => t.origen === o.nombre && t.destino === d.nombre &&
+    (t.perfil || "normal") === perfilSlug && t.tipo === franja);
+  if (cap) return { clp: cap.precioCLP, fuente: "capturada" };
+  const f = DATA.modeloTarifario.formula;
+  if (!f || !f.valorZona) return null;
+  const base = franja === "fuera_de_punta" ? f.baseFueraDePunta : f.basePunta;
+  const zs = zonasAtravesadas(o, d);
+  if (!zs) return null;
+  let total = base;
+  for (const z of zs) total += f.valorZona[z] || 0;
+  const ratio = perfilSlug === "normal" ? 1 : (DATA.modeloTarifario.ratiosPerfil[perfilSlug] || 1);
+  return { clp: Math.round(total * ratio), fuente: "fórmula" };
+}
+
+function renderTramo(atSec) {
+  const cont = document.getElementById("tramoInfo");
+  const o = est(Number(document.getElementById("origenSel").value));
+  const d = est(Number(document.getElementById("destinoSel").value));
+  if (!o || !d) { cont.innerHTML = ""; return; }
+  if (o.apiId === d.apiId) {
+    cont.innerHTML = '<div class="sin">Elige estaciones distintas para origen y destino</div>';
+    return;
+  }
+  const dirKey = d.apiId > o.apiId ? "hacia_limache" : "hacia_puerto";
+  const r = proximos(o, d, dirKey, atSec);
+  const franja = franjaAhora(Math.floor(atSec / 60));
+  const paradas = Math.abs(o.apiId - d.apiId) - 1;
+  const dist = Math.abs(o.kmDesdePuerto - d.kmDesdePuerto);
+  const viaje = Math.round(dist / DATA.viaje.velocidadMovilKmH * 60 + paradas * DATA.viaje.detencionPorEstacionSeg / 60);
+
+  let html = '<div class="tramo-meta"><b>' + o.nombre + ' → ' + d.nombre + '</b> · ' +
+    (dirKey === "hacia_puerto" ? "⬇️ hacia Puerto" : "⬆️ hacia Limache") +
+    ' · franja: ' + franjaLabel(franja) + '</div>';
+  html += '<div class="tramo-meta">⏱ viaje ~' + viaje + ' min (' + dist.toFixed(1) +
+    ' km · ' + paradas + ' paradas) · 🚉 ' + (r.freq ? r.freq.detalle : "") + '</div>';
+  html += '<div class="tramo-body">';
+  if (r.antes) html += '<div class="sin">el servicio inicia a las ' + r.antes + '</div>';
+  else if (r.fin) html += '<div class="sin">último servicio fue ' + r.fin + ' — finalizado</div>';
+  else if (r.trenes && r.trenes.length) {
+    html += '<div class="trenes">' + r.trenes.map(t =>
+      '<div class="tren" data-dep="' + t.depSec + '"><span class="sal">' + t.salida + '</span> · ' +
+      '<span class="cnt" data-dep="' + t.depSec + '">—</span>' +
+      '<br><span class="lleg">llega ' + d.nombre + ' ~' + t.llega + '</span></div>').join("") + '</div>';
+  } else html += '<div class="sin">sin más trenes hoy</div>';
+
+  html += '<div class="tramo-tarifas"><table><tr><th>perfil</th><th class="precio">tarifa</th><th>fuente</th></tr>';
+  for (const p of (DATA.perfiles || [{ slug: "normal", nombre: "Pasajero general" }])) {
+    const tp = tarifaPerfil(o, d, p.slug, franja);
+    html += '<tr><td>' + perfilLabel(p.slug) + '</td>' +
+      '<td class="precio">' + (tp ? "$" + tp.clp : "—") + '</td>' +
+      '<td class="fuente">' + (tp ? tp.fuente : "") + '</td></tr>';
+  }
+  html += '</table></div></div>';
+  cont.innerHTML = html;
+}
+
 // ---------- render ----------
 const seleccion = new Set(DATA.estaciones.map(e => e.apiId)); // por defecto: todas
 let ultimoMinuto = -1, ultimoTipo = "";
@@ -275,6 +388,8 @@ function renderAll(force) {
       <div class="tarifas-mini">🎫 a Puerto $${tp ?? "—"} · a Limache $${tl ?? "—"} · perfil normal · ${franjaLabel(franja)}</div>
     </div>`;
   }).join("");
+
+  renderTramo(atSec);
 }
 
 function dirHTML(e, terminal, dirKey, atSec, franja) {
@@ -393,6 +508,9 @@ function actualizarCount() {
     n + " de " + DATA.estaciones.length + " estaciones · tren cada 6/12/15 min según franja";
 }
 
+document.getElementById("origenSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); });
+document.getElementById("destinoSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); });
+
 // ---------- simulación ----------
 document.getElementById("simDate").addEventListener("change", e => { simDate = e.target.value || null; ultimoMinuto = -1; marcaSim(); });
 document.getElementById("simTime").addEventListener("change", e => { simTime = e.target.value || null; ultimoMinuto = -1; marcaSim(); });
@@ -446,6 +564,10 @@ document.getElementById("aviso").textContent = DATA.aviso;
     }
   }
 })();
+// selectors del planificador de tramo (por defecto El Sol → Puerto)
+poblarSelectTramo(document.getElementById("origenSel"), 14);
+poblarSelectTramo(document.getElementById("destinoSel"), 1);
+
 actualizarBtn();
 actualizarCount();
 renderTarifas();

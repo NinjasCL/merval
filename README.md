@@ -27,12 +27,13 @@ merval --html                    # panel HTML autocontenido
 
 Dashboard autocontenido (un solo archivo, cero dependencias externas, funciona offline):
 
+- **Planificador de tramo**: elige origen y destino → próximo tren con cuenta regresiva, llegada estimada, tiempo de viaje (km + paradas) y **tabla de tarifas por perfil** (capturada o fórmula), igual que el CLI
 - Las **21 estaciones** con próximos trenes en ambas direcciones y **cuenta regresiva por segundo** (`en 6:42`, `¡ahora!` con pulso)
 - **Selector múltiple** de estaciones (checkboxes agrupados por zona tarifaria)
 - Detección automática de tipo de día, **feriados chilenos 2026-2027** (con nombre)
 - Badges de frecuencia con las **ventanas de 6 min** en horario punta
-- **Simulación** de fecha/hora para planificar cualquier momento
-- Tabla de tarifas por zonas, ratios por perfil y las 86 tarifas capturadas
+- **Simulación** de fecha y hora para planificar cualquier momento
+- Tabla de tarifas por zonas, fórmula documentada, ratios por perfil y las 86 tarifas capturadas
 
 ## 📋 El CLI
 
@@ -95,8 +96,54 @@ Todo lo no capturado se estima y **se etiqueta** en el campo `fuente`:
 - **Salidas**: grilla `primer servicio + n×frecuencia` con las frecuencias oficiales por día/estación (L-V 12 min base con ventanas de 6 min en Puerto y Sargento Aldea; sábado 12; domingo/festivo 15). EFE no publica minutario exacto.
 - **Tiempo de viaje**: distancia geográfica calibrada a los 43 km oficiales ÷ 54 km/h de marcha **+ 25 s por estación intermedia** — calibrado con datos reales del modo Viajando (El Sol→Limache = 24 min exacto).
 - **Vehículo**: 18 km/h base urbana (semáforos, cruces) + 0,8 km/h por km de recorrido, tope 50 km/h.
-- **Tarifas no capturadas**: **fórmula inferida** `round(base + Σ valorZona) × ratioPerfil` — validada 86/86 contra las capturas. Base $250 punta/$150 fuera; zonas A=360, B=420, C=360. **Recalibración**: subir `formula.basePunta` en merval.json recalcula todo; con `--formula` (what-if) recalcula incluso las capturadas.
 - Confirmado con datos: la tarifa es **por zonas, no por distancia** (Limache→Peñablanca 10,9 km = $1.030 < Limache→El Salto 28,5 km = $1.390).
+
+## 🧮 Cálculo tarifario — fórmula inferida (validada 86/86)
+
+Las 86 tarifas capturadas de la app revelan una estructura aditiva **exactamente determinada**:
+
+```
+tarifa = round_half_up( (base + Σ valorZona de zonas atravesadas) × ratioPerfil )
+
+base (abordaje):   $250 punta · $150 fuera de punta    ← suplemento punta fijo: $100
+valorZona:         A = $360 · B = $420 · C = $360       ← se suman TODAS las zonas origen→destino (ambas inclusive)
+ratioPerfil:       normal 100% · estudiante 33% · adulto mayor 50% · discapacidad 50% · convenio 75%
+redondeo:          half-up (verificado: 610 × 0.75 = 457.5 → 458)
+```
+
+**Derivación** — el sistema de ecuaciones tiene solución única:
+
+| Ecuación (punta) | Dato capturado |
+|---|---|
+| `base + A = 610` | Puerto→Barón/Viña (A↔A) |
+| `base + A + B = 1030` | Puerto→Quilpué/V. Alemana (A↔B) |
+| `base + A + B + C = 1390` | Puerto→Limache (A↔C) |
+| `base + B + C = 1030` | Limache→Quilpué…Peñablanca (B↔C) |
+| `base + C = 610` | Limache→Limache (C↔C) |
+
+→ **base=250, A=360, B=420, C=360**. Las 86 tarifas (todas las franjas × perfiles) coinciden exactamente.
+
+**Ejemplos:**
+- El Sol→Limache punta = 250 + 420 + 360 = **$1.030** · estudiante = round(1030×0.33) = **$340** · adulto mayor = **$515**
+- Puerto→Limache punta = 250 + 360 + 420 + 360 = **$1.390** · convenio = round(1390×0.75) = **$1.043** ✓ capturado
+- Predicción pendiente de verificación: **B↔B (ej. Quilpué→Villa Alemana) = $670/$570**
+
+### Recalibración: un solo número mueve todo el escalafón
+
+```
+merval.json → modeloTarifario.formula.basePunta: 250 → 300
+```
+
+```bash
+merval --from puerto --to limache --at 08:00 --formula
+   normal        $1440      fórmula inferida     ← antes $1390
+   estudiante    $475       fórmula inferida     ← antes $459
+   convenio      $1080      fórmula inferida     ← antes $1043
+```
+
+- **Sin `--formula`**: las tarifas **capturadas** tienen precedencia (dato real) y la fórmula estima lo no capturado
+- **Con `--formula`** (what-if): recalcula **todo** desde la base — útil para simular el alza tarifaria anual
+- Cada valor declara su origen en `fuente`: `capturada` / `fórmula inferida`
 
 ---
 
