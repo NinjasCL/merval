@@ -30,7 +30,7 @@ Dashboard autocontenido (un solo archivo, cero dependencias externas) publicado 
 - **Selector múltiple** de estaciones (checkboxes agrupados por zona tarifaria)
 - Detección automática de tipo de día, **feriados chilenos 2026-2027** (con nombre)
 - **Hora siempre en America/Santiago** (GMT-3 en verano / GMT-4 en invierno), independiente de la zona horaria del navegador que lo ve — la zona usada se muestra bajo el reloj y la simulación se interpreta como hora de Santiago
-- **Ficha completa al hacer clic en el nombre** de cada estación: modal con **estaciones vecinas clicables** (⬇️ hacia Puerto / ⬆️ hacia Limache — se puede recorrer toda la línea desde el modal), GPS, **link a Google Maps** (ver ubicación y cómo llegar), dirección, calles colindantes, equipamiento, combinaciones y entornos — **cada POI también enlaza a Google Maps** (por coordenadas EFE, o búsqueda por nombre si no las tiene); íconos rápidos con tooltip en cada tarjeta (🚲 ♿ 📶 🛣️ 🗺️)
+- **Ficha completa al hacer clic en el nombre** de cada estación: modal con **foto de la estación (21/21)** — 19 de Wikimedia Commons con atribución CC visible bajo la foto, El Sol y Hospital desde Google Maps —, **estaciones vecinas clicables** (⬇️ hacia Puerto / ⬆️ hacia Limache — se puede recorrer toda la línea desde el modal), GPS, **link a Google Maps** (ver ubicación y cómo llegar), dirección, calles colindantes, equipamiento, combinaciones y entornos — **cada POI también enlaza a Google Maps** (por coordenadas EFE, o búsqueda por nombre si no las tiene); íconos rápidos con tooltip en cada tarjeta (🚲 ♿ 📶 🛣️ 🗺️). Las fotos van incrustadas en el binario, publicadas en `docs/fotos/` y precacheadas por el service worker (disponibles offline)
 - Badges de frecuencia con las **ventanas de 6 min** en horario punta
 - **Simulación** de fecha y hora para planificar cualquier momento
 - Tabla de tarifas por zonas, fórmula documentada, ratios por perfil y todas las tarifas capturadas (mitmproxy + validaciones en viaje real + `merval --sync`)
@@ -183,6 +183,7 @@ merval/
 │   ├── pwa.go              # assets PWA: manifest, service worker e íconos PNG (stdlib)
 │   ├── merval.json         # TODA la data (editable sin recompilar)
 │   ├── panel.template.html # plantilla del panel web (incrustada al compilar)
+│   ├── fotos/             # fotos de estaciones (incrustadas; atribución en fotos.json)
 │   ├── efe-auth.json       # credenciales EFE para --sync (gitignored)
 │   └── go.mod
 ├── docs/                   # panel PWA publicado: index.html + manifest + sw.js + íconos

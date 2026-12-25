@@ -22,6 +22,7 @@ src/                    # módulo Go (go.mod vive aquí)
   merval.json           # TODA la data (incrustada al compilar, editable sin recompilar)
   panel.template.html   # plantilla del panel web (incrustada; placeholder __DATA__)
   efe-auth.json         # credenciales EFE para --sync (GITIGNORED, nunca commitear)
+  fotos/                # fotos de estaciones (go:embed) + fotos.json con atribución
 docs/                   # panel PWA publicado (GitHub Pages) — GENERADO, no editar a mano
 dist/                   # ejecutables de release multiplataforma (task dist) — generado, gitignored
 Taskfile.yml            # build / dist / html / serve / clean
@@ -31,7 +32,10 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
 ## Reglas del repo
 
 - **Go stdlib only**: no agregar dependencias a `src/go.mod`. Los íconos PNG
-  se dibujan con `image/png` en `pwa.go`; nada de assets binarios versionados.
+  se dibujan con `image/png` en `pwa.go`. Único contenido binario versionado:
+  `src/fotos/` (fotos de estaciones con atribución en `fotos.json`, embebidas
+  con `go:embed`, publicadas en `docs/fotos/` y precacheadas por el SW).
+  Cambiar una foto = reemplazar el jpg + actualizar `fotos.json` + `task html`.
 - **`go:embed` amarra la data al código**: `merval.json` y
   `panel.template.html` DEBEN vivir en `src/` junto a los `.go` (embed no ve
   directorios padres). No moverlos sin tocar los embeds de `main.go`.

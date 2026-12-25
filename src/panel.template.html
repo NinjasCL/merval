@@ -144,6 +144,9 @@
   .modal-box a:hover { text-decoration: underline; }
   .ficha-geo { display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
     font-size: .88rem; margin-bottom: 4px; }
+  .ficha-foto { width: 100%; display: block; border-radius: 10px;
+    border: 1px solid var(--border); margin-bottom: 4px; }
+  .foto-cred { color: var(--dim); font-size: .68rem; margin-bottom: 12px; }
   .ficha-geo code { background: var(--bg); padding: 2px 8px; border-radius: 6px;
     border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
   .vecinas { display: flex; gap: 18px; flex-wrap: wrap; font-size: .88rem;
@@ -502,7 +505,12 @@ function amenHTML(e) {
 function fichaHTML(e) {
   const gmaps = "https://www.google.com/maps/search/?api=1&query=" + e.lat + "," + e.lng;
   const llegar = "https://www.google.com/maps/dir/?api=1&destination=" + e.lat + "," + e.lng;
-  let h = '<div class="ficha-geo">📍 <code>' + e.lat.toFixed(4) + "," + e.lng.toFixed(4) + '</code>' +
+  let h = "";
+  if (e.foto) {
+    h += '<img class="ficha-foto" src="./' + e.foto + '" alt="Fotografía de la estación ' + escAttr(e.nombre) + '" loading="lazy">';
+    if (e.fotoCredito) h += '<div class="foto-cred">📷 ' + escAttr(e.fotoCredito) + '</div>';
+  }
+  h += '<div class="ficha-geo">📍 <code>' + e.lat.toFixed(4) + "," + e.lng.toFixed(4) + '</code>' +
     '<a href="' + gmaps + '" target="_blank" rel="noopener">🗺️ Ver en Google Maps</a>' +
     '<a href="' + llegar + '" target="_blank" rel="noopener">🧭 Cómo llegar</a></div>';
   if (e.direccion) h += "<h4>🚏 Dirección</h4><p>" + escAttr(e.direccion) + "</p>";

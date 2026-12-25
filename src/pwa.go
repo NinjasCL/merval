@@ -228,17 +228,7 @@ const swTemplate = `// merval service worker — generado por "merval --html"; n
 // nuevos este archivo cambia, el SW se reinstala y limpia cachés viejos.
 const VERSION = "__SWVERSION__";
 const CACHE = "merval-" + VERSION;
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./sw.js",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-192.png",
-  "./icon-maskable-512.png",
-  "./apple-touch-icon.png",
-];
+const ASSETS = __SWASSETS__;
 
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
@@ -351,8 +341,6 @@ func generarPWA(dir string, d Data, htmlFinal []byte) int {
 	escritos := 0
 	escribirArchivo(filepath.Join(dir, "manifest.json"), manJSON)
 	escritos++
-	escribirArchivo(filepath.Join(dir, "sw.js"), []byte(sw))
-	escritos++
 	iconos := []struct {
 		nombre string
 		size   int
@@ -368,5 +356,33 @@ func generarPWA(dir string, d Data, htmlFinal []byte) int {
 		escribirArchivo(filepath.Join(dir, ic.nombre), drawIcon(ic.size, ic.modo))
 		escritos++
 	}
+
+	// fotos de estaciones (embebidas en el binario) → dir/fotos/ + al caché del SW
+	assets := []string{"./", "./index.html", "./manifest.json", "./sw.js",
+		"./icon-192.png", "./icon-512.png", "./icon-maskable-192.png",
+		"./icon-maskable-512.png", "./apple-touch-icon.png"}
+	if entradas, err := fotosFS.ReadDir("fotos"); err == nil {
+		for _, f := range entradas {
+			if f.IsDir() || f.Name() == "fotos.json" {
+				continue
+			}
+			if raw, err := fotosFS.ReadFile("fotos/" + f.Name()); err == nil {
+				if err := os.MkdirAll(filepath.Join(dir, "fotos"), 0755); err != nil {
+					fail("no se pudo crear %s: %v", filepath.Join(dir, "fotos"), err)
+				}
+				escribirArchivo(filepath.Join(dir, "fotos", f.Name()), raw)
+				escritos++
+				assets = append(assets, "./fotos/"+f.Name())
+			}
+		}
+	}
+	assetsJSON, err := json.Marshal(assets)
+	if err != nil {
+		fail("no se pudo armar la lista de assets del SW: %v", err)
+	}
+	sw = strings.Replace(sw, "__SWASSETS__", string(assetsJSON), 1)
+	escribirArchivo(filepath.Join(dir, "sw.js"), []byte(sw))
+	escritos++
+
 	return escritos
 }

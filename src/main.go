@@ -16,7 +16,7 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -35,6 +35,9 @@ var embeddedJSON []byte
 
 //go:embed panel.template.html
 var panelTemplate string
+
+//go:embed fotos
+var fotosFS embed.FS
 
 // ---------- modelos ----------
 
@@ -1311,13 +1314,63 @@ type panelEstacion struct {
 	Combinaciones []Combinacion `json:"combinaciones,omitempty"`
 	Entornos      []Entorno     `json:"entornos,omitempty"`
 	Calles        []string      `json:"calles,omitempty"`
+	Foto          string        `json:"foto,omitempty"`        // ruta relativa: fotos/<slug>.jpg
+	FotoCredito   string        `json:"fotoCredito,omitempty"` // autor · licencia · origen
+}
+
+// fotoMeta es la entrada de src/fotos/fotos.json: atribución de cada foto de
+// estación (CC de Wikimedia Commons o foto de place de Google Maps).
+type fotoMeta struct {
+	Archivo  string `json:"archivo"`
+	Origen   string `json:"origen"`
+	Titulo   string `json:"titulo"`
+	Autor    string `json:"autor"`
+	Licencia string `json:"licencia"`
+}
+
+// cargarFotos devuelve slug → metadatos de foto (vacío si no hay fotos.json).
+func cargarFotos() map[string]fotoMeta {
+	raw, err := fotosFS.ReadFile("fotos/fotos.json")
+	if err != nil {
+		return nil
+	}
+	var m map[string]fotoMeta
+	if json.Unmarshal(raw, &m) != nil {
+		return nil
+	}
+	return m
+}
+
+// nonEmpty filtra cadenas vacías o con guion (usado para armar el crédito de foto)
+func nonEmpty(xs ...string) []string {
+	var out []string
+	for _, x := range xs {
+		if x != "" && x != "—" {
+			out = append(out, x)
+		}
+	}
+	return out
 }
 
 // panelJSON produce el subconjunto de datos que consume el dashboard
 func (d *Data) panelJSON() []byte {
+	fotos := cargarFotos()
 	ests := make([]panelEstacion, 0, len(d.Estaciones))
 	for _, e := range d.Estaciones {
-		ests = append(ests, panelEstacion{e.APIID, e.Nombre, e.Slug, e.Alias, e.Comuna, e.KmDesdePuerto, e.Lat, e.Lng, e.Direccion, e.Equipamiento, e.Combinaciones, e.Entornos, e.Calles})
+		pe := panelEstacion{
+			APIID: e.APIID, Nombre: e.Nombre, Slug: e.Slug, Alias: e.Alias,
+			Comuna: e.Comuna, KmDesdePuerto: e.KmDesdePuerto, Lat: e.Lat, Lng: e.Lng,
+			Direccion: e.Direccion, Equipamiento: e.Equipamiento, Combinaciones: e.Combinaciones,
+			Entornos: e.Entornos, Calles: e.Calles,
+		}
+		// foto de la estación (embebida): solo si el archivo existe en el FS embebido
+		if fm, ok := fotos[e.Slug]; ok {
+			if _, err := fotosFS.Open("fotos/" + fm.Archivo); err == nil {
+				pe.Foto = "fotos/" + fm.Archivo
+				pe.FotoCredito = strings.Join(nonEmpty(fm.Autor, fm.Licencia, fm.Origen), " · ")
+			}
+		}
+		ests = append(ests, pe)
 	}
 	sort.Slice(ests, func(i, j int) bool { return ests[i].APIID < ests[j].APIID })
 	viaje := struct {

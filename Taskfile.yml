@@ -2,12 +2,13 @@ version: '3'
 
 tasks:
   build:
-    desc: Compila el binario merval desde src/ (merval.json y plantilla HTML incrustados)
+    desc: Compila el binario merval desde src/ (merval.json, plantilla HTML y fotos incrustadas)
     sources:
       - src/*.go
       - src/go.mod
       - src/merval.json
       - src/panel.template.html
+      - src/fotos/*
     generates:
       - merval
     cmds:
@@ -20,6 +21,7 @@ tasks:
       - src/go.mod
       - src/merval.json
       - src/panel.template.html
+      - src/fotos/*
     generates:
       - dist/merval-windows-x64.exe
       - dist/merval-linux-x64
