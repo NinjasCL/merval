@@ -176,6 +176,11 @@
   .syncbtn { background: var(--card); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; cursor: pointer; padding: 3px 9px; font-size: .95rem; line-height: 1.3; }
   .syncbtn:hover { border-color: var(--teal); }
+  .syncbtn.sync { pointer-events: none; }
+  .syncbtn.sync::after { content: ""; display: inline-block; width: 10px; height: 10px;
+    border: 2px solid var(--teal); border-top-color: transparent; border-radius: 50%;
+    animation: girar .7s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
   .syncerr { color: var(--red); font-size: .72rem; }
   .badge.rt { color: var(--green); border-color: var(--green); }
   .badge.cache { color: var(--yellow); border-color: var(--yellow); }
@@ -734,6 +739,43 @@ document.getElementById("modalBody").addEventListener("click", ev => {
   if (e) abrirFicha(e);
 });
 
+// actualizarTarjeta reemplaza SOLO el contenido de la tarjeta de una estación,
+// sin reconstruir todo el grid: los countdowns de las demás no parpadean.
+function actualizarTarjeta(apiId) {
+  const card = document.querySelector('.card[data-apiid="' + apiId + '"]');
+  if (!card) return;
+  const e = est(apiId);
+  if (!e) return;
+  const atSec = nowSec(), atMin = Math.floor(atSec / 60);
+  const { tipo } = tipoDia();
+  const franja = franjaAhora(atMin);
+  const dirs = [];
+  if (e.apiId !== PUERTO.apiId) dirs.push(dirHTML(e, PUERTO, "hacia_puerto", atSec, franja));
+  if (e.apiId !== LIMACHE.apiId) dirs.push(dirHTML(e, LIMACHE, "hacia_limache", atSec, franja));
+  const tp = tarifaNormal(e, PUERTO, franja), tl = tarifaNormal(e, LIMACHE, franja);
+  const fallo = syncErrores[e.slug] && Date.now() - syncErrores[e.slug] < 4000;
+  card.innerHTML = `<div class="card-head"><h3>${e.nombre}</h3>
+    <button class="syncbtn${sincronizando.has(e.slug) ? " sync" : ""}" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php con proxies de respaldo)">${sincronizando.has(e.slug) ? "" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
+  </div>
+  <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
+  ${amenHTML(e)}
+  ${dirs.join("")}
+  ${syncData[e.slug] ? `<button class="revertbtn" data-slug="${e.slug}" type="button">↩ volver a la estimación</button>` : ""}
+  <div class="tarifas-mini">🎫 a Puerto $${tp ?? "—"} · a Limache $${tl ?? "—"} · perfil normal · ${franjaLabel(franja)}</div>`;
+  // actualizar los countdowns de esta tarjeta de inmediato (no esperar al próximo tick)
+  card.querySelectorAll(".cnt").forEach(el => {
+    const dep = Number(el.dataset.dep);
+    if (!dep) return;
+    const at = nowSec(), dif = dep - at;
+    if (dif > 0) {
+      const m = Math.floor(dif / 60), s = dif % 60;
+      el.textContent = "en " + m + ":" + String(s).padStart(2, "0");
+      el.parentElement.classList.toggle("now", dif <= 60);
+    } else if (dif > -90) { el.textContent = "¡ahora!"; el.parentElement.classList.add("now"); }
+    else { el.textContent = "salió"; el.parentElement.classList.remove("now"); }
+  });
+}
+
 // ---------- sincronización de estación con el servidor (tiempo real EFE) ----------
 // La app EFE consulta GET ms4.metrovalparaiso.cl/?arg={"idOrigen":N,"idDestino":M}
 // (ids 1-21 = apiId) SIN autenticación. El servidor no envía cabeceras CORS, así
@@ -796,9 +838,11 @@ async function sincronizarEstacion(slug, soloPuente, silencioso) {
   const estacion = DATA.estaciones.find(x => x.slug === slug);
   if (!estacion) return false;
   const previo = syncData[slug];
-  if (previo && Date.now() - previo.t < SYNC_TTL) { ultimoMinuto = -1; renderAll(true); return true; }
+  if (previo && Date.now() - previo.t < SYNC_TTL) return true; // caché fresco
   sincronizando.add(slug);
-  ultimoMinuto = -1; renderAll(true);
+  // marcar el botón como cargando (spinner CSS, sin rebuild del grid)
+  const btn = document.querySelector('.syncbtn[data-slug="' + slug + '"]');
+  if (btn) { btn.textContent = ""; btn.classList.add("sync"); }
   const dirs = [];
   if (estacion.apiId !== PUERTO.apiId) dirs.push(["hacia_puerto", 1]);
   if (estacion.apiId !== LIMACHE.apiId) dirs.push(["hacia_limache", 21]);
@@ -809,21 +853,23 @@ async function sincronizarEstacion(slug, soloPuente, silencioso) {
     if (!dirs.some(([dirKey]) => dato[dirKey].length)) {
       const aviso = respuestas.map(r => r && r.message && r.message.serviceState && r.message.serviceState.warningMessage)
         .find(x => x) || "";
-      if (aviso) dato.aviso = aviso; // p. ej. "Servicio no disponible por el momento"
+      if (aviso) dato.aviso = aviso;
     }
     syncData[slug] = dato;
     guardarSync();
     return true;
   } catch (e) {
-    // sin conexión o vías caídas: se conserva el caché anterior tal cual (se muestra 💾)
     if (!previo && !silencioso) {
       syncErrores[slug] = Date.now();
-      setTimeout(() => { delete syncErrores[slug]; ultimoMinuto = -1; renderAll(true); }, 4000);
+      setTimeout(() => { delete syncErrores[slug]; actualizarTarjeta(estacion.apiId); }, 4000);
     }
     return false;
   } finally {
     sincronizando.delete(slug);
-    ultimoMinuto = -1; renderAll(true);
+    // actualizar SOLO esta tarjeta (sin tocar las demás → no parpadean)
+    actualizarTarjeta(estacion.apiId);
+    // si es el origen del planificador, refrescarlo también
+    if (Number(document.getElementById("origenSel").value) === estacion.apiId) renderTramo(nowSec());
   }
 }
 
@@ -857,6 +903,9 @@ async function sincronizarVisibles() {
     }
   } finally {
     sincAutoActiva = false;
+    // una sola pasada de render al final: los countdowns de todas las tarjetas
+    // quedan consistentes sin las reconstrucciones intermedias que parpadeaban
+    ultimoMinuto = -1; renderAll(true);
   }
 }
 
