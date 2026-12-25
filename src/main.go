@@ -250,6 +250,18 @@ func (p *Parametros) velVehiculoKmH(distKm float64) float64 {
 	return v
 }
 
+type Conexion struct {
+	Nombre        string `json:"nombre"`
+	Slug          string `json:"slug"`
+	DesdeEstacion string `json:"desdeEstacion"` // estación de combinación (slug)
+	Medio         string `json:"medio"`         // bus
+	SuplementoCLP int    `json:"suplementoCLP"` // sumado al tren (tarifa integrada)
+	BusSoloCLP    int    `json:"busSoloCLP"`    // bus solo desde Limache (sin tren)
+	ViajeMin      int    `json:"viajeMin"`      // tiempo estimado del bus
+	Frecuencia    string `json:"frecuencia"`
+	Nota          string `json:"nota,omitempty"`
+}
+
 type Data struct {
 	Linea struct {
 		Nombre      string `json:"nombre"`
@@ -268,6 +280,7 @@ type Data struct {
 	Perfiles        []Perfil                        `json:"perfilesPasajero"`
 	Parametros      Parametros                      `json:"parametrosEstimacion"`
 	Feriados        map[string]string               `json:"feriados"`
+	Conexiones      []Conexion                      `json:"conexiones,omitempty"`
 	Meta            struct {
 		Fuente     string `json:"fuente"`
 		Version    string `json:"versionHorario"`
@@ -1397,6 +1410,7 @@ func (d *Data) panelJSON() []byte {
 		"franjas":         d.Franjas,
 		"modeloTarifario": d.ModeloTarifario,
 		"perfiles":        d.Perfiles,
+		"conexiones":      d.Conexiones,
 		"tarifas":         d.Tarifas,
 		"viaje":           viaje,
 		"aviso":           d.Meta.Aviso,

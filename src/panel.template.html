@@ -124,6 +124,10 @@
   .tramo-tarifas th { color: var(--teal); text-align: left; }
   .tramo-tarifas .precio { color: var(--magenta); font-weight: 700; text-align: right; }
   .tramo-tarifas .fuente-nota { color: var(--dim); font-size: .68rem; margin-top: 4px; }
+  .conexion-info { background: var(--bg); border: 1px dashed var(--blue); border-radius: 8px;
+    padding: 8px 12px; font-size: .78rem; margin-top: 8px; color: var(--text); }
+  .conexion-info .bus { color: var(--blue); }
+  .tramo-tarifas .bus-col { color: var(--blue); font-weight: 700; text-align: right; }
   .tramo-meta { color: var(--dim); font-size: .8rem; margin: 3px 0; }
   .tramo-meta b { color: var(--text); }
   .simul-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -466,6 +470,7 @@ function franjaAhora(atMin) {
 }
 
 // ---------- planificador de tramo (origen → destino) ----------
+// poblarSelectTramo llena el select de destino con estaciones + conexiones (bus)
 function poblarSelectTramo(sel, valorDefault) {
   sel.innerHTML = "";
   const grupos = {};
@@ -481,6 +486,18 @@ function poblarSelectTramo(sel, valorDefault) {
       o.value = e.apiId;
       o.textContent = e.nombre;
       if (e.apiId === valorDefault) o.selected = true;
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+  // conexiones en bus (Quillota, La Calera): solo como destino
+  if (sel.id === "destinoSel" && (DATA.conexiones || []).length) {
+    const og = document.createElement("optgroup");
+    og.label = "🚌 Conexiones (bus)";
+    for (const c of DATA.conexiones) {
+      const o = document.createElement("option");
+      o.value = "cx:" + c.slug;
+      o.textContent = c.nombre + " 🚌";
       og.appendChild(o);
     }
     sel.appendChild(og);
@@ -506,10 +523,22 @@ function tarifaPerfil(o, d, perfilSlug, franja) {
 function renderTramo(atSec) {
   const cont = document.getElementById("tramoInfo");
   const o = est(Number(document.getElementById("origenSel").value));
-  const d = est(Number(document.getElementById("destinoSel").value));
+  const destVal = document.getElementById("destinoSel").value;
+  // conexión en bus (Quillota, La Calera): el tren llega a Limache + bus
+  const cx = destVal.startsWith("cx:") ? (DATA.conexiones || []).find(c => c.slug === destVal.slice(3)) : null;
+  const d = cx ? est(21) : est(Number(destVal)); // destino real del tren = Limache
   if (!o || !d) { cont.innerHTML = ""; return; }
-  if (o.apiId === d.apiId) {
+  if (o.apiId === d.apiId && !cx) {
     cont.innerHTML = '<div class="sin">Elige estaciones distintas para origen y destino</div>';
+    return;
+  }
+  if (o.apiId === d.apiId && cx) {
+    // desde Limache a una conexión: solo bus, sin tren
+    const destino = cx.nombre;
+    let html = '<div class="tramo-meta"><b>' + o.nombre + ' → ' + destino + '</b> · 🚌 bus desde Limache</div>';
+    html += '<div class="conexion-info"><span class="bus">🚌 ' + destino + '</span> · bus solo desde Estación Limache: ~' +
+      cx.viajeMin + ' min · $' + cx.busSoloCLP + ' · ' + cx.frecuencia + '<br><span style="color:var(--dim)">' + (cx.nota || '') + '</span></div>';
+    cont.innerHTML = html;
     return;
   }
   const dirKey = d.apiId > o.apiId ? "hacia_limache" : "hacia_puerto";
@@ -519,11 +548,13 @@ function renderTramo(atSec) {
   const dist = Math.abs(o.kmDesdePuerto - d.kmDesdePuerto);
   const viaje = Math.round(dist / DATA.viaje.velocidadMovilKmH * 60 + paradas * DATA.viaje.detencionPorEstacionSeg / 60);
 
-  let html = '<div class="tramo-meta"><b>' + o.nombre + ' → ' + d.nombre + '</b> · ' +
+  const viajeTotal = cx ? viaje + cx.viajeMin : viaje;
+
+  let html = '<div class="tramo-meta"><b>' + o.nombre + ' → ' + (cx ? cx.nombre + ' 🚌' : d.nombre) + '</b> · ' +
     (dirKey === "hacia_puerto" ? "⬇️ hacia Puerto" : "⬆️ hacia Limache") +
     ' · franja: ' + franjaLabel(franja) + '</div>';
-  html += '<div class="tramo-meta">⏱ viaje ~' + viaje + ' min (' + dist.toFixed(1) +
-    ' km · ' + paradas + ' paradas) · 🚉 ' + (r.freq ? r.freq.detalle : "") + '</div>';
+  html += '<div class="tramo-meta">⏱ viaje ~' + viajeTotal + ' min' + (cx ? ' (tren ' + viaje + ' + bus ~' + cx.viajeMin + ')' : ' (' + dist.toFixed(1) + ' km · ' + paradas + ' paradas)') +
+    ' · 🚉 ' + (r.freq ? r.freq.detalle : "") + '</div>';
   // salidas reales del origen (auto-sync EFE) si están disponibles: el resto
   // del planificador (viaje, franjas, tarifas) sigue siendo el modelo local
   const sync = syncData[o.slug];
@@ -553,20 +584,37 @@ function renderTramo(atSec) {
       '<br><span class="lleg">llega ' + d.nombre + ' ~' + t.llega + '</span></div>').join("") + '</div>';
   } else html += '<div class="sin">sin más trenes hoy</div>';
 
-  html += '<div class="tramo-tarifas"><table><tr><th>perfil</th><th class="precio">tarifa</th></tr>';
+  // bloque de conexión en bus (destino: Quillota, La Calera…)
+  if (cx) {
+    html += '</div><div class="conexion-info"><span class="bus">🚌 ' + cx.nombre + '</span>: bus desde ' +
+      d.nombre + ' · ~' + cx.viajeMin + ' min · ' + cx.frecuencia +
+      '<br><span style="color:var(--dim)">tarifa integrada: tren + $' + cx.suplementoCLP +
+      ' de bus · bus solo: $' + cx.busSoloCLP + ' · ' + (cx.nota || '') + '</span></div><div style="display:none">';
+  }
+
+  html += '<div class="tramo-tarifas"><table><tr><th>perfil</th><th class="precio">' + (cx ? 'tren + bus' : 'tarifa') + '</th></tr>';
   let hayFormula = false;
   for (const p of (DATA.perfiles || [{ slug: "normal", nombre: "Pasajero general" }])) {
     const tp = tarifaPerfil(o, d, p.slug, franja);
     let precio = "—";
     if (tp) {
-      precio = "$" + tp.clp;
+      if (cx) {
+        // conexión: tren (por perfil) + suplemento bus (flat, sin descuento de perfil)
+        const total = tp.clp + cx.suplementoCLP;
+        precio = "$" + total + ' <span class="dim">(' + tp.clp + '+' + cx.suplementoCLP + ')</span>';
+      } else {
+        precio = "$" + tp.clp;
+      }
       if (tp.fuente === "fórmula") { precio += "*"; hayFormula = true; }
     }
     html += '<tr><td>' + perfilLabel(p.slug) + '</td><td class="precio">' + precio + '</td></tr>';
   }
   html += '</table>';
   if (hayFormula) {
-    html += '<div class="fuente-nota">(*) estimado con la fórmula inferida (base + zonas × ratio) — sin asterisco: tarifa capturada de la app oficial</div>';
+    html += '<div class="fuente-nota">(*) estimado con la fórmula inferida (base + zonas × ratio)' +
+      (cx ? ' · suplemento bus $' + cx.suplementoCLP + ' (sin descuento de perfil)' : '') + ' — sin asterisco: tarifa capturada</div>';
+  } else if (cx) {
+    html += '<div class="fuente-nota">tren (por perfil) + bus $' + cx.suplementoCLP + ' (sin descuento de perfil)</div>';
   }
   html += '</div></div>';
   cont.innerHTML = html;

@@ -1116,6 +1116,30 @@
       ]
     }
   ],
+  "conexiones": [
+    {
+      "nombre": "Quillota",
+      "slug": "quillota",
+      "desdeEstacion": "limache",
+      "medio": "bus",
+      "suplementoCLP": 570,
+      "busSoloCLP": 950,
+      "viajeMin": 25,
+      "frecuencia": "cada 10-15 min",
+      "nota": "bus de combinación desde Estación Limache (validar tarjeta, tope 120 min)"
+    },
+    {
+      "nombre": "La Calera - La Cruz",
+      "slug": "lacalera",
+      "desdeEstacion": "limache",
+      "medio": "bus",
+      "suplementoCLP": 650,
+      "busSoloCLP": 1250,
+      "viajeMin": 40,
+      "frecuencia": "cada 15-20 min",
+      "nota": "bus de combinación desde Estación Limache (validar tarjeta, tope 120 min)"
+    }
+  ],
   "horarios": {
     "laboral": {
       "hacia_puerto": {
