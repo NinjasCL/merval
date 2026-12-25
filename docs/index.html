@@ -80,6 +80,12 @@
   #netState.online { color: var(--green); }
   #dayinfo { color: var(--dim); font-size: .9rem; }
   #dayinfo b { color: var(--yellow); }
+  #dayinfo .franja { display: inline-block; padding: 2px 10px; border-radius: 20px;
+    font-size: .78rem; font-weight: 700; margin-left: 4px; vertical-align: baseline; }
+  #dayinfo .franja.punta { background: rgba(210,153,34,.15); color: var(--yellow);
+    border: 1px solid var(--yellow); }
+  #dayinfo .franja.baja { background: rgba(63,185,80,.15); color: var(--green);
+    border: 1px solid var(--green); }
   .sim { color: var(--red); font-weight: 700; margin-left: 8px; }
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
   .mselect { position: relative; }
@@ -1041,15 +1047,33 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
     <span class="badge ${r.freq.ventana ? "freq6" : ""}">${r.freq.detalle}</span></div>${cuerpo}</div>`;
 }
 
+// franjaVigente devuelve la franja tarifaria actual con su horario (para el
+// badge del header): en laborales depende de la hora; sábados, domingos y
+// festivos es fuera de punta todo el día.
+function franjaVigente(atMin, tipo) {
+  if (tipo !== "laboral") return { tipo: "fuera_de_punta", hasta: null, todoDia: true };
+  for (const f of DATA.franjas) {
+    if (atMin >= HM(f.desde) && atMin <= HM(f.hasta)) {
+      return { tipo: f.tipo, hasta: f.hasta, todoDia: false };
+    }
+  }
+  return { tipo: "punta", hasta: null, todoDia: false };
+}
+
 // tick cada segundo: reloj + cuentas regresivas (siempre en America/Santiago)
 function tick() {
   const a = ahora();
   document.getElementById("clock").textContent = pd(a.hh) + ":" + pd(a.mm) + ":" + pd(a.ss);
   document.getElementById("tzinfo").textContent = tzEtiqueta(a);
   const { tipo, festivo } = tipoDia();
+  const fr = franjaVigente(Math.floor(nowSec() / 60), tipo);
+  const frCls = fr.tipo === "punta" ? "punta" : "baja";
+  const frTxt = fr.tipo === "punta" ? "HORA PUNTA" : "FUERA DE PUNTA";
+  const frHasta = fr.todoDia ? "todo el día" : "hasta " + fr.hasta;
   document.getElementById("dayinfo").innerHTML =
     diaLabel(tipo) + (festivo ? " · <b>festivo: " + festivo + "</b>" : "") +
-    " · " + DIAS_ES[a.dow] + " " + a.d + " de " + MESES_ES[a.m - 1] + " de " + a.y;
+    " · " + DIAS_ES[a.dow] + " " + a.d + " de " + MESES_ES[a.m - 1] + " de " + a.y +
+    ' · <span class="franja ' + frCls + '">🎫 ' + frTxt + " · " + frHasta + "</span>";
   renderAll(false);
   const atSec = nowSec();
   document.querySelectorAll(".cnt").forEach(el => {
