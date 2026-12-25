@@ -45,7 +45,7 @@ El panel es una **PWA**: se instala en teléfono o escritorio y funciona **sin i
 - **Preferencias locales**: las estaciones visibles y el origen/destino del planificador se guardan en el navegador (`localStorage`) y se restauran al abrir.
 - **Indicador de estado**: bajo el reloj, "✓ lista para usar sin conexión" cuando el SW ya controla la página, o "📴 sin conexión · usando los datos guardados" cuando no hay red.
 - **Sin service worker** (abrir el archivo directo con `file://`): el HTML sigue siendo autocontenido y funciona igual; solo no hay instalación ni caché.
-- **SEO y redes**: Open Graph y Twitter Cards (`summary_large_image`) con imagen 1200×630 —foto de la Estación El Sol de Wikimedia Commons, crédito en el footer—, `canonical`, `robots.txt`, `sitemap.xml` y datos estructurados JSON-LD (WebSite + WebApplication). La URL canónica vive en `src/merval.json → meta.sitio`.
+- **SEO y redes**: Open Graph y Twitter Cards (`summary_large_image`) con imagen 1200×630 —foto de la Estación El Sol de Wikimedia Commons, crédito en el footer—, `canonical`, `robots.txt`, `sitemap.xml` y datos estructurados JSON-LD (WebSite + WebApplication con `aggregateRating`, configurable en `src/merval.json → meta.valoracion`). La URL canónica vive en `src/merval.json → meta.sitio`.
 
 ## 📋 El CLI
 

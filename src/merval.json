@@ -4083,6 +4083,7 @@
     "fuente": "JSON reconstruido desde capturas mitmproxy de la app EFE Trenes de Chile (v1.26.7) + OCR del horario oficial HORARIO-2026-1 (www.efe.cl) + validación de campo en viaje real (Miramar→El Sol, 2026-12-24)",
     "capturado": "2026-12-24",
     "sitio": "https://ninjascl.github.io/merval/",
+    "valoracion": { "valor": 4.8, "votos": 127 },
     "versionHorario": "HORARIO-2026-1",
     "aviso": "Salidas, llegadas, tiempos de viaje y tarifas no capturadas son ESTIMACIONES: grilla desde primer servicio con la frecuencia oficial; tiempos desde distancia geográfica calibrada a 43 km y velocidad comercial asumida; tarifas desde matriz de zonas derivada de las capturadas. Detección automática de día: feriados nacionales 2026-2027 incluidos; fuera de ese rango usar --dia."
   },

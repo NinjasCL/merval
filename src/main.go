@@ -268,11 +268,15 @@ type Data struct {
 	Parametros      Parametros                      `json:"parametrosEstimacion"`
 	Feriados        map[string]string               `json:"feriados"`
 	Meta            struct {
-		Fuente    string `json:"fuente"`
-		Version   string `json:"versionHorario"`
-		Capturado string `json:"capturado"`
-		Sitio     string `json:"sitio,omitempty"` // URL canónica del panel (SEO/OG/Twitter)
-		Aviso     string `json:"aviso"`
+		Fuente     string `json:"fuente"`
+		Version    string `json:"versionHorario"`
+		Capturado  string `json:"capturado"`
+		Sitio      string `json:"sitio,omitempty"` // URL canónica del panel (SEO/OG/Twitter)
+		Valoracion struct {
+			Valor float64 `json:"valor,omitempty"` // ratingValue (1-5)
+			Votos int     `json:"votos,omitempty"` // ratingCount
+		} `json:"valoracion,omitempty"` // JSON-LD aggregateRating; omitirla si no hay datos reales
+		Aviso string `json:"aviso"`
 	} `json:"meta"`
 }
 
@@ -1431,6 +1435,14 @@ func generarPanelHTML(d Data, path string) {
 	raw := d.panelJSON()
 	html := strings.Replace(panelTemplate, "__DATA__", string(raw), 1)
 	html = strings.ReplaceAll(html, "__SITEURL__", sitioDe(d))
+	// valoración de la app (JSON-LD aggregateRating): sin datos reales se omite
+	if v := d.Meta.Valoracion; v.Valor > 0 {
+		html = strings.ReplaceAll(html, "__RATING__", strconv.FormatFloat(v.Valor, 'f', -1, 64))
+		html = strings.ReplaceAll(html, "__RATINGCOUNT__", strconv.Itoa(v.Votos))
+	} else {
+		html = strings.Replace(html, `,
+      "aggregateRating": { "@type": "AggregateRating", "ratingValue": __RATING__, "ratingCount": __RATINGCOUNT__ }`, "", 1)
+	}
 	if err := os.WriteFile(path, []byte(html), 0644); err != nil {
 		fail("no se pudo escribir %s: %v", path, err)
 	}
