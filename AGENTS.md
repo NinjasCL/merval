@@ -44,13 +44,15 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
 - **`docs/` es generado**: se regenera entero con `task html`. El hash del
   HTML final versiona el caché del service worker (`pwa.go`); cambiar datos o
   plantilla y regenerar basta para que la PWA se auto-actualice.
-- **Offline-first**: el panel no llama APIs al arrancar; toda la data va incrustada
-  en el HTML y el SW la precachea. Única llamada externa: el botón 🔄 de
-  sincronización por estación (ms4 de EFE, pública y sin auth), a pedido del
-  usuario, con caché en localStorage (`merval.sync.v1`, TTL 60 s) y cadena
-  merval.php (puente propio, `merval.php` en la raíz, deploy en
-  ninjas.cl/merval/)→allorigins→codetabs porque ms4 no envía CORS.
-  Links externos: Google Maps.
+- **Offline-first**: el panel renderiza primero con toda la data incrustada en el
+  HTML (el SW la precachea). Al cargar (y al cambiar la selección) sincroniza en
+  background las estaciones visibles contra el puente propio (`merval.php`,
+  raíz del repo, deploy en ninjas.cl/merval/): escalonado (400 ms entre
+  estaciones, orden de línea), solo el puente — nunca proxies públicos en
+  automático —, aborta tras 2 fallos y respeta el TTL de localStorage
+  (`merval.sync.v1`, 60 s); las tarjetas pasan de estimación a datos EFE a
+  medida que llegan. El botón 🔄 sincroniza una estación a pedido con la cadena
+  completa (puente→allorigins→codetabs). Links externos: Google Maps.
 - **Hora siempre `America/Santiago`** en el panel, independiente de la zona
   del navegador que lo ve. La zona usada se muestra bajo el reloj.
 - **gofmt**: archivos históricos pueden traer formato viejo; formatear solo

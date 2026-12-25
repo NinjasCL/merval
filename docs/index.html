@@ -630,7 +630,11 @@ document.getElementById("grid").addEventListener("click", ev => {
   const sb = ev.target.closest(".syncbtn");
   if (sb) { sincronizarEstacion(sb.dataset.slug); return; }
   const rb = ev.target.closest(".revertbtn");
-  if (rb) { delete syncData[rb.dataset.slug]; guardarSync(); ultimoMinuto = -1; renderAll(true); return; }
+  if (rb) {
+    delete syncData[rb.dataset.slug];
+    sincDescartadas.add(rb.dataset.slug); // no re-sincronizarla sola en esta sesión
+    guardarSync(); ultimoMinuto = -1; renderAll(true); return;
+  }
   const h3 = ev.target.closest("h3");
   if (!h3) return;
   const e = est(Number(h3.closest(".card").dataset.apiid));
@@ -665,20 +669,25 @@ const MS4_PROXIES = [
 ];
 const SYNC_KEY = "merval.sync.v1";
 const SYNC_TTL = 60000; // ms: no re-consultar el servidor con caché más fresco que esto
+const SYNC_CARGA_PAUSA = 400; // ms entre estaciones en la sincronización automática al cargar
 let syncData = {};      // slug → {t, hacia_puerto:[…], hacia_limache:[…], aviso?}
 try { syncData = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}; } catch (e) {}
 const sincronizando = new Set();
 let syncErrores = {};   // slug → instante del último fallo (feedback efímero)
+const sincDescartadas = new Set(); // estaciones que el usuario devolvió a la estimación (sesión)
 
 function guardarSync() {
   try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncData)); } catch (e) {}
 }
 
-// pedirMS4 consulta un par origen/destino probando la cadena directo → proxies
-async function pedirMS4(apiId, idDestino) {
+// pedirMS4 consulta un par origen/destino por la cadena de vías. Con soloPuente
+// (sincronización automática) se usa ÚNICAMENTE el puente propio: los proxies
+// públicos son solo para las consultas manuales del usuario.
+async function pedirMS4(apiId, idDestino, soloPuente) {
   const url = MS4_URL + encodeURIComponent(JSON.stringify({ idOrigen: apiId, idDestino }));
+  const vias = soloPuente ? [MS4_PROXIES[0]] : MS4_PROXIES;
   let ultimoError = null;
-  for (const via of MS4_PROXIES) {
+  for (const via of vias) {
     try {
       const r = await fetch(via(url), { headers: { Accept: "application/json" } });
       if (!r.ok) { ultimoError = "HTTP " + r.status; continue; }
@@ -690,20 +699,23 @@ async function pedirMS4(apiId, idDestino) {
   throw new Error(ultimoError || "sin conexión");
 }
 
-// sincronizarEstacion consulta ambas direcciones de la estación y guarda el resultado
-async function sincronizarEstacion(slug) {
-  if (sincronizando.has(slug)) return;
+// sincronizarEstacion consulta ambas direcciones de la estación y guarda el
+// resultado. Devuelve true si hay datos (nuevos o de caché fresco). Con
+// silencioso (automático) no se muestra el feedback de error: quedan las
+// estimaciones locales.
+async function sincronizarEstacion(slug, soloPuente, silencioso) {
+  if (sincronizando.has(slug)) return !!syncData[slug];
   const estacion = DATA.estaciones.find(x => x.slug === slug);
-  if (!estacion) return;
+  if (!estacion) return false;
   const previo = syncData[slug];
-  if (previo && Date.now() - previo.t < SYNC_TTL) { ultimoMinuto = -1; renderAll(true); return; }
+  if (previo && Date.now() - previo.t < SYNC_TTL) { ultimoMinuto = -1; renderAll(true); return true; }
   sincronizando.add(slug);
   ultimoMinuto = -1; renderAll(true);
   const dirs = [];
   if (estacion.apiId !== PUERTO.apiId) dirs.push(["hacia_puerto", 1]);
   if (estacion.apiId !== LIMACHE.apiId) dirs.push(["hacia_limache", 21]);
   try {
-    const respuestas = await Promise.all(dirs.map(([, id]) => pedirMS4(estacion.apiId, id)));
+    const respuestas = await Promise.all(dirs.map(([, id]) => pedirMS4(estacion.apiId, id, soloPuente)));
     const dato = { t: Date.now() };
     dirs.forEach(([dirKey], i) => { dato[dirKey] = respuestas[i].object.servicios.slice(0, 3); });
     if (!dirs.some(([dirKey]) => dato[dirKey].length)) {
@@ -713,15 +725,44 @@ async function sincronizarEstacion(slug) {
     }
     syncData[slug] = dato;
     guardarSync();
+    return true;
   } catch (e) {
-    // sin conexión o proxies caídos: se conserva el caché anterior tal cual (se muestra 💾)
-    if (!previo) {
+    // sin conexión o vías caídas: se conserva el caché anterior tal cual (se muestra 💾)
+    if (!previo && !silencioso) {
       syncErrores[slug] = Date.now();
       setTimeout(() => { delete syncErrores[slug]; ultimoMinuto = -1; renderAll(true); }, 4000);
     }
+    return false;
+  } finally {
+    sincronizando.delete(slug);
+    ultimoMinuto = -1; renderAll(true);
   }
-  sincronizando.delete(slug);
-  ultimoMinuto = -1; renderAll(true);
+}
+
+// sincronizarVisibles: al cargar la página (y al cambiar la selección) consulta
+// el puente propio por cada estación visible con datos vencidos. El cálculo
+// local se muestra primero y cada tarjeta pasa a los datos de EFE a medida que
+// llegan (escalonado, con pausa entre estaciones). Solo usa el puente propio —
+// nunca proxies públicos en automático — y si el puente no responde dos veces
+// seguidas se aborta en silencio: quedan las estimaciones.
+let sincAutoActiva = false;
+async function sincronizarVisibles() {
+  if (sincAutoActiva) return;
+  sincAutoActiva = true;
+  try {
+    let fallosPuente = 0;
+    for (const s of DATA.estaciones) {
+      if (!seleccion.has(s.apiId) || sincDescartadas.has(s.slug)) continue;
+      const previo = syncData[s.slug];
+      if (previo && Date.now() - previo.t < SYNC_TTL) continue; // localStorage fresco: no golpear
+      const ok = await sincronizarEstacion(s.slug, true, true);
+      fallosPuente = ok ? 0 : fallosPuente + 1;
+      if (fallosPuente >= 2) break; // el puente no está disponible: no insistir
+      await new Promise(r => setTimeout(r, SYNC_CARGA_PAUSA));
+    }
+  } finally {
+    sincAutoActiva = false;
+  }
 }
 
 // trenRealHTML arma el chip de un servicio informado por EFE:
@@ -894,6 +935,7 @@ function sincronizarChecks() {
 function refrescar() {
   ultimoMinuto = -1;
   renderAll(true); actualizarCount(); actualizarBtn(); savePrefs();
+  sincronizarVisibles(); // estaciones recién visibles también pasan a datos EFE
 }
 function actualizarBtn() {
   const n = seleccion.size, total = DATA.estaciones.length;
@@ -1084,6 +1126,9 @@ renderTarifas();
 renderAll(true);
 tick();
 setInterval(tick, 1000);
+// sincronización automática al cargar: el cálculo local se muestra primero y
+// las tarjetas pasan a datos EFE a medida que llegan (escalonado, solo puente)
+setTimeout(sincronizarVisibles, 1000);
 </script>
 </body>
 </html>

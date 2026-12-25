@@ -29,7 +29,8 @@
 const MS4_URL   = 'https://ms4.metrovalparaiso.cl/?arg=';
 const MS4_UA    = 'okhttp/4.9.2';   // UA de la app EFE v1.26.7 (como --sync)
 const CACHE_TTL = 30;               // segundos; 0 desactiva la caché
-const RATE_MAX  = 60;               // consultas por IP por minuto; 0 desactiva
+const RATE_MAX  = 120;              // consultas por IP por minuto; 0 desactiva.
+                                    // una carga completa del panel son 42 (21 estaciones × 2 direcciones)
 const ORIGENES  = [                 // CORS: solo el panel y el desarrollo local
     'https://ninjascl.github.io',
     'http://localhost:8000',
