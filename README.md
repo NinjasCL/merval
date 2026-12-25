@@ -1,13 +1,13 @@
 # 🚆 Merval — Tren Limache-Puerto
 
-CLI en Go + panel web que responden consultas del **Merval (Tren Limache-Puerto, Gran Valparaíso, Chile)** usando **solo un JSON local**: próximas salidas, llegadas estimadas, tarifas por perfil de pasajero, feriados chilenos y comparador de modos de transporte. **Cero llamadas a APIs**.
+CLI en Go + panel web que responden consultas del **Merval (Tren Limache-Puerto, Gran Valparaíso, Chile)** usando **solo un JSON local**: próximas salidas, llegadas estimadas, tarifas por perfil de pasajero, feriados chilenos y comparador de modos de transporte. **Cero llamadas a APIs**. El panel es una **PWA instalable que funciona sin conexión**: horarios, tarifas y estaciones quedan guardados en el equipo.
 
 ---
 
 ## ⚡ Inicio rápido
 
 ```bash
-task html        # compila y publica el panel → docs/index.html (GitHub Pages)
+task html        # compila y publica el panel PWA → docs/ (GitHub Pages)
 task serve       # preview local en http://localhost:8000
 ```
 
@@ -23,7 +23,7 @@ merval --html                    # panel HTML autocontenido
 
 ## 🖥️ El panel web (`merval --html`)
 
-Dashboard autocontenido (un solo archivo, cero dependencias externas, funciona offline):
+Dashboard autocontenido (un solo archivo, cero dependencias externas) publicado como **PWA instalable y usable offline**:
 
 - **Planificador de tramo**: elige origen y destino → próximo tren con cuenta regresiva, llegada estimada, tiempo de viaje (km + paradas) y **tabla de tarifas por perfil** (capturada o fórmula), igual que el CLI
 - Las **21 estaciones** con próximos trenes en ambas direcciones y **cuenta regresiva por segundo** (`en 6:42`, `¡ahora!` con pulso)
@@ -34,6 +34,17 @@ Dashboard autocontenido (un solo archivo, cero dependencias externas, funciona o
 - Badges de frecuencia con las **ventanas de 6 min** en horario punta
 - **Simulación** de fecha y hora para planificar cualquier momento
 - Tabla de tarifas por zonas, fórmula documentada, ratios por perfil y todas las tarifas capturadas (mitmproxy + validaciones en viaje real + `merval --sync`)
+
+## 📱 PWA: instalar y usar sin conexión
+
+El panel es una **PWA**: se instala en teléfono o escritorio y funciona **sin internet**.
+
+- **Cómo funciona**: `merval --html` escribe junto al HTML un `manifest.json` (identidad de la app), un `sw.js` (service worker) e íconos PNG (192/512 + maskable + apple-touch). Como toda la data va **incrustada dentro del HTML**, precachear el documento basta para dejar horarios, tarifas y estaciones guardados localmente. La versión del caché es el **hash del HTML generado**: al publicar datos nuevos (`task html`), el SW se actualiza solo, limpia los cachés anteriores y la pestaña abierta se recarga para mostrar los datos frescos.
+- **Estrategia del service worker**: navegación → red primero (datos frescos cuando hay conexión) con caché de respaldo sin red; assets → caché primero con revalidación en segundo plano.
+- **Instalar**: Chrome/Edge/Android → botón "📲 Instalar app" del panel o ícono de instalación de la barra de direcciones. iPhone/iPad → Compartir → "Agregar a pantalla de inicio".
+- **Preferencias locales**: las estaciones visibles y el origen/destino del planificador se guardan en el navegador (`localStorage`) y se restauran al abrir.
+- **Indicador de estado**: bajo el reloj, "✓ lista para usar sin conexión" cuando el SW ya controla la página, o "📴 sin conexión · usando los datos guardados" cuando no hay red.
+- **Sin service worker** (abrir el archivo directo con `file://`): el HTML sigue siendo autocontenido y funciona igual; solo no hay instalación ni caché.
 
 ## 📋 El CLI
 
@@ -48,10 +59,10 @@ merval --stations | --search quilpue | --tarifas | --tramos | --info
 merval --from sol --to vina --json           # para LLMs/tooling
 merval --from sol --to vina --markdown       # informe Markdown a archivo
 merval --html                                # panel HTML autocontenido
-merval --sync                                # actualizar merval.json desde los servicios EFE
+merval --sync                                # actualizar src/merval.json desde los servicios EFE
 ```
 
-**`--sync`** — refresca `merval.json` consultando los mismos servicios en línea que la app EFE (UA `okhttp/4.9.2`): franjas oficiales, próximos trenes reales por estación (RPC `ms4`, sección `tiempoReal` del JSON) y tarifas por zona × perfil × franja (`calculateTariff`), validando cada valor contra la fórmula. Cortesía: pausa de 400 ms entre consultas (`--sync-delay`), reintentos con backoff y deduplicación por zonas (`--sync-full` para el barrido literal de los 420 tramos; `--sync-dry` para solo planificar). Credenciales en `efe-auth.json` junto al JSON (gitignored) o env `MERVAL_EFE_*`.
+**`--sync`** — refresca `src/merval.json` consultando los mismos servicios en línea que la app EFE (UA `okhttp/4.9.2`): franjas oficiales, próximos trenes reales por estación (RPC `ms4`, sección `tiempoReal` del JSON) y tarifas por zona × perfil × franja (`calculateTariff`), validando cada valor contra la fórmula. Cortesía: pausa de 400 ms entre consultas (`--sync-delay`), reintentos con backoff y deduplicación por zonas (`--sync-full` para el barrido literal de los 420 tramos; `--sync-dry` para solo planificar). Credenciales en `src/efe-auth.json` (junto al JSON; gitignored) o env `MERVAL_EFE_*`.
 
 **Argumento posicional**: `merval sol` ≡ `merval --from sol`; los flags van en cualquier orden (`merval sol --json`). **Estaciones** por slug, alias (`vina`, `sol`, `aldea`, `villa`…) o nombre parcial sin acentos.
 
@@ -62,7 +73,7 @@ merval --sync                                # actualizar merval.json desde los 
 | Por defecto | terminal bonita con **colores ANSI** (se desactivan solos en pipes o con `NO_COLOR`) |
 | `--json` | estructura completa para LLMs/tooling (identificadores máquina) |
 | `--markdown` | informe a archivo (texto legible). `--markdown=ruta.md` para ruta propia |
-| `--html` | panel web autocontenido (`--html=ruta.html`) |
+| `--html` | panel web PWA autocontenido: HTML + manifest + service worker e íconos (`--html=ruta.html`) |
 
 ### Estaciones — slugs y alias
 
@@ -135,7 +146,7 @@ redondeo:          half-up (verificado: 610 × 0.75 = 457.5 → 458)
 ### Recalibración: un solo número mueve todo el escalafón
 
 ```
-merval.json → modeloTarifario.formula.basePunta: 250 → 300
+merval.json (src/) → modeloTarifario.formula.basePunta: 250 → 300
 ```
 
 ```bash
@@ -156,7 +167,8 @@ merval --from puerto --to limache --at 08:00 --formula
 ```bash
 task --list     # ver todas
 task build      # compilar el binario
-task html       # compilar + generar panel → docs/index.html
+task dist       # ejecutables de release → dist/: windows-x64, linux-x64, macos-x64 y macos-arm64
+task html       # compilar + generar panel PWA → docs/
 task serve      # generar + servir en http://localhost:8000
 task clean      # limpiar artefactos
 ```
@@ -165,16 +177,23 @@ task clean      # limpiar artefactos
 
 ```
 merval/
-├── main.go               # CLI completo (cero dependencias externas)
-├── go.mod
-├── merval.json           # TODA la data (editable sin recompilar)
-├── panel.template.html   # plantilla del panel web (embebida al compilar)
-├── Taskfile.yml          # build / html / serve / clean
-├── docs/index.html       # panel publicado (generado por task html)
+├── src/                    # módulo Go — go:embed exige que la data viva junto al código
+│   ├── main.go             # CLI completo (cero dependencias externas)
+│   ├── sync.go             # --sync: actualización desde los servicios EFE
+│   ├── pwa.go              # assets PWA: manifest, service worker e íconos PNG (stdlib)
+│   ├── merval.json         # TODA la data (editable sin recompilar)
+│   ├── panel.template.html # plantilla del panel web (incrustada al compilar)
+│   ├── efe-auth.json       # credenciales EFE para --sync (gitignored)
+│   └── go.mod
+├── docs/                   # panel PWA publicado: index.html + manifest + sw.js + íconos
+├── dist/                   # ejecutables multiplataforma (task dist; gitignored)
+├── Taskfile.yml            # build / dist / html / serve / clean
+├── SKILL.md                # skill para LLMs (OpenCode lo detecta solo)
+├── AGENTS.md               # guía para agentes de código
 └── README.md
 ```
 
-**Actualizar datos**: `merval --sync` (desde los servicios EFE en línea: tarifas, franjas y próximos trenes reales) o editar `merval.json` a mano (feriados 2028…), y correr `task html` — el binario prioriza el JSON externo sobre el embebido.
+**Actualizar datos**: `merval --sync` (desde los servicios EFE en línea: tarifas, franjas y próximos trenes reales) o editar `src/merval.json` a mano (feriados 2028…), y correr `task html` — el binario prioriza `$MERVAL_DATA` > `./merval.json` > `./src/merval.json` > un JSON junto al ejecutable > el incrustado.
 
 ## 🤖 Skill para LLMs
 

@@ -258,7 +258,7 @@ type planTarifa struct {
 // OJO: Peñablanca pertenece a la zona B y C es solo Limache.
 var combosZonas = []struct {
 	zonaO, zonaD string
-	rep, ctrl     [2]string
+	rep, ctrl    [2]string
 }{
 	{"A", "A", [2]string{"puerto", "baron"}, [2]string{"miramar", "vinadelmar"}},
 	{"A", "B", [2]string{"puerto", "quilpue"}, [2]string{"miramar", "elsol"}},
@@ -360,22 +360,22 @@ type consultaMS4 struct {
 }
 
 type reporteSync struct {
-	Archivo         string   `json:"archivo"`
-	Requests        int      `json:"requests"`
-	DuracionSeg     float64  `json:"duracion_seg"`
+	Archivo          string   `json:"archivo"`
+	Requests         int      `json:"requests"`
+	DuracionSeg      float64  `json:"duracion_seg"`
 	FranjasCambiadas bool     `json:"franjas_cambiadas"`
-	EstacionesOk    int      `json:"estaciones_ok"`
-	SalidasOk       int      `json:"salidas_ok"`
-	TarifasNuevas   int      `json:"tarifas_nuevas"`
-	TarifasPrevias  int      `json:"tarifas_previas"`
-	Discrepancias   []string `json:"discrepancias"`
-	Aviso           string   `json:"aviso,omitempty"`
-	Abortado        bool     `json:"abortado"`
+	EstacionesOk     int      `json:"estaciones_ok"`
+	SalidasOk        int      `json:"salidas_ok"`
+	TarifasNuevas    int      `json:"tarifas_nuevas"`
+	TarifasPrevias   int      `json:"tarifas_previas"`
+	Discrepancias    []string `json:"discrepancias"`
+	Aviso            string   `json:"aviso,omitempty"`
+	Abortado         bool     `json:"abortado"`
 }
 
 func runSync(data *Data, dataPath string, delayMs int, full, dry, asJSON bool) {
 	if dataPath == "" {
-		fail("--sync necesita un merval.json editable en disco ($MERVAL_DATA, ./merval.json o junto al binario); hoy se cargaron los datos embebidos")
+		fail("--sync necesita un merval.json editable en disco ($MERVAL_DATA, ./merval.json, ./src/merval.json o junto al binario); hoy se cargaron los datos incrustados")
 	}
 	if delayMs < efeRetrasoMin {
 		delayMs = efeRetrasoMin

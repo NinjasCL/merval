@@ -2,6 +2,14 @@
 merval
 merval.html
 merval-*.md
+# assets PWA que "merval --html" deja en la raíz al generarse sin ruta
+# (los publicados viven en docs/ y sí se versionan)
+/manifest.json
+/sw.js
+/icon-*.png
+/apple-touch-icon.png
+# ejecutables de release generados por "task dist"
+/dist/
 .task/
 # credenciales EFE para --sync (extraídas de los HAR; no versionar)
 efe-auth.json

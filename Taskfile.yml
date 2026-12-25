@@ -2,36 +2,54 @@ version: '3'
 
 tasks:
   build:
-    desc: Compila el binario merval (merval.json y plantilla HTML embebidos)
+    desc: Compila el binario merval desde src/ (merval.json y plantilla HTML incrustados)
     sources:
-      - main.go
-      - go.mod
-      - merval.json
-      - panel.template.html
+      - src/*.go
+      - src/go.mod
+      - src/merval.json
+      - src/panel.template.html
     generates:
       - merval
     cmds:
-      - go build -o merval .
+      - go build -C src -o ../merval .
+
+  dist:
+    desc: Ejecutables de release para windows-x64, linux-x64, macos-x64 y macos-arm64 en dist/
+    sources:
+      - src/*.go
+      - src/go.mod
+      - src/merval.json
+      - src/panel.template.html
+    generates:
+      - dist/merval-windows-x64.exe
+      - dist/merval-linux-x64
+      - dist/merval-macos-x64
+      - dist/merval-macos-arm64
+    cmds:
+      - mkdir -p dist
+      - CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-windows-x64.exe .
+      - CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-linux-x64 .
+      - CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-macos-x64 .
+      - CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-macos-arm64 .
 
   html:
-    desc: Genera el panel merval.html y lo publica en docs/index.html (GitHub Pages)
+    desc: Genera el panel PWA (HTML + manifest + service worker + íconos) en docs/ (GitHub Pages)
     deps: [build]
     cmds:
       - mkdir -p docs
-      - ./merval --html
-      - mv merval.html docs/index.html
+      - ./merval --html=docs/index.html
 
   serve:
-    desc: Sirve docs/ en http://localhost:8000 para probar el panel como lo haría Pages
+    desc: Sirve docs/ en http://localhost:8000 para probar el panel PWA como lo haría Pages
     deps: [html]
     cmds:
       - python3 -m http.server 8000 --directory docs
 
   clean:
-    desc: Elimina el binario y los artefactos generados
+    desc: Elimina el binario, dist/ y los artefactos generados (docs/ y assets sueltos en la raíz)
     cmds:
-      - rm -f merval merval.html
-      - rm -rf docs
+      - rm -f merval merval.html manifest.json sw.js icon-*.png apple-touch-icon.png
+      - rm -rf docs dist
 
   default:
     desc: Igual que html (build + panel)

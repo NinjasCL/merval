@@ -3312,7 +3312,7 @@
     }
   ],
   "tiempoReal": {
-    "fecha": "2026-12-24 18:27:07",
+    "fecha": "2026-12-24 22:05:23",
     "tipoDia": "laboral",
     "fuente": "ms4.metrovalparaiso.cl (RPC oficial, mismos args que la app EFE v1.26.7)",
     "operatividad": {
@@ -3327,76 +3327,76 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "3 minutos",
-            "idServicio": "608"
+            "tiempo": "4 minutos",
+            "idServicio": "602"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "7 minutos",
-            "idServicio": "438"
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "29 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "13 minutos",
-            "idServicio": "609"
+            "tiempo": "17 minutos",
+            "idServicio": "603"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "2 minutos",
-            "idServicio": "439"
+            "tiempo": "15 minutos",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "610"
+            "tiempo": "29 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "18 minutos",
-            "idServicio": "431"
+            "tiempo": "47 minutos",
+            "idServicio": "607"
           }
         ]
       },
       "bellavista": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "3 minutos",
-            "idServicio": "438"
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "24 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "609"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "15 minutos",
-            "idServicio": "439"
+            "tiempo": "12 minutos",
+            "idServicio": "603"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "432"
+            "tiempo": "5 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "7 minutos",
-            "idServicio": "612"
+            "tiempo": "22 minutos",
+            "idServicio": "607"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "35 minutos",
+            "idServicio": "608"
           }
         ]
       },
@@ -3405,40 +3405,40 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "4 minutos",
-            "idServicio": "607"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "437"
+            "tiempo": "2 minutos",
+            "idServicio": "601"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "16 minutos",
-            "idServicio": "608"
+            "tiempo": "17 minutos",
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "42 minutos",
+            "idServicio": "654"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "4 minutos",
-            "idServicio": "431"
+            "tiempo": "cercano",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "6 minutos",
-            "idServicio": "611"
+            "tiempo": "15 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "11 minutos",
-            "idServicio": "432"
+            "tiempo": "32 minutos",
+            "idServicio": "607"
           }
         ]
       },
@@ -3447,82 +3447,76 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "2 minutos",
-            "idServicio": "605"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "8 minutos",
-            "idServicio": "435"
+            "tiempo": "9 minutos",
+            "idServicio": "612"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "16 minutos",
-            "idServicio": "606"
+            "tiempo": "23 minutos",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "39 minutos",
+            "idServicio": "602"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "2 minutos",
-            "idServicio": "433"
+            "tiempo": "12 minutos",
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "601"
-          },
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "18 minutos",
-            "idServicio": "602"
+            "tiempo": "25 minutos",
+            "idServicio": "608"
           }
         ]
       },
       "elsalto": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "436"
+            "tiempo": "4 minutos",
+            "idServicio": "601"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "6 minutos",
-            "idServicio": "607"
+            "tiempo": "19 minutos",
+            "idServicio": "602"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "12 minutos",
-            "idServicio": "437"
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "44 minutos",
+            "idServicio": "654"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "431"
+            "tiempo": "13 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "4 minutos",
-            "idServicio": "611"
+            "tiempo": "30 minutos",
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "432"
+            "tiempo": "44 minutos",
+            "idServicio": "608"
           }
         ]
       },
@@ -3531,34 +3525,34 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "605"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
             "tiempo": "7 minutos",
-            "idServicio": "435"
+            "idServicio": "612"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "15 minutos",
-            "idServicio": "606"
+            "tiempo": "22 minutos",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "37 minutos",
+            "idServicio": "602"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "4 minutos",
-            "idServicio": "433"
+            "tiempo": "13 minutos",
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "601"
+            "tiempo": "27 minutos",
+            "idServicio": "608"
           }
         ]
       },
@@ -3568,39 +3562,39 @@
             "hasta": "Hasta Limache",
             "tipo": "simple",
             "tiempo": "cercano",
-            "idServicio": "608"
+            "idServicio": "602"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "4 minutos",
-            "idServicio": "438"
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "26 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "609"
+            "tiempo": "14 minutos",
+            "idServicio": "603"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "5 minutos",
-            "idServicio": "439"
+            "tiempo": "cercano",
+            "idServicio": "603"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "11 minutos",
-            "idServicio": "610"
+            "tiempo": "17 minutos",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "20 minutos",
-            "idServicio": "431"
+            "tiempo": "32 minutos",
+            "idServicio": "606"
           }
         ]
       },
@@ -3609,82 +3603,76 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "3 minutos",
-            "idServicio": "607"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "8 minutos",
-            "idServicio": "437"
+            "tiempo": "cercano",
+            "idServicio": "601"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
             "tiempo": "15 minutos",
-            "idServicio": "608"
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "41 minutos",
+            "idServicio": "654"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "5 minutos",
-            "idServicio": "431"
+            "tiempo": "3 minutos",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "8 minutos",
-            "idServicio": "611"
+            "tiempo": "17 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "13 minutos",
-            "idServicio": "432"
+            "tiempo": "34 minutos",
+            "idServicio": "607"
           }
         ]
       },
       "laconcepcion": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "434"
+            "tiempo": "12 minutos",
+            "idServicio": "612"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "6 minutos",
-            "idServicio": "605"
+            "tiempo": "27 minutos",
+            "idServicio": "601"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "12 minutos",
-            "idServicio": "435"
+            "tiempo": "42 minutos",
+            "idServicio": "602"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "5 minutos",
-            "idServicio": "601"
-          },
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "15 minutos",
-            "idServicio": "602"
+            "tiempo": "8 minutos",
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
             "tiempo": "21 minutos",
-            "idServicio": "434"
+            "idServicio": "608"
           }
         ]
       },
@@ -3693,40 +3681,34 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "4 minutos",
-            "idServicio": "605"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "435"
+            "tiempo": "11 minutos",
+            "idServicio": "612"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "18 minutos",
-            "idServicio": "606"
+            "tiempo": "25 minutos",
+            "idServicio": "601"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "41 minutos",
+            "idServicio": "602"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "433"
+            "tiempo": "9 minutos",
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "7 minutos",
-            "idServicio": "601"
-          },
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "16 minutos",
-            "idServicio": "602"
+            "tiempo": "23 minutos",
+            "idServicio": "608"
           }
         ]
       },
@@ -3734,42 +3716,42 @@
       "miramar": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "5 minutos",
-            "idServicio": "437"
+            "tiempo": "12 minutos",
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "37 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "11 minutos",
-            "idServicio": "608"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "16 minutos",
-            "idServicio": "438"
+            "tiempo": "25 minutos",
+            "idServicio": "603"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "610"
+            "tiempo": "6 minutos",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "431"
+            "tiempo": "21 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "12 minutos",
-            "idServicio": "611"
+            "tiempo": "38 minutos",
+            "idServicio": "607"
           }
         ]
       },
@@ -3778,40 +3760,28 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "604"
+            "tiempo": "13 minutos",
+            "idServicio": "611"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "21 minutos",
-            "idServicio": "605"
+            "tiempo": "27 minutos",
+            "idServicio": "612"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "35 minutos",
-            "idServicio": "606"
+            "tiempo": "42 minutos",
+            "idServicio": "601"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "602"
-          },
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "13 minutos",
-            "idServicio": "603"
-          },
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "28 minutos",
-            "idServicio": "604"
+            "tiempo": "8 minutos",
+            "idServicio": "608"
           }
         ]
       },
@@ -3821,139 +3791,133 @@
             "hasta": "Hasta Limache",
             "tipo": "simple",
             "tiempo": "6 minutos",
-            "idServicio": "608"
+            "idServicio": "602"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "438"
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "32 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "16 minutos",
-            "idServicio": "609"
+            "tiempo": "20 minutos",
+            "idServicio": "603"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "6 minutos",
-            "idServicio": "610"
+            "tiempo": "12 minutos",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "15 minutos",
-            "idServicio": "431"
+            "tiempo": "27 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "18 minutos",
-            "idServicio": "611"
+            "tiempo": "44 minutos",
+            "idServicio": "607"
           }
         ]
       },
       "puerto": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "2 minutos",
-            "idServicio": "438"
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "23 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "8 minutos",
-            "idServicio": "609"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "14 minutos",
-            "idServicio": "439"
+            "tiempo": "11 minutos",
+            "idServicio": "603"
           }
         ]
       },
       "quilpue": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "4 minutos",
-            "idServicio": "435"
+            "tiempo": "5 minutos",
+            "idServicio": "612"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "12 minutos",
-            "idServicio": "606"
+            "tiempo": "19 minutos",
+            "idServicio": "601"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "15 minutos",
-            "idServicio": "436"
+            "tiempo": "35 minutos",
+            "idServicio": "602"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "612"
+            "tiempo": "16 minutos",
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "7 minutos",
-            "idServicio": "433"
+            "tiempo": "29 minutos",
+            "idServicio": "608"
           }
         ]
       },
       "recreo": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "2 minutos",
-            "idServicio": "437"
+            "tiempo": "10 minutos",
+            "idServicio": "602"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "35 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "608"
-          },
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "13 minutos",
-            "idServicio": "438"
+            "tiempo": "23 minutos",
+            "idServicio": "603"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "3 minutos",
-            "idServicio": "610"
+            "tiempo": "9 minutos",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "11 minutos",
-            "idServicio": "431"
+            "tiempo": "23 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "14 minutos",
-            "idServicio": "611"
+            "tiempo": "40 minutos",
+            "idServicio": "607"
           }
         ]
       },
@@ -3962,62 +3926,20 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "605"
-          },
-          {
-            "hasta": "Hasta Limache",
-            "tipo": "simple",
-            "tiempo": "24 minutos",
-            "idServicio": "606"
-          },
-          {
-            "hasta": "Hasta Limache",
-            "tipo": "simple",
-            "tiempo": "33 minutos",
-            "idServicio": "607"
-          }
-        ],
-        "hacia_puerto": [
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "601"
-          },
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "602"
-          },
-          {
-            "hasta": "Hasta Puerto",
-            "tipo": "simple",
-            "tiempo": "22 minutos",
-            "idServicio": "603"
-          }
-        ]
-      },
-      "valencia": {
-        "hacia_limache": [
-          {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
             "tiempo": "2 minutos",
-            "idServicio": "435"
+            "idServicio": "611"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "606"
+            "tiempo": "16 minutos",
+            "idServicio": "612"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "13 minutos",
-            "idServicio": "436"
+            "tiempo": "30 minutos",
+            "idServicio": "601"
           }
         ],
         "hacia_puerto": [
@@ -4025,55 +3947,91 @@
             "hasta": "Hasta Puerto",
             "tipo": "simple",
             "tiempo": "4 minutos",
-            "idServicio": "612"
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "9 minutos",
-            "idServicio": "433"
+            "tiempo": "17 minutos",
+            "idServicio": "608"
           }
         ]
       },
-      "villaalemana": {
+      "valencia": {
         "hacia_limache": [
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
             "tiempo": "2 minutos",
-            "idServicio": "434"
+            "idServicio": "612"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "8 minutos",
-            "idServicio": "605"
+            "tiempo": "16 minutos",
+            "idServicio": "601"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
+            "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "14 minutos",
-            "idServicio": "435"
+            "tiempo": "32 minutos",
+            "idServicio": "602"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "3 minutos",
+            "tiempo": "cercano",
+            "idServicio": "606"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "18 minutos",
+            "idServicio": "607"
+          },
+          {
+            "hasta": "Hasta Puerto",
+            "tipo": "simple",
+            "tiempo": "32 minutos",
+            "idServicio": "608"
+          }
+        ]
+      },
+      "villaalemana": {
+        "hacia_limache": [
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "14 minutos",
+            "idServicio": "612"
+          },
+          {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "28 minutos",
             "idServicio": "601"
           },
           {
+            "hasta": "Hasta Limache",
+            "tipo": "simple",
+            "tiempo": "44 minutos",
+            "idServicio": "602"
+          }
+        ],
+        "hacia_puerto": [
+          {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "13 minutos",
-            "idServicio": "602"
+            "tiempo": "6 minutos",
+            "idServicio": "607"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "19 minutos",
-            "idServicio": "434"
+            "tiempo": "20 minutos",
+            "idServicio": "608"
           }
         ]
       },
@@ -4082,40 +4040,40 @@
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "cercano",
-            "idServicio": "607"
+            "tiempo": "14 minutos",
+            "idServicio": "602"
           },
           {
-            "hasta": "Hasta Sargento Aldea",
-            "tipo": "simple",
-            "tiempo": "6 minutos",
-            "idServicio": "437"
+            "hasta": "Hasta Limache",
+            "tipo": "doble",
+            "tiempo": "39 minutos",
+            "idServicio": "654"
           },
           {
             "hasta": "Hasta Limache",
             "tipo": "simple",
-            "tiempo": "13 minutos",
-            "idServicio": "608"
+            "tiempo": "27 minutos",
+            "idServicio": "603"
           }
         ],
         "hacia_puerto": [
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "7 minutos",
-            "idServicio": "431"
+            "tiempo": "4 minutos",
+            "idServicio": "604"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "10 minutos",
-            "idServicio": "611"
+            "tiempo": "19 minutos",
+            "idServicio": "606"
           },
           {
             "hasta": "Hasta Puerto",
             "tipo": "simple",
-            "tiempo": "15 minutos",
-            "idServicio": "432"
+            "tiempo": "36 minutos",
+            "idServicio": "607"
           }
         ]
       }

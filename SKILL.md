@@ -31,7 +31,7 @@ Funciona offline: nunca llama a APIs externas, SALVO con `merval --sync`
 | Info de línea, zonas y perfiles | `merval --info` |
 | Salida para parsing | añade `--json` |
 | Informe a archivo Markdown | `--markdown` (o `--markdown=ruta.md`) |
-| Panel HTML autocontenido | `--html` (o `--html=ruta.html`) — tramo origen→destino, 21 estaciones en vivo, cuenta regresiva por segundo, selector múltiple; **hora siempre America/Santiago** (mostrada bajo el reloj) independiente de la zona del navegador; **clic en el nombre de una estación abre su ficha completa** (GPS + link a Google Maps, dirección, calles, equipamiento, entornos, combinaciones) |
+| Panel HTML autocontenido | `--html` (o `--html=ruta.html`) — tramo origen→destino, 21 estaciones en vivo, cuenta regresiva por segundo, selector múltiple; **hora siempre America/Santiago** (mostrada bajo el reloj) independiente de la zona del navegador; **clic en el nombre de una estación abre su ficha completa** (GPS + link a Google Maps, dirección, calles, equipamiento, entornos, combinaciones); genera además los assets **PWA** (manifest, service worker e íconos) para instalarlo y usarlo **offline** |
 
 El argumento posicional equivale a `--from`; los flags van en cualquier orden
 (`merval sol --json`, `merval --at 09:00 sol`).
@@ -102,15 +102,16 @@ ambigüedad el comando sugiere candidatos. Los acentos se ignoran
 4. Tarifas: los pares capturados tienen precedencia; lo no capturado se
    calcula con la fórmula inferida (etiquetado en `fuente`). Con `--formula`
    se recalcula todo desde la base (what-if: subir `formula.basePunta` en
-   merval.json recalcula el escalafón completo).
-5. `tiempoReal` en merval.json es la **instantánea** del último `merval
+   src/merval.json recalcula el escalafón completo).
+5. `tiempoReal` en src/merval.json es la **instantánea** del último `merval
    --sync` (fecha incluida): próximos trenes reales por estación/dirección
    desde el RPC ms4 de Metro Valparaíso. No es "en vivo" — refresca solo al
    correr `--sync` de nuevo.
 
 ## Datos y mantenimiento
 
-Todo vive en `merval.json` (estaciones con coordenadas y km calibrados,
+Todo vive en `src/merval.json` (junto al código Go: go:embed lo incrusta en
+el binario; estaciones con coordenadas y km calibrados,
 ficha por estación —equipamiento, entornos y combinaciones desde
 `getStationData` de la app, calles colindantes desde OpenStreetMap—,
 horarios por tipo de día, feriados 2026-2027, franjas, tarifas capturadas,
@@ -118,12 +119,13 @@ fórmula con regla de misma zona, ratios e instantánea `tiempoReal`).
 Proveniencia: capturas mitmproxy de la app *EFE Trenes de Chile* v1.26.7 +
 OCR del horario oficial HORARIO-2026-1 + monitorTrip real + `merval --sync`
 (servicios EFE en línea, mismos endpoints y UA que la app; credenciales en
-`efe-auth.json` junto al JSON — gitignored — o env `MERVAL_EFE_*`).
+`src/efe-auth.json` junto al JSON — gitignored — o env `MERVAL_EFE_*`).
 Registro completo de ingeniería inversa: `~/Developer/ninjascl/efe/efe.md`.
 
 Para actualizar datos: `merval --sync` (consulta los servicios EFE en línea
 — franjas, próximos trenes reales por estación y tarifas por zona × perfil ×
 franja, con pausas corteses de 400 ms; `--sync-dry` para planificar sin
-consultar) o editar `merval.json` a mano (el binario prioriza `$MERVAL_DATA`
-o el JSON junto a él), y `task html` para regenerar el panel publicado en
-`docs/index.html`.
+consultar) o editar `src/merval.json` a mano (el binario prioriza `$MERVAL_DATA`
+> `./merval.json` > `./src/merval.json` > JSON junto al binario > incrustado), y
+`task html` para regenerar el panel PWA publicado en
+`docs/` (index.html + manifest + sw.js + íconos).

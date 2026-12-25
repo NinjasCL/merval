@@ -1,16 +1,18 @@
 // merval — consulta offline del Tren Limache-Puerto (Merval, Chile).
 //
-// No llama a ninguna API: todos los datos viven en merval.json
-// (embebido en el binario y actualizable desde disco vía $MERVAL_DATA
-// o un merval.json junto al ejecutable / en el directorio actual).
+// No llama a ninguna API: todos los datos viven en src/merval.json
+// (junto al código, porque go:embed lo incrusta en el binario; en disco es
+// actualizable vía $MERVAL_DATA, ./merval.json, ./src/merval.json o un
+// merval.json junto al ejecutable).
 //
 // Uso:
-//   merval --from elsol --to puerto                 próximo tren (ahora)
-//   merval --from limache --to puerto --at 07:15    a una hora dada
-//   merval --from vina --to limache --perfil estudiante
-//   merval --from elsol --to puerto --json          salida para LLM/tooling
-//   merval --sync                                   actualizar merval.json desde los servicios EFE
-//   merval --stations | --search quilpue | --tarifas | --info
+//
+//	merval --from elsol --to puerto                 próximo tren (ahora)
+//	merval --from limache --to puerto --at 07:15    a una hora dada
+//	merval --from vina --to limache --perfil estudiante
+//	merval --from elsol --to puerto --json          salida para LLM/tooling
+//	merval --sync                                   actualizar merval.json desde los servicios EFE
+//	merval --stations | --search quilpue | --tarifas | --info
 package main
 
 import (
@@ -117,17 +119,17 @@ func resumenEntornos(es []Entorno) string {
 }
 
 type Station struct {
-	APIID     int     `json:"apiId"`
-	StationID int     `json:"stationId"`
-	Nombre    string  `json:"nombre"`
-	Slug      string  `json:"slug"`
-	Alias     []string `json:"alias,omitempty"`
-	Comuna    string  `json:"comuna"`
-	Region    string  `json:"region"`
-	Direccion string  `json:"direccion"`
-	Lat       float64 `json:"lat"`
-	Lng       float64 `json:"lng"`
-	KmDesdePuerto float64 `json:"kmDesdePuerto,omitempty"`
+	APIID         int           `json:"apiId"`
+	StationID     int           `json:"stationId"`
+	Nombre        string        `json:"nombre"`
+	Slug          string        `json:"slug"`
+	Alias         []string      `json:"alias,omitempty"`
+	Comuna        string        `json:"comuna"`
+	Region        string        `json:"region"`
+	Direccion     string        `json:"direccion"`
+	Lat           float64       `json:"lat"`
+	Lng           float64       `json:"lng"`
+	KmDesdePuerto float64       `json:"kmDesdePuerto,omitempty"`
 	Equipamiento  []Equipo      `json:"equipamiento,omitempty"`
 	Combinaciones []Combinacion `json:"combinaciones,omitempty"`
 	Entornos      []Entorno     `json:"entornos,omitempty"`
@@ -142,12 +144,12 @@ type Override struct {
 }
 
 type Direction struct {
-	Primer     string      `json:"primerServicio"`
-	Ultimo     string      `json:"ultimoServicio"`
-	Frecuencia string      `json:"frecuencia"`
-	Base       int         `json:"frecuenciaBaseMin"`
-	Reglas     []string    `json:"reglas"`
-	Overrides  []Override  `json:"overrides"`
+	Primer     string     `json:"primerServicio"`
+	Ultimo     string     `json:"ultimoServicio"`
+	Frecuencia string     `json:"frecuencia"`
+	Base       int        `json:"frecuenciaBaseMin"`
+	Reglas     []string   `json:"reglas"`
+	Overrides  []Override `json:"overrides"`
 }
 
 type Franja struct {
@@ -166,8 +168,8 @@ type Tarifa struct {
 }
 
 type Zona struct {
-	ApiIDs []int   `json:"apiIds"`
-	Nombre string  `json:"nombre"`
+	ApiIDs []int  `json:"apiIds"`
+	Nombre string `json:"nombre"`
 }
 
 type CeldaTarifa struct {
@@ -246,23 +248,23 @@ func (p *Parametros) velVehiculoKmH(distKm float64) float64 {
 
 type Data struct {
 	Linea struct {
-		Nombre       string `json:"nombre"`
-		Servicio     string `json:"servicio"`
-		ServiceID    int    `json:"serviceId"`
-		Km           int    `json:"kilometros"`
-		Estaciones   int    `json:"estacionesTotales"`
-		Descripcion  string `json:"descripcion"`
+		Nombre      string `json:"nombre"`
+		Servicio    string `json:"servicio"`
+		ServiceID   int    `json:"serviceId"`
+		Km          int    `json:"kilometros"`
+		Estaciones  int    `json:"estacionesTotales"`
+		Descripcion string `json:"descripcion"`
 	} `json:"linea"`
-	Estaciones       []Station                     `json:"estaciones"`
-	Horarios         map[string]map[string]Direction `json:"horarios"`
-	Franjas          []Franja                      `json:"franjasTarifarias"`
-	Tarifas          []Tarifa                      `json:"tarifas"`
-	ForzarFormula    bool                          `json:"-"` // --formula: what-if, ignora capturas
-	ModeloTarifario  ModeloTarifario               `json:"modeloTarifario"`
-	Perfiles         []Perfil                      `json:"perfilesPasajero"`
-	Parametros       Parametros                    `json:"parametrosEstimacion"`
-	Feriados         map[string]string             `json:"feriados"`
-	Meta             struct {
+	Estaciones      []Station                       `json:"estaciones"`
+	Horarios        map[string]map[string]Direction `json:"horarios"`
+	Franjas         []Franja                        `json:"franjasTarifarias"`
+	Tarifas         []Tarifa                        `json:"tarifas"`
+	ForzarFormula   bool                            `json:"-"` // --formula: what-if, ignora capturas
+	ModeloTarifario ModeloTarifario                 `json:"modeloTarifario"`
+	Perfiles        []Perfil                        `json:"perfilesPasajero"`
+	Parametros      Parametros                      `json:"parametrosEstimacion"`
+	Feriados        map[string]string               `json:"feriados"`
+	Meta            struct {
 		Fuente    string `json:"fuente"`
 		Version   string `json:"versionHorario"`
 		Capturado string `json:"capturado"`
@@ -291,32 +293,32 @@ type TarifaInfo struct {
 	Perfil  string `json:"perfil"`
 	Origen  string `json:"origen"`
 	Destino string `json:"destino"`
-	Tipo    string `json:"tipo"`             // punta | fuera_de_punta
-	CLP     int    `json:"clp,omitempty"`    // 0/omitido = sin datos
-	Fuente  string `json:"fuente"`           // capturada | matriz_zonas | sin_datos_capturados
+	Tipo    string `json:"tipo"`          // punta | fuera_de_punta
+	CLP     int    `json:"clp,omitempty"` // 0/omitido = sin datos
+	Fuente  string `json:"fuente"`        // capturada | matriz_zonas | sin_datos_capturados
 }
 
 type Result struct {
-	Linea        string    `json:"linea"`
-	Desde        string    `json:"desde"`
-	DesdeGPS     *GPSPoint `json:"desde_gps,omitempty"`
-	Hacia        string    `json:"hacia"`
-	HaciaGPS     *GPSPoint `json:"hacia_gps,omitempty"`
-	Direccion    string    `json:"direccion"`
-	TipoDia      string    `json:"tipo_dia"`
-	Festivo      string    `json:"festivo,omitempty"`
-	FechaConsulta string   `json:"fecha_consulta"`
-	HoraConsulta string    `json:"hora_consulta"`
-	FrecuenciaMin int      `json:"frecuencia_min"`
-	FrecuenciaDetalle string `json:"frecuencia_detalle"`
-	PrimerServicio string  `json:"primer_servicio"`
-	UltimoServicio string  `json:"ultimo_servicio"`
-	DistanciaKm  float64   `json:"distancia_km"`
-	ViajeMin     int       `json:"viaje_min_estimado"`
-	Salidas      []Salida    `json:"salidas"`
-	Perfil       string      `json:"perfil"` // "" = todos
-	Tarifas      []*TarifaInfo `json:"tarifas"`
-	Notas        []string    `json:"notas"`
+	Linea             string        `json:"linea"`
+	Desde             string        `json:"desde"`
+	DesdeGPS          *GPSPoint     `json:"desde_gps,omitempty"`
+	Hacia             string        `json:"hacia"`
+	HaciaGPS          *GPSPoint     `json:"hacia_gps,omitempty"`
+	Direccion         string        `json:"direccion"`
+	TipoDia           string        `json:"tipo_dia"`
+	Festivo           string        `json:"festivo,omitempty"`
+	FechaConsulta     string        `json:"fecha_consulta"`
+	HoraConsulta      string        `json:"hora_consulta"`
+	FrecuenciaMin     int           `json:"frecuencia_min"`
+	FrecuenciaDetalle string        `json:"frecuencia_detalle"`
+	PrimerServicio    string        `json:"primer_servicio"`
+	UltimoServicio    string        `json:"ultimo_servicio"`
+	DistanciaKm       float64       `json:"distancia_km"`
+	ViajeMin          int           `json:"viaje_min_estimado"`
+	Salidas           []Salida      `json:"salidas"`
+	Perfil            string        `json:"perfil"` // "" = todos
+	Tarifas           []*TarifaInfo `json:"tarifas"`
+	Notas             []string      `json:"notas"`
 }
 
 // ---------- utilidades ----------
@@ -359,16 +361,18 @@ func fmtMin(total int) string {
 }
 
 // loadDataWithPath devuelve los datos y la ruta del archivo usado ("" si se
-// cargó el embebido). Orden: 1) $MERVAL_DATA  2) ./merval.json
-// 3) junto al binario  4) embebido.
+// cargó el incrustado). Orden: 1) $MERVAL_DATA  2) ./merval.json  3) ./src/merval.json
+// (fuente del repo)  4) junto al binario (y su src/)  5) incrustado.
 func loadDataWithPath() (Data, string) {
 	candidates := []string{}
 	if p := os.Getenv("MERVAL_DATA"); p != "" {
 		candidates = append(candidates, p)
 	}
-	candidates = append(candidates, "merval.json")
+	candidates = append(candidates, "merval.json", filepath.Join("src", "merval.json"))
 	if exe, err := os.Executable(); err == nil {
-		candidates = append(candidates, filepath.Join(filepath.Dir(exe), "merval.json"))
+		candidates = append(candidates,
+			filepath.Join(filepath.Dir(exe), "merval.json"),
+			filepath.Join(filepath.Dir(exe), "src", "merval.json"))
 	}
 	for _, p := range candidates {
 		if raw, err := os.ReadFile(p); err == nil {
@@ -380,7 +384,7 @@ func loadDataWithPath() (Data, string) {
 	}
 	var d Data
 	if err := json.Unmarshal(embeddedJSON, &d); err != nil {
-		fmt.Fprintln(os.Stderr, "ERROR: datos embebidos inválidos:", err)
+		fmt.Fprintln(os.Stderr, "ERROR: datos incrustados inválidos:", err)
 		os.Exit(1)
 	}
 	return d, ""
@@ -526,31 +530,31 @@ func (d *Data) tarifaPara(from, to Station, perfilSlug, franja string) *TarifaIn
 	var alt *Tarifa
 	if !d.ForzarFormula {
 		for i := range d.Tarifas {
-		t := &d.Tarifas[i]
-		tPerfil := t.Perfil
-		if tPerfil == "" {
-			// compatibilidad con datos antiguos: derivar slug del id
-			tPerfil = d.slugPerfil(t.Pasajero)
-		}
-		if tPerfil != perfilSlug {
-			continue
-		}
-		if t.Origen == from.Nombre && t.Destino == to.Nombre {
-			if t.Tipo == franja {
-				info.Tipo = t.Tipo
-				info.CLP = t.CLP
-				info.Fuente = "capturada"
-				return info
+			t := &d.Tarifas[i]
+			tPerfil := t.Perfil
+			if tPerfil == "" {
+				// compatibilidad con datos antiguos: derivar slug del id
+				tPerfil = d.slugPerfil(t.Pasajero)
 			}
-			alt = t
+			if tPerfil != perfilSlug {
+				continue
+			}
+			if t.Origen == from.Nombre && t.Destino == to.Nombre {
+				if t.Tipo == franja {
+					info.Tipo = t.Tipo
+					info.CLP = t.CLP
+					info.Fuente = "capturada"
+					return info
+				}
+				alt = t
+			}
 		}
-	}
-	if alt != nil {
-		info.Tipo = alt.Tipo
-		info.CLP = alt.CLP
-		info.Fuente = "capturada (otra franja: " + alt.Tipo + ")"
-		return info
-	}
+		if alt != nil {
+			info.Tipo = alt.Tipo
+			info.CLP = alt.CLP
+			info.Fuente = "capturada (otra franja: " + alt.Tipo + ")"
+			return info
+		}
 	}
 
 	// 2) fórmula inferida y validada contra todas las capturas
@@ -852,18 +856,18 @@ func runGPS(data Data, fromQ, gpsQ, atQ, fechaQ, diaQ, perfilQ string, asJSON bo
 	notas = append(notas, "distancias rectas (haversine) × factor de ruta; todas las cifras son estimaciones ajustables en merval.json")
 
 	res := ResultGPS{
-		Linea:                   data.Linea.Nombre,
-		Desde:                   stFrom.Nombre,
-		DestinoGPS:              GPSPoint{lat, lng},
-		EstacionBajada:          stBaja.Nombre,
-		DistanciaRectaBajadaKm:  math.Round(distBajaRecta*100) / 100,
-		TipoDia:                 tipoDia,
-		Festivo:                 festivo,
-		FechaConsulta:           fechaConsulta.Format("2006-01-02"),
-		HoraConsulta:            horaConsulta,
-		Perfil:                  perfilQ,
-		Tarifas:                 tarifas,
-		Notas:                   notas,
+		Linea:                  data.Linea.Nombre,
+		Desde:                  stFrom.Nombre,
+		DestinoGPS:             GPSPoint{lat, lng},
+		EstacionBajada:         stBaja.Nombre,
+		DistanciaRectaBajadaKm: math.Round(distBajaRecta*100) / 100,
+		TipoDia:                tipoDia,
+		Festivo:                festivo,
+		FechaConsulta:          fechaConsulta.Format("2006-01-02"),
+		HoraConsulta:           horaConsulta,
+		Perfil:                 perfilQ,
+		Tarifas:                tarifas,
+		Notas:                  notas,
 	}
 	res.Modos.APie = ModoRuta{math.Round(distPie*10) / 10, aPieMin}
 	res.Modos.Vehiculo = ModoRuta{math.Round(distVeh*10) / 10, vehMin}
@@ -897,35 +901,35 @@ type ModoRuta struct {
 }
 
 type ModoTren struct {
-	Disponible    bool    `json:"disponible"`
-	EsperaMin     int     `json:"espera_min,omitempty"`
-	TrenMin       int     `json:"tren_min,omitempty"`
-	ProximoTren   string  `json:"proximo_tren,omitempty"`
-	LlegadaTren   string  `json:"llegada_tren,omitempty"`
-	CaminataMin   int     `json:"caminata_min"`
-	CaminataKm    float64 `json:"caminata_km"`
-	TiempoTotalMin int    `json:"tiempo_total_min,omitempty"`
-	Nota          string  `json:"nota,omitempty"`
+	Disponible     bool    `json:"disponible"`
+	EsperaMin      int     `json:"espera_min,omitempty"`
+	TrenMin        int     `json:"tren_min,omitempty"`
+	ProximoTren    string  `json:"proximo_tren,omitempty"`
+	LlegadaTren    string  `json:"llegada_tren,omitempty"`
+	CaminataMin    int     `json:"caminata_min"`
+	CaminataKm     float64 `json:"caminata_km"`
+	TiempoTotalMin int     `json:"tiempo_total_min,omitempty"`
+	Nota           string  `json:"nota,omitempty"`
 }
 
 type ResultGPS struct {
-	Linea             string    `json:"linea"`
-	Desde             string    `json:"desde"`
-	DestinoGPS        GPSPoint  `json:"destino_gps"`
-	EstacionBajada    string    `json:"estacion_bajada"`
-	DistanciaRectaBajadaKm float64 `json:"distancia_recta_bajada_km"`
-	TipoDia           string    `json:"tipo_dia"`
-	Festivo           string    `json:"festivo,omitempty"`
-	FechaConsulta     string    `json:"fecha_consulta"`
-	HoraConsulta      string    `json:"hora_consulta"`
-	Perfil            string    `json:"perfil"`
-	Modos             struct {
+	Linea                  string   `json:"linea"`
+	Desde                  string   `json:"desde"`
+	DestinoGPS             GPSPoint `json:"destino_gps"`
+	EstacionBajada         string   `json:"estacion_bajada"`
+	DistanciaRectaBajadaKm float64  `json:"distancia_recta_bajada_km"`
+	TipoDia                string   `json:"tipo_dia"`
+	Festivo                string   `json:"festivo,omitempty"`
+	FechaConsulta          string   `json:"fecha_consulta"`
+	HoraConsulta           string   `json:"hora_consulta"`
+	Perfil                 string   `json:"perfil"`
+	Modos                  struct {
 		APie      ModoRuta `json:"a_pie"`
 		Vehiculo  ModoRuta `json:"vehiculo"`
 		Metrotren ModoTren `json:"metrotren"`
 	} `json:"modos"`
 	Tarifas []*TarifaInfo `json:"tarifas"`
-	Notas   []string     `json:"notas"`
+	Notas   []string      `json:"notas"`
 }
 
 // haversineKm devuelve la distancia recta (km) entre dos coordenadas
@@ -1294,19 +1298,19 @@ func emitGPS(r ResultGPS, md markdownFlag, asJSON bool, defaultName string) {
 // ---------- panel HTML (merval --html) ----------
 
 type panelEstacion struct {
-	APIID         int      `json:"apiId"`
-	Nombre        string   `json:"nombre"`
-	Slug          string   `json:"slug"`
-	Alias         []string `json:"alias,omitempty"`
-	Comuna        string   `json:"comuna"`
-	KmDesdePuerto float64  `json:"kmDesdePuerto"`
-	Lat           float64  `json:"lat"`
-	Lng           float64  `json:"lng"`
-	Direccion     string       `json:"direccion,omitempty"`
-	Equipamiento  []Equipo     `json:"equipamiento,omitempty"`
+	APIID         int           `json:"apiId"`
+	Nombre        string        `json:"nombre"`
+	Slug          string        `json:"slug"`
+	Alias         []string      `json:"alias,omitempty"`
+	Comuna        string        `json:"comuna"`
+	KmDesdePuerto float64       `json:"kmDesdePuerto"`
+	Lat           float64       `json:"lat"`
+	Lng           float64       `json:"lng"`
+	Direccion     string        `json:"direccion,omitempty"`
+	Equipamiento  []Equipo      `json:"equipamiento,omitempty"`
 	Combinaciones []Combinacion `json:"combinaciones,omitempty"`
-	Entornos      []Entorno    `json:"entornos,omitempty"`
-	Calles        []string     `json:"calles,omitempty"`
+	Entornos      []Entorno     `json:"entornos,omitempty"`
+	Calles        []string      `json:"calles,omitempty"`
 }
 
 // panelJSON produce el subconjunto de datos que consume el dashboard
@@ -1322,11 +1326,11 @@ func (d *Data) panelJSON() []byte {
 	}{d.Parametros.Viaje.VelocidadMovilKmH, d.Parametros.Viaje.DetencionSeg}
 	panel := map[string]interface{}{
 		"linea": map[string]interface{}{
-			"nombre":           d.Linea.Nombre,
-			"servicio":         d.Linea.Servicio,
-			"kilometros":       d.Linea.Km,
+			"nombre":            d.Linea.Nombre,
+			"servicio":          d.Linea.Servicio,
+			"kilometros":        d.Linea.Km,
 			"estacionesTotales": d.Linea.Estaciones,
-			"descripcion":      d.Linea.Descripcion,
+			"descripcion":       d.Linea.Descripcion,
 		},
 		"estaciones":      ests,
 		"horarios":        d.Horarios,
@@ -1337,6 +1341,11 @@ func (d *Data) panelJSON() []byte {
 		"tarifas":         d.Tarifas,
 		"viaje":           viaje,
 		"aviso":           d.Meta.Aviso,
+		"meta": map[string]string{
+			"fuente":    d.Meta.Fuente,
+			"version":   d.Meta.Version,
+			"capturado": d.Meta.Capturado,
+		},
 	}
 	b, err := json.Marshal(panel)
 	if err != nil {
@@ -1345,16 +1354,21 @@ func (d *Data) panelJSON() []byte {
 	return b
 }
 
-// generarPanelHTML escribe el dashboard autocontenido (merval --html)
+// generarPanelHTML escribe el dashboard autocontenido (merval --html) junto
+// con sus assets PWA (manifest, service worker e íconos) en el mismo
+// directorio: instalable, con datos y preferencias en local, usable offline.
 func generarPanelHTML(d Data, path string) {
 	if path == "" {
 		path = "merval.html"
 	}
-	html := strings.Replace(panelTemplate, "__DATA__", string(d.panelJSON()), 1)
+	raw := d.panelJSON()
+	html := strings.Replace(panelTemplate, "__DATA__", string(raw), 1)
 	if err := os.WriteFile(path, []byte(html), 0644); err != nil {
 		fail("no se pudo escribir %s: %v", path, err)
 	}
+	n := generarPWA(filepath.Dir(path), d, []byte(html))
 	fmt.Println(paint(ansiDim, fmt.Sprintf("📄 panel HTML generado en %s (%.1f KB)", path, float64(len(html))/1024)))
+	fmt.Println(paint(ansiDim, fmt.Sprintf("📱 PWA: %d archivos (manifest, service worker e íconos) en %s — instalable y usable sin conexión", n, filepath.Dir(path))))
 }
 
 // ---------- main ----------
@@ -1408,7 +1422,7 @@ func main() {
 	var mdFlagValue markdownFlag
 	flag.Var(&mdFlagValue, "markdown", "guardar la respuesta en un archivo Markdown (--markdown solo, o --markdown=ruta.md)")
 	var htmlFlagValue markdownFlag
-	flag.Var(&htmlFlagValue, "html", "generar el panel HTML autocontenido (--html solo, o --html=ruta.html)")
+	flag.Var(&htmlFlagValue, "html", "generar el panel PWA: HTML autocontenido + manifest + service worker e íconos, instalable y usable offline (--html solo, o --html=ruta.html)")
 	syncMode := flag.Bool("sync", false, "actualizar merval.json desde los servicios EFE en línea: franjas, próximos trenes reales por estación y tarifas por zona × perfil × franja")
 	syncDelay := flag.Int("sync-delay", 400, "con --sync: pausa en ms entre consultas (mínimo 200; cortesía con los servidores)")
 	syncFull := flag.Bool("sync-full", false, "con --sync: capturar los 420 tramos × 5 perfiles × 2 franjas (pesado; el modo normal deduplica por zonas)")
@@ -1689,22 +1703,22 @@ func (d *Data) queryDirection(stFrom, stTo Station, tipoDia, festivo string, fec
 // ---------- modo ambas direcciones (merval <estación> sin --to) ----------
 
 type BothResult struct {
-	Linea         string    `json:"linea"`
-	Desde         string    `json:"desde"`
-	DesdeGPS      *GPSPoint `json:"desde_gps,omitempty"`
-	Direccion     string    `json:"direccion,omitempty"`
+	Linea         string        `json:"linea"`
+	Desde         string        `json:"desde"`
+	DesdeGPS      *GPSPoint     `json:"desde_gps,omitempty"`
+	Direccion     string        `json:"direccion,omitempty"`
 	Equipamiento  []Equipo      `json:"equipamiento,omitempty"`
 	Combinaciones []Combinacion `json:"combinaciones,omitempty"`
 	Entornos      []Entorno     `json:"entornos,omitempty"`
 	Calles        []string      `json:"calles,omitempty"`
-	TipoDia       string    `json:"tipo_dia"`
-	Festivo       string    `json:"festivo,omitempty"`
-	FechaConsulta string    `json:"fecha_consulta"`
-	HoraConsulta  string    `json:"hora_consulta"`
-	Perfil        string    `json:"perfil"`
-	HaciaPuerto   *Result   `json:"hacia_puerto,omitempty"`
-	HaciaLimache  *Result   `json:"hacia_limache,omitempty"`
-	Notas         []string  `json:"notas"`
+	TipoDia       string        `json:"tipo_dia"`
+	Festivo       string        `json:"festivo,omitempty"`
+	FechaConsulta string        `json:"fecha_consulta"`
+	HoraConsulta  string        `json:"hora_consulta"`
+	Perfil        string        `json:"perfil"`
+	HaciaPuerto   *Result       `json:"hacia_puerto,omitempty"`
+	HaciaLimache  *Result       `json:"hacia_limache,omitempty"`
+	Notas         []string      `json:"notas"`
 }
 
 func renderBothPretty(b BothResult) {

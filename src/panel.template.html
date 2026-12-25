@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merval · Tren Limache-Puerto</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚆</text></svg>">
+<meta name="description" content="Horarios, tarifas y planificador del Tren Limache-Puerto (Merval) — PWA instalable que funciona sin conexión.">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Merval">
 <style>
   :root {
     --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3;
@@ -22,6 +30,9 @@
   #clock { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums;
     color: var(--teal); letter-spacing: 1px; }
   #tzinfo { color: var(--dim); font-size: .72rem; margin-top: 2px; }
+  #netState { color: var(--dim); font-size: .72rem; margin-top: 3px; min-height: 1em; }
+  #netState.offline { color: var(--yellow); }
+  #netState.online { color: var(--green); }
   #dayinfo { color: var(--dim); font-size: .9rem; }
   #dayinfo b { color: var(--yellow); }
   .sim { color: var(--red); font-weight: 700; margin-left: 8px; }
@@ -80,6 +91,9 @@
   .simul-inline button { background: var(--card); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 6px 10px; font-size: .8rem; cursor: pointer; }
   .simul-inline button:hover { border-color: var(--teal); }
+  #btnInstall { background: var(--teal); color: var(--bg); font-weight: 700; border: none;
+    border-radius: 8px; padding: 8px 14px; font-size: .85rem; cursor: pointer; }
+  #btnInstall:hover { filter: brightness(1.15); }
   .sim { color: var(--red); font-weight: 700; margin-left: 4px; font-size: .8rem; }
   #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -158,10 +172,12 @@
   <div id="clockWrap">
     <div id="clock">--:--:--</div>
     <div id="tzinfo"></div>
+    <div id="netState"></div>
   </div>
 </header>
 
 <div class="toolbar">
+  <button type="button" id="btnInstall" hidden title="Instalar como aplicación: funciona sin conexión">📲 Instalar app</button>
   <div class="mselect" id="mselect">
     <button class="msbtn" id="msBtn" type="button">🗺️ Todas las estaciones</button>
     <div class="mspanel" id="msPanel">
@@ -213,6 +229,8 @@
   </details>
   <p class="warn">⚠ Las salidas son <b>estimaciones</b> desde la frecuencia oficial (EFE no publica minutario exacto). Llegadas calculadas con 54 km/h de marcha + ~25 s por detención (calibrado con datos reales del modo Viajando: El Sol→Limache = 24 min).</p>
   <p style="margin-top:4px">🕐 Hora de referencia del panel: <b>America/Santiago</b> (Chile continental: GMT-3 en verano, GMT-4 en invierno) — independiente de la zona horaria del navegador que lo ve. La simulación también se interpreta como hora de Santiago.</p>
+  <p id="datosInfo" style="margin-top:6px"></p>
+  <p style="margin-top:4px">📲 <b>App instalable (PWA)</b>: en Chrome/Edge/Android usa el botón "📲 Instalar app" o el ícono de instalación de la barra de direcciones; en iPhone/iPad: Compartir → "Agregar a pantalla de inicio". Tras abrirla una vez con internet, el panel y todos sus datos quedan guardados en el equipo y <b>funciona sin conexión</b>. Tus preferencias (estaciones visibles y planificador) también se guardan localmente en el navegador.</p>
   <p id="aviso" style="margin-top:6px"></p>
 </footer>
 
@@ -694,7 +712,7 @@ function sincronizarChecks() {
 }
 function refrescar() {
   ultimoMinuto = -1;
-  renderAll(true); actualizarCount(); actualizarBtn();
+  renderAll(true); actualizarCount(); actualizarBtn(); savePrefs();
 }
 function actualizarBtn() {
   const n = seleccion.size, total = DATA.estaciones.length;
@@ -711,8 +729,8 @@ function actualizarCount() {
     n + " de " + DATA.estaciones.length + " estaciones · tren cada 6/12/15 min según franja";
 }
 
-document.getElementById("origenSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); });
-document.getElementById("destinoSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); });
+document.getElementById("origenSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); });
+document.getElementById("destinoSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); });
 
 // ---------- simulación ----------
 document.getElementById("simDate").addEventListener("change", e => { simDate = e.target.value || null; ultimoMinuto = -1; marcaSim(); });
@@ -726,6 +744,101 @@ document.getElementById("simReset").addEventListener("click", () => {
 function marcaSim() {
   document.getElementById("simTag").textContent = (simDate || simTime) ? "· SIMULACIÓN" : "";
 }
+
+// ---------- PWA: datos y preferencias locales, offline e instalación ----------
+
+// preferencias del usuario (estaciones visibles + planificador) en localStorage
+const PREFS_KEY = "merval.prefs.v1";
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
+    if (!p) return;
+    if (Array.isArray(p.seleccion) && p.seleccion.length) {
+      seleccion.clear();
+      for (const id of p.seleccion) if (est(Number(id))) seleccion.add(Number(id));
+    }
+    if (p.origen != null && est(Number(p.origen))) document.getElementById("origenSel").value = String(p.origen);
+    if (p.destino != null && est(Number(p.destino))) document.getElementById("destinoSel").value = String(p.destino);
+  } catch (e) { /* preferencias ilegibles: se ignoran */ }
+}
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({
+      seleccion: [...seleccion],
+      origen: Number(document.getElementById("origenSel").value),
+      destino: Number(document.getElementById("destinoSel").value)
+    }));
+  } catch (e) { /* navegación privada: sin persistencia */ }
+}
+
+// estado de conexión: el service worker guarda el panel (datos incluidos)
+let swActivo = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+function actualizarRed() {
+  const el = document.getElementById("netState");
+  if (!navigator.onLine) {
+    el.textContent = "📴 sin conexión · usando los datos guardados";
+    el.className = "offline";
+  } else if (swActivo) {
+    el.textContent = "✓ lista para usar sin conexión";
+    el.className = "online";
+  } else {
+    el.textContent = "";
+    el.className = "";
+  }
+}
+window.addEventListener("online", actualizarRed);
+window.addEventListener("offline", actualizarRed);
+actualizarRed();
+
+// instalación (Chrome/Edge/Android); iPhone/iPad: Compartir → Agregar a pantalla de inicio
+let installEvt = null;
+const btnInstall = document.getElementById("btnInstall");
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installEvt = e;
+  btnInstall.hidden = false;
+});
+btnInstall.addEventListener("click", async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice;
+  installEvt = null;
+  btnInstall.hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  installEvt = null;
+  btnInstall.hidden = true;
+});
+
+// service worker: precacha el panel completo (los datos van dentro del HTML)
+if ("serviceWorker" in navigator &&
+    (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
+  if (navigator.serviceWorker.controller) {
+    // ya había un SW: si llega uno nuevo (datos publicados), recargar una vez
+    let refrescado = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refrescado) return;
+      refrescado = true;
+      location.reload();
+    });
+  } else {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      swActivo = true;
+      actualizarRed();
+    });
+  }
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("service worker:", err));
+  });
+}
+
+// versión de los datos incrustados (footer)
+(function () {
+  const m = DATA.meta || {};
+  document.getElementById("datosInfo").innerHTML =
+    "📦 <b>datos locales</b>: horarios, estaciones y tarifas van incrustados en el panel (cero llamadas a servidores) · versión horario <b>" +
+    escAttr(m.version || "?") + "</b> · capturado " + escAttr(m.capturado || "?") + " · " + escAttr(m.fuente || "");
+})();
 
 // ---------- arranque ----------
 document.getElementById("linea").textContent = DATA.linea.nombre;
@@ -770,6 +883,10 @@ document.getElementById("aviso").textContent = DATA.aviso;
 // selectors del planificador de tramo (por defecto El Sol → Puerto)
 poblarSelectTramo(document.getElementById("origenSel"), 14);
 poblarSelectTramo(document.getElementById("destinoSel"), 1);
+
+// preferencias guardadas (estaciones visibles + planificador), antes del primer render
+loadPrefs();
+sincronizarChecks();
 
 actualizarBtn();
 actualizarCount();
