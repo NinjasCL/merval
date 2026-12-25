@@ -9,7 +9,10 @@
 // así que el navegador no puede leer la respuesta. Este archivo, desplegado en
 //   https://ninjas.cl/merval/merval.php
 // hace de puente: valida la consulta, la reenvía a ms4 y devuelve el JSON tal
-// cual, con CORS habilitado solo para el panel.
+// cual. Solo acepta llamadas desde ninjascl.github.io (el panel), ninjas.cl o
+// localhost (desarrollo): cualquier otro host —o una llamada sin Origin/Referer,
+// p. ej. curl directo— recibe 403 NO AUTORIZADO. CORS habilitado para esos
+// mismos orígenes.
 //
 // Interfaz idéntica a ms4 (el panel solo cambia el host en la cadena de fetch):
 //   GET https://ninjas.cl/merval/merval.php?arg={"idOrigen":14,"idDestino":1}
@@ -31,11 +34,28 @@ const MS4_UA    = 'okhttp/4.9.2';   // UA de la app EFE v1.26.7 (como --sync)
 const CACHE_TTL = 30;               // segundos; 0 desactiva la caché
 const RATE_MAX  = 120;              // consultas por IP por minuto; 0 desactiva.
                                     // una carga completa del panel son 42 (21 estaciones × 2 direcciones)
-const ORIGENES  = [                 // CORS: solo el panel y el desarrollo local
-    'https://ninjascl.github.io',
-    'http://localhost:8000',
-    'http://127.0.0.1:8000',
-];
+
+/** Control de acceso: solo llamadas desde ninjascl.github.io (el panel),
+ *  ninjas.cl o localhost/127.0.0.1 (desarrollo, cualquier puerto). El navegador
+ *  envía Origin en todo fetch cruzado y Referer en el resto; sin ninguna de las
+ *  dos, o desde otro host, no se responde. */
+function origen_permitido(string $origen, string $referer): bool
+{
+    static $hosts = ['ninjascl.github.io', 'ninjas.cl', 'www.ninjas.cl'];
+    foreach ([$origen, $referer] as $url) {
+        $host = $url !== '' ? strtolower((string) parse_url($url, PHP_URL_HOST)) : '';
+        if ($host === '') {
+            continue;
+        }
+        if (in_array($host, $hosts, true)) {
+            return true;
+        }
+        if ($host === 'localhost' || $host === '127.0.0.1' || $host === '::1') {
+            return true; // desarrollo local, cualquier puerto
+        }
+    }
+    return false;
+}
 
 // ---------- helpers ----------
 
@@ -129,23 +149,28 @@ function pedir_ms4(int $o, int $d): array
 
 // ---------- flujo ----------
 
+// acceso primero: solo el panel (ninjascl.github.io), ninjas.cl o localhost;
+// cualquier otro host (o sin Origin/Referer, como un curl directo) no se atiende.
+$origen  = $_SERVER['HTTP_ORIGIN'] ?? '';
+$referer = $_SERVER['HTTP_REFERER'] ?? '';
+if (!origen_permitido($origen, $referer)) {
+    http_response_code(403);
+    die("NO AUTORIZADO");
+}
+
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-// CORS primero: en TODAS las respuestas (datos, errores y preflight).
-$origen = $_SERVER['HTTP_ORIGIN'] ?? '';
-$origen_ok = in_array($origen, ORIGENES, true);
-if ($origen_ok) {
+// CORS (solo orígenes permitidos): la cabecera se refleja exacta y va en TODAS
+// las respuestas que siguen (datos, errores y preflight).
+if ($origen !== '') {
     header('Access-Control-Allow-Origin: ' . $origen);
 }
 header('Vary: Origin');
 if ($metodo === 'OPTIONS') {          // preflight (el panel no lo necesita: GET simple + Accept; por robustez)
-    if ($origen_ok) {
-        header('Access-Control-Allow-Methods: GET');
-        header('Access-Control-Allow-Headers: Accept');
-        header('Access-Control-Max-Age: 86400');
-        exit;
-    }
-    json_salida(403, ['error' => 'origen no permitido']);
+    header('Access-Control-Allow-Methods: GET');
+    header('Access-Control-Allow-Headers: Accept');
+    header('Access-Control-Max-Age: 86400');
+    exit;
 }
 if ($metodo !== 'GET') {
     json_salida(405, ['error' => 'solo GET']);
