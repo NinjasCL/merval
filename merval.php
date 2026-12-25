@@ -1,0 +1,186 @@
+<?php
+// merval.php — puente CORS al RPC de tiempo real del Merval (ms4, EFE).
+//
+// Por qué: el panel (https://ninjascl.github.io/merval/) consulta los próximos
+// trenes reales por estación a
+//   https://ms4.metrovalparaiso.cl/?arg={"idOrigen":N,"idDestino":M}
+// (la API pública que usa la app oficial, sin autenticación; ids 1-21 = apiId
+// de merval.json, 1=Puerto … 21=Limache). Ese servidor NO envía cabeceras CORS,
+// así que el navegador no puede leer la respuesta. Este archivo, desplegado en
+//   https://ninjas.cl/merval/merval.php
+// hace de puente: valida la consulta, la reenvía a ms4 y devuelve el JSON tal
+// cual, con CORS habilitado solo para el panel.
+//
+// Interfaz idéntica a ms4 (el panel solo cambia el host en la cadena de fetch):
+//   GET https://ninjas.cl/merval/merval.php?arg={"idOrigen":14,"idDestino":1}
+// Respuesta: el JSON de ms4 sin alterar ({status:"OK",object:{servicios:[…]},…}).
+// Errores (JSON): 400 arg inválido · 405 método · 429 límite por IP · 502 EFE no respondió.
+//
+// Cortesía con los servidores (misma filosofía que merval --sync):
+//   · caché de disco de 30 s por par de estaciones — varios usuarios
+//     sincronizando la misma estación = un solo golpe a EFE;
+//   · límite opcional de RATE_MAX consultas por IP por minuto;
+//   · timeouts cortos (8 s de conexión, 15 s total).
+//
+// Requiere PHP ≥ 7.4 con ext-curl. Sin dependencias, un solo archivo.
+
+// ---------- configuración ----------
+
+const MS4_URL   = 'https://ms4.metrovalparaiso.cl/?arg=';
+const MS4_UA    = 'okhttp/4.9.2';   // UA de la app EFE v1.26.7 (como --sync)
+const CACHE_TTL = 30;               // segundos; 0 desactiva la caché
+const RATE_MAX  = 60;               // consultas por IP por minuto; 0 desactiva
+const ORIGENES  = [                 // CORS: solo el panel y el desarrollo local
+    'https://ninjascl.github.io',
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+];
+
+// ---------- helpers ----------
+
+function json_salida(int $codigo, array $datos): void
+{
+    http_response_code($codigo);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+/** Directorio para caché/contadores: cache/ junto al script si se puede escribir, si no el tmp del sistema. */
+function dir_disco(): ?string
+{
+    foreach ([__DIR__ . '/cache', sys_get_temp_dir()] as $dir) {
+        $dir = rtrim($dir, '/');
+        if (is_dir($dir)) {
+            if (is_writable($dir)) return $dir;
+        } elseif (@mkdir($dir, 0755, true)) {
+            return $dir;
+        }
+    }
+    return null;
+}
+
+/** Lee la respuesta en caché para un par de estaciones (null si no hay o expiró). */
+function cache_leer(int $o, int $d, bool &$hit): ?string
+{
+    $hit = false;
+    if (CACHE_TTL <= 0) return null;
+    $dir = dir_disco();
+    if ($dir === null) return null;
+    $f = $dir . '/ms4-' . $o . '-' . $d . '.json';
+    if (!is_file($f) || filemtime($f) < time() - CACHE_TTL) return null;
+    $hit = true;
+    return file_get_contents($f) ?: null;
+}
+
+function cache_guardar(int $o, int $d, string $cuerpo): void
+{
+    $dir = dir_disco();
+    if ($dir !== null) {
+        @file_put_contents($dir . '/ms4-' . $o . '-' . $d . '.json', $cuerpo);
+    }
+}
+
+/** Límite simple por IP por minuto (archivo de contador). La caché ya protege a EFE; esto frena a un cliente abusivo. */
+function rate_limit_ok(): bool
+{
+    if (RATE_MAX <= 0) return true;
+    $dir = dir_disco();
+    if ($dir === null) return true;
+    $ip  = $_SERVER['REMOTE_ADDR'] ?? 'desconocida';
+    $f   = $dir . '/rl-' . md5($ip) . '-' . date('YmdHi') . '.txt';
+    $n   = is_file($f) ? (int) file_get_contents($f) : 0;
+    @file_put_contents($f, (string) ($n + 1));
+    if ($n === 0 && mt_rand(0, 50) === 0) {           // limpieza oportunista
+        foreach (glob($dir . '/rl-*.txt') ?: [] as $viejo) {
+            if (filemtime($viejo) < time() - 120) @unlink($viejo);
+        }
+    }
+    return $n < RATE_MAX;
+}
+
+/** Reenvía la consulta a ms4 (validada y reconstruida, nunca tal cual llega). */
+function pedir_ms4(int $o, int $d): array
+{
+    $arg = json_encode(['idOrigen' => $o, 'idDestino' => $d]);   // {"idOrigen":14,"idDestino":1}
+    $ch  = curl_init(MS4_URL . rawurlencode($arg));
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_USERAGENT      => MS4_UA,
+        CURLOPT_HTTPHEADER     => ['Accept: application/json'],
+        CURLOPT_SSL_VERIFYPEER => true,   // siempre con verificación: es un puente, no un proxy abierto
+        CURLOPT_SSL_VERIFYHOST => 2,
+        // Nota (de la ingeniería inversa, ver efe.md / navaja-chilena): ms4 sirve
+        // una cadena de certificados incompleta (falta el intermedio de
+        // GlobalSign). Si el hosting falla con "unable to get local issuer
+        // certificate", descomentar y apuntar a un bundle CA que lo incluya:
+        // CURLOPT_CAINFO => __DIR__ . '/cacert-ms4.pem',
+    ]);
+    $cuerpo = curl_exec($ch);
+    $http   = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $error  = curl_errno($ch) ? curl_error($ch) : '';
+    // sin curl_close(): no-op desde PHP 8.0 y deprecated en 8.5 (imprimiría un
+    // aviso que corrompería el JSON de salida)
+    return [$cuerpo, $http, $error];
+}
+
+// ---------- flujo ----------
+
+$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+// CORS primero: en TODAS las respuestas (datos, errores y preflight).
+$origen = $_SERVER['HTTP_ORIGIN'] ?? '';
+$origen_ok = in_array($origen, ORIGENES, true);
+if ($origen_ok) {
+    header('Access-Control-Allow-Origin: ' . $origen);
+}
+header('Vary: Origin');
+if ($metodo === 'OPTIONS') {          // preflight (el panel no lo necesita: GET simple + Accept; por robustez)
+    if ($origen_ok) {
+        header('Access-Control-Allow-Methods: GET');
+        header('Access-Control-Allow-Headers: Accept');
+        header('Access-Control-Max-Age: 86400');
+        exit;
+    }
+    json_salida(403, ['error' => 'origen no permitido']);
+}
+if ($metodo !== 'GET') {
+    json_salida(405, ['error' => 'solo GET']);
+}
+
+if (!rate_limit_ok()) {
+    json_salida(429, ['error' => 'demasiadas consultas; reintenta en un minuto']);
+}
+
+// Validación estricta del arg: ids 1-21, nada más (evita proxy abierto/SSRF).
+$arg = $_GET['arg'] ?? '';
+$par = $arg !== '' ? json_decode($arg, true) : null;
+$id_ok = function ($x) {
+    return (is_int($x) || (is_string($x) && ctype_digit($x))) && (int) $x >= 1 && (int) $x <= 21;
+};
+if (!is_array($par) || count($par) !== 2
+    || !isset($par['idOrigen'], $par['idDestino'])
+    || !$id_ok($par['idOrigen']) || !$id_ok($par['idDestino'])) {
+    json_salida(400, ['error' => 'arg inválido: usar {"idOrigen":1-21,"idDestino":1-21}']);
+}
+$o = (int) $par['idOrigen'];
+$d = (int) $par['idDestino'];
+
+// caché → ms4 → respuesta tal cual
+$hit   = false;
+$cuerpo = cache_leer($o, $d, $hit);
+if ($cuerpo === null) {
+    [$cuerpo, $http, $error] = pedir_ms4($o, $d);
+    if ($cuerpo === false || $http !== 200 || strpos($cuerpo, '"servicios"') === false) {
+        json_salida(502, ['error' => 'EFE no respondió', 'detalle' => $error !== '' ? $error : 'HTTP ' . $http]);
+    }
+    $cuerpo = (string) $cuerpo;
+    cache_guardar($o, $d, $cuerpo);
+}
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: public, max-age=30');   // el navegador también coopera
+header('X-Merval-Cache: ' . ($hit ? 'HIT' : 'MISS'));
+echo $cuerpo;

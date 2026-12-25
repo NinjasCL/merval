@@ -25,6 +25,7 @@ src/                    # módulo Go (go.mod vive aquí)
   fotos/                # fotos de estaciones (go:embed) + fotos.json con atribución
 docs/                   # panel PWA publicado (GitHub Pages) — GENERADO, no editar a mano
 dist/                   # ejecutables de release multiplataforma (task dist) — generado, gitignored
+merval.php              # puente CORS al RPC ms4 (deploy propio: ninjas.cl/merval/merval.php)
 Taskfile.yml            # build / dist / html / serve / clean
 SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el CLI)
 ```
@@ -47,7 +48,9 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
   en el HTML y el SW la precachea. Única llamada externa: el botón 🔄 de
   sincronización por estación (ms4 de EFE, pública y sin auth), a pedido del
   usuario, con caché en localStorage (`merval.sync.v1`, TTL 60 s) y cadena
-  directo→allorigins→codetabs porque ms4 no envía CORS. Links externos: Google Maps.
+  merval.php (puente propio, `merval.php` en la raíz, deploy en
+  ninjas.cl/merval/)→allorigins→codetabs porque ms4 no envía CORS.
+  Links externos: Google Maps.
 - **Hora siempre `America/Santiago`** en el panel, independiente de la zona
   del navegador que lo ve. La zona usada se muestra bajo el reloj.
 - **gofmt**: archivos históricos pueden traer formato viejo; formatear solo

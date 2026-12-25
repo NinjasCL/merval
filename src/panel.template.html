@@ -647,15 +647,19 @@ document.getElementById("modalBody").addEventListener("click", ev => {
 // ---------- sincronización de estación con el servidor (tiempo real EFE) ----------
 // La app EFE consulta GET ms4.metrovalparaiso.cl/?arg={"idOrigen":N,"idDestino":M}
 // (ids 1-21 = apiId) SIN autenticación. El servidor no envía cabeceras CORS, así
-// que el navegador no puede leer la respuesta directa: se intenta primero al
-// servidor (por si EFE las habilita) y luego vía proxies públicos. Cada consulta
-// se guarda en localStorage — evita repetir el golpe al servidor dentro de la
-// ventana de frescura y deja el dato disponible sin conexión (💾 con su hora).
+// que el navegador no puede leer la respuesta directa: la consulta pasa por
+// nuestro puente merval.php (https://ninjas.cl/merval/merval.php, repo raíz:
+// valida el arg, cachea 30 s en disco y agrega CORS), con proxies públicos de
+// respaldo si el puente no está disponible. Cada consulta se guarda en
+// localStorage — evita repetir el golpe al servidor dentro de la ventana de
+// frescura y deja el dato disponible sin conexión (💾 con su hora).
 // Honestidad (como toda la app): EFE no documenta esta API para terceros y no
 // está confirmado que los tiempos sean tiempo real estricto.
 const MS4_URL = "https://ms4.metrovalparaiso.cl/?arg=";
 const MS4_PROXIES = [
-  u => u, // directo (hoy bloqueado por CORS; queda listo si EFE lo habilita)
+  // puente propio: merval.php en ninjas.cl — mismo contrato que ms4 + CORS + caché
+  u => u.replace("https://ms4.metrovalparaiso.cl/?arg=", "https://ninjas.cl/merval/merval.php?arg="),
+  // respaldo si el puente no está disponible: proxies públicos
   u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
   u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u)
 ];
@@ -762,7 +766,7 @@ function renderAll(force) {
     const fallo = syncErrores[e.slug] && Date.now() - syncErrores[e.slug] < 4000;
     return `<div class="card" data-apiid="${e.apiId}">
       <div class="card-head"><h3>${e.nombre}</h3>
-        <button class="syncbtn" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por un proxy público porque EFE no permite CORS)">${cargando ? "⏳" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
+        <button class="syncbtn" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php con proxies de respaldo)">${cargando ? "⏳" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
       </div>
       <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
       ${amenHTML(e)}

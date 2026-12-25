@@ -10,6 +10,10 @@ merval-*.md
 /apple-touch-icon.png
 # ejecutables de release generados por "task dist"
 /dist/
+# notas locales no versionadas
+/pascualina.md
+# caché de disco de merval.php (se crea junto al script al probarse/servirse)
+/cache/
 .task/
 # credenciales EFE para --sync (extraídas de los HAR; no versionar)
 efe-auth.json
