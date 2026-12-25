@@ -31,9 +31,18 @@
 
 const MS4_URL   = 'https://ms4.metrovalparaiso.cl/?arg=';
 const MS4_UA    = 'okhttp/4.9.2';   // UA de la app EFE v1.26.7 (como --sync)
-const CACHE_TTL = 30;               // segundos; 0 desactiva la caché
+const CACHE_TTL = 120;              // segundos; EFE no actualiza más rápido que ~2 min
+const CACHE_TTL_CERCANO = 45;       // segundos; «cercano» = tren partiendo: caché corta
 const RATE_MAX  = 120;              // consultas por IP por minuto; 0 desactiva.
                                     // una carga completa del panel son 42 (21 estaciones × 2 direcciones)
+
+/** TTL de caché para un cuerpo de respuesta: si contiene «cercano» el tren
+ *  está partiendo y el dato es efímero (45 s); con «N minutos» (N≥2, estable)
+ *  el dato no cambia por ~2 min (120 s). */
+function cache_ttl_para(string $cuerpo): int
+{
+    return strpos($cuerpo, '"cercano"') !== false ? CACHE_TTL_CERCANO : CACHE_TTL;
+}
 
 /** Control de acceso: solo llamadas desde ninjascl.github.io (el panel) o
  *  ninjas.cl. El navegador envía Origin en todo fetch cruzado y Referer en el
@@ -82,17 +91,20 @@ function dir_disco(): ?string
     return null;
 }
 
-/** Lee la respuesta en caché para un par de estaciones (null si no hay o expiró). */
+/** Lee la respuesta en caché para un par de estaciones (null si no hay o expiró
+ *  según el TTL dinámico: 45 s si el cuerpo contiene «cercano», 120 s si no). */
 function cache_leer(int $o, int $d, bool &$hit): ?string
 {
     $hit = false;
-    if (CACHE_TTL <= 0) return null;
     $dir = dir_disco();
     if ($dir === null) return null;
     $f = $dir . '/ms4-' . $o . '-' . $d . '.json';
-    if (!is_file($f) || filemtime($f) < time() - CACHE_TTL) return null;
+    if (!is_file($f)) return null;
+    $raw = file_get_contents($f) ?: null;
+    if ($raw === null) return null;
+    if (time() - filemtime($f) > cache_ttl_para($raw)) return null; // TTL dinámico
     $hit = true;
-    return file_get_contents($f) ?: null;
+    return $raw;
 }
 
 function cache_guardar(int $o, int $d, string $cuerpo): void
@@ -208,6 +220,6 @@ if ($cuerpo === null) {
 }
 
 header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: public, max-age=30');   // el navegador también coopera
+header('Cache-Control: public, max-age=' . cache_ttl_para($cuerpo)); // dinámico: 45 o 120 s
 header('X-Merval-Cache: ' . ($hit ? 'HIT' : 'MISS'));
 echo $cuerpo;

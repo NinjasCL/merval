@@ -17,6 +17,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -31,7 +32,11 @@ import (
 )
 
 const (
-	realCacheTTL = 30 * time.Second // igual al puente web merval.php
+	// TTL dinámico del caché local: EFE emite «N minutos» con N mínimo = 2 (su
+	// granularidad real), así que los valores estables no cambian por ~2 min.
+	// Pero «cercano» = tren partiendo: ese dato es efímero y merece caché corta.
+	realCacheTTL        = 120 * time.Second // respuestas sin «cercano» (valores estables)
+	realCacheTTLCercano = 45 * time.Second  // respuestas con «cercano» (tren inminente)
 	// args de la app (ver sync.go): idDestino=1 hacia Puerto, 20 hacia Limache
 	realDestinoPuerto  = 1
 	realDestinoLimache = 20
@@ -51,14 +56,23 @@ func realCachePath(o, d int) string {
 
 // realCacheLeer devuelve el cuerpo en caché y el instante de esa consulta
 // (mtime del archivo): los «N minutos» de EFE son relativos a él.
+// El TTL es dinámico: 45 s si el cuerpo contiene «cercano» (tren partiendo),
+// 120 s si no (valores «N minutos» estables — EFE no actualiza más rápido).
 func realCacheLeer(o, d int) ([]byte, time.Time, bool) {
 	p := realCachePath(o, d)
 	fi, err := os.Stat(p)
-	if err != nil || time.Since(fi.ModTime()) > realCacheTTL {
+	if err != nil {
 		return nil, time.Time{}, false
 	}
 	raw, err := os.ReadFile(p)
 	if err != nil {
+		return nil, time.Time{}, false
+	}
+	ttl := realCacheTTL
+	if bytes.Contains(raw, []byte(`"cercano"`)) {
+		ttl = realCacheTTLCercano
+	}
+	if time.Since(fi.ModTime()) > ttl {
 		return nil, time.Time{}, false
 	}
 	return raw, fi.ModTime(), true
@@ -237,7 +251,7 @@ func runReal(d *Data, st, stTo Station, asJSON bool, md markdownFlag) {
 		Estacion:      st.Nombre,
 		Destino:       stTo.Nombre,
 		FechaConsulta: time.Now().Format("2006-01-02 15:04"),
-		Fuente:        "ms4.metrovalparaiso.cl (RPC público EFE, sin auth) · caché local 30 s",
+		Fuente:        "ms4.metrovalparaiso.cl (RPC público EFE, sin auth) · caché local dinámica (45/120 s)",
 	}
 	for _, t := range tipo {
 		term, _ := d.resolveAPIID(t.termAPI)
@@ -305,7 +319,7 @@ func renderRealPretty(r ResultReal) {
 	fmt.Println(line(w))
 	estado := paint(ansiGreen, "🟢 tiempo real EFE")
 	if r.Cache {
-		estado = paint(ansiYellow, "💾 caché local (≤ 30 s)")
+		estado = paint(ansiYellow, "💾 caché local (≤ "+realTTLDesc(r)+")")
 	}
 	fmt.Printf("  %s · %s\n", paint(ansiBold+ansiWhite, "Estación: "+r.Estacion), estado)
 	if r.Destino != "" {
@@ -408,6 +422,19 @@ func avisoMD(aviso string) string {
 		return ""
 	}
 	return " (" + aviso + ")"
+}
+
+// realTTLDesc describe el TTL de caché aplicable a la respuesta (para el
+// indicador 💾 del CLI): 45 s si hay «cercano», 120 s si no.
+func realTTLDesc(r ResultReal) string {
+	for _, dir := range r.Direcciones {
+		for _, s := range dir.Servicios {
+			if strings.EqualFold(s.Tiempo, "cercano") {
+				return "45 s"
+			}
+		}
+	}
+	return "120 s"
 }
 
 // emitReal decide la presentación de --api (pretty / JSON / Markdown).

@@ -799,7 +799,8 @@ const SYNC_KEY = "merval.sync.v1";
 const SYNC_TTL = 60000; // ms: no re-consultar el servidor con caché más fresco que esto
 const SYNC_CARGA_PAUSA = 400; // ms entre estaciones en la sincronización automática al cargar
 const SYNC_AUTO_MS = 120000; // ms: refresco periódico de los datos EFE (2 min; solo pestaña visible)
-const SYNC_FRESCO = SYNC_AUTO_MS + 30000; // ms: edad máxima para mostrar el badge 🟢 (cadencia + margen de pasada)
+const SYNC_FRESCO = SYNC_AUTO_MS + 60000; // ms: edad máxima para badge 🟢 (cadencia + margen)
+const SYNC_CERCANO_VENCE = 60000; // ms: «¡Llegando!» se atenúa tras 60 s (cercano dura <2 min)
 let syncData = {};      // slug → {t, hacia_puerto:[…], hacia_limache:[…], aviso?}
 try { syncData = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}; } catch (e) {}
 const sincronizando = new Set();
@@ -921,8 +922,8 @@ function etiquetaCercano(tiempo) {
 
 // trenRealHTML arma el chip de un servicio informado por EFE:
 // «14 minutos» → hora estimada + cuenta regresiva; «cercano» → ¡Llegando! con
-// pulso; otro texto → tal cual.
-function trenRealHTML(s, syncMin) {
+// pulso (y data-sync-t para envejecerlo en tick()); otro texto → tal cual.
+function trenRealHTML(s, syncMin, syncT) {
   const m = /^(\d+)\s+minutos?$/i.exec(s.tiempo || "");
   const hasta = (s.hasta || "").replace(/^hasta\s+/i, "");
   const cercano = etiquetaCercano(s.tiempo);
@@ -937,7 +938,7 @@ function trenRealHTML(s, syncMin) {
   } else {
     cuerpo = `<span class="sal">${escAttr(s.tiempo || "—")}</span>`;
   }
-  return `<div class="tren rt${cercano ? " now" : ""}">${cuerpo}</div>`;
+  return `<div class="tren rt${cercano ? " now" : ""}"${cercano && syncT ? ` data-sync-t="${syncT}"` : ""}>${cuerpo}</div>`;
 }
 
 // trenRealTramo arma el chip de un servicio EFE para el planificador de tramo:
@@ -1021,7 +1022,7 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
     if (!sync[dirKey].length) {
       cuerpo = `<div class="sin">sin servicios informados${sync.aviso ? " · " + escAttr(sync.aviso) : ""}</div>`;
     } else {
-      cuerpo = '<div class="trenes">' + sync[dirKey].map(s => trenRealHTML(s, syncMin)).join("") + '</div>';
+      cuerpo = '<div class="trenes">' + sync[dirKey].map(s => trenRealHTML(s, syncMin, sync.t)).join("") + '</div>';
     }
     return `<div class="dir ${cls}"><div class="head"><span class="t">${titulo}</span>${badge}</div>${cuerpo}</div>`;
   }
@@ -1061,6 +1062,24 @@ function tick() {
     } else {
       el.textContent = "salió";
       el.parentElement.classList.remove("now");
+    }
+  });
+  // envejecer «¡Llegando!» con más de SYNC_CERCANO_VENCE desde la sincronización:
+  // «cercano» dura <2 min; a los 60 s se atenúa y a los 90 s se marca como partido
+  document.querySelectorAll(".tren.rt[data-sync-t]").forEach(el => {
+    const t = Number(el.dataset.syncT);
+    if (!t) return;
+    const edad = Date.now() - t;
+    if (edad > 90000) {
+      el.classList.remove("now");
+      const sal = el.querySelector(".sal");
+      if (sal) sal.textContent = "⚠ partió?";
+      const lleg = el.querySelector(".lleg");
+      if (lleg) lleg.textContent = "dato de hace " + Math.round(edad / 1000) + " s";
+    } else if (edad > SYNC_CERCANO_VENCE) {
+      el.classList.remove("now");
+      const sal = el.querySelector(".sal");
+      if (sal) sal.textContent = "⚠ partió?";
     }
   });
 }
