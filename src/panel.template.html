@@ -176,6 +176,7 @@
   .badge.rt { color: var(--green); border-color: var(--green); }
   .badge.cache { color: var(--yellow); border-color: var(--yellow); }
   .tren.rt { border-color: var(--green); }
+  .tren.nollega { opacity: .55; }
   .revertbtn { background: none; border: 1px dashed var(--border); color: var(--dim);
     border-radius: 6px; font-size: .72rem; cursor: pointer; padding: 2px 8px; margin-top: 8px; }
   .revertbtn:hover { color: var(--text); border-color: var(--dim); }
@@ -510,8 +511,27 @@ function renderTramo(atSec) {
     ' · franja: ' + franjaLabel(franja) + '</div>';
   html += '<div class="tramo-meta">⏱ viaje ~' + viaje + ' min (' + dist.toFixed(1) +
     ' km · ' + paradas + ' paradas) · 🚉 ' + (r.freq ? r.freq.detalle : "") + '</div>';
+  // salidas reales del origen (auto-sync EFE) si están disponibles: el resto
+  // del planificador (viaje, franjas, tarifas) sigue siendo el modelo local
+  const sync = syncData[o.slug];
+  const reales = sync && Array.isArray(sync[dirKey]) ? sync : null;
+  let syncMin = 0; // minuto de la consulta EFE (relativo a él son sus «N minutos»)
+  if (reales) {
+    const a = partesStgo(new Date(reales.t));
+    syncMin = a.hh * 60 + a.mm;
+    const fresco = Date.now() - reales.t < SYNC_FRESCO;
+    html += '<div class="tramo-meta"><span class="badge ' + (fresco ? "rt" : "cache") +
+      '" title="Salidas informadas por el servidor EFE (ms4) para ' + escAttr(o.nombre) +
+      '; la llegada se estima con el modelo local de viaje">' +
+      (fresco ? "🟢 EFE · " : "💾 EFE caché · ") + pd(a.hh) + ":" + pd(a.mm) + '</span>' +
+      ' <span class="dim">salidas consultadas al servidor · llegada estimada con el modelo local</span></div>';
+  }
   html += '<div class="tramo-body">';
-  if (r.antes) html += '<div class="sin">el servicio inicia a las ' + r.antes + '</div>';
+  if (reales) {
+    html += reales[dirKey].length
+      ? '<div class="trenes">' + reales[dirKey].map(s => trenRealTramo(s, syncMin, viaje, o, d)).join("") + '</div>'
+      : '<div class="sin">sin servicios informados' + (reales.aviso ? " · " + escAttr(reales.aviso) : "") + '</div>';
+  } else if (r.antes) html += '<div class="sin">el servicio inicia a las ' + r.antes + '</div>';
   else if (r.fin) html += '<div class="sin">último servicio fue ' + r.fin + ' — finalizado</div>';
   else if (r.trenes && r.trenes.length) {
     html += '<div class="trenes">' + r.trenes.map(t =>
@@ -760,8 +780,11 @@ async function sincronizarVisibles() {
   sincUltimaPasada = Date.now();
   try {
     let fallosPuente = 0;
+    // el origen del planificador también se sincroniza (sus salidas reales
+    // alimentan el tramo), aunque su tarjeta no esté entre las visibles
+    const origenTramo = Number(document.getElementById("origenSel").value);
     for (const s of DATA.estaciones) {
-      if (!seleccion.has(s.apiId) || sincDescartadas.has(s.slug)) continue;
+      if ((!seleccion.has(s.apiId) && s.apiId !== origenTramo) || sincDescartadas.has(s.slug)) continue;
       const previo = syncData[s.slug];
       if (previo && Date.now() - previo.t < SYNC_TTL) continue; // localStorage fresco: no golpear
       const ok = await sincronizarEstacion(s.slug, true, true);
@@ -787,6 +810,29 @@ function trenRealHTML(s, syncMin) {
   } else cabeza = escAttr(s.tiempo || "—");
   return `<div class="tren rt"><span class="sal">${cabeza}</span>${cnt}` +
     (hasta ? `<br><span class="lleg">→ ${escAttr(hasta)}</span>` : "") + `</div>`;
+}
+
+// trenRealTramo arma el chip de un servicio EFE para el planificador de tramo:
+// salida real (minutos EFE desde la consulta) + llegada estimada con el modelo
+// local de viaje; los trenes que no alcanzan el destino van atenuados, con su
+// terminal real a la vista.
+function trenRealTramo(s, syncMin, viaje, o, d) {
+  const m = /^(\d+)\s+minutos?$/i.exec(s.tiempo || "");
+  const hasta = (s.hasta || "").replace(/^hasta\s+/i, "");
+  const term = DATA.estaciones.find(x => x.nombre.toLowerCase() === hasta.toLowerCase());
+  const cubreDestino = !term || (d.apiId > o.apiId ? term.apiId >= d.apiId : term.apiId <= d.apiId);
+  let cabeza, cnt = "", extra = "";
+  if (m) {
+    const depMin = syncMin + Number(m[1]);
+    cabeza = fmt(depMin);
+    cnt = ' · <span class="cnt" data-dep="' + depMin * 60 + '">—</span>';
+    if (cubreDestino) extra = '<br><span class="lleg">llega ' + escAttr(d.nombre) + ' ~' + fmt(depMin + viaje) + '</span>';
+  } else {
+    cabeza = escAttr(s.tiempo || "—");
+    if (cubreDestino) extra = '<br><span class="lleg">hora por confirmar</span>';
+  }
+  if (!cubreDestino) extra = '<br><span class="lleg">⚠ termina en ' + escAttr(hasta) + ' · no llega a ' + escAttr(d.nombre) + '</span>';
+  return '<div class="tren rt' + (cubreDestino ? '' : ' nollega') + '"><span class="sal">' + cabeza + '</span>' + cnt + extra + '</div>';
 }
 
 // ---------- render ----------
@@ -961,7 +1007,7 @@ function actualizarCount() {
     n + " de " + DATA.estaciones.length + " estaciones · tren cada 6/12/15 min según franja";
 }
 
-document.getElementById("origenSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); });
+document.getElementById("origenSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); sincronizarVisibles(); });
 document.getElementById("destinoSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); });
 
 // ---------- simulación ----------

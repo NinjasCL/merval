@@ -53,7 +53,11 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
   solo el puente — nunca proxies públicos en automático —, aborta tras 2
   fallos, respeta el TTL de localStorage (`merval.sync.v1`, 60 s) y salta las
   estaciones descartadas por el usuario (`sincDescartadas`); las tarjetas
-  pasan de estimación a datos EFE a medida que llegan. El botón 🔄 sincroniza
+  pasan de estimación a datos EFE a medida que llegan. El planificador de tramo
+  usa las salidas reales del origen con llegada estimada del modelo local
+  (trenes que no alcanzan el destino, atenuados); su origen se incluye en la
+  pasada aunque su tarjeta no esté visible y se sincroniza al cambiarlo.
+  El botón 🔄 sincroniza
   una estación a pedido con la cadena completa (puente→allorigins→codetabs).
   Links externos: Google Maps.
 - **Hora siempre `America/Santiago`** en el panel, independiente de la zona

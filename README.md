@@ -25,7 +25,7 @@ merval --html                    # panel HTML autocontenido
 
 Dashboard autocontenido (un solo archivo, cero dependencias externas) publicado como **PWA instalable y usable offline**:
 
-- **Planificador de tramo**: elige origen y destino → próximo tren con cuenta regresiva, llegada estimada, tiempo de viaje (km + paradas) y **tabla de tarifas por perfil** (capturada o fórmula), igual que el CLI
+- **Planificador de tramo**: elige origen y destino → próximo tren con cuenta regresiva, llegada estimada, tiempo de viaje (km + paradas) y **tabla de tarifas por perfil** (capturada o fórmula), igual que el CLI. Con el auto-sync activo, las salidas del origen son las **reales de EFE** (🟢) con llegada estimada del modelo local; los trenes que no alcanzan el destino (terminal intermedia) se muestran atenuados con su terminal real
 - Las **21 estaciones** con próximos trenes en ambas direcciones y **cuenta regresiva por segundo** (`en 6:42`, `¡ahora!` con pulso)
 - **Selector múltiple** de estaciones (checkboxes agrupados por zona tarifaria)
 - Detección automática de tipo de día, **feriados chilenos 2026-2027** (con nombre)
