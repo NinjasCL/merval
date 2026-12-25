@@ -9,10 +9,10 @@
 // así que el navegador no puede leer la respuesta. Este archivo, desplegado en
 //   https://ninjas.cl/merval/merval.php
 // hace de puente: valida la consulta, la reenvía a ms4 y devuelve el JSON tal
-// cual. Solo acepta llamadas desde ninjascl.github.io (el panel), ninjas.cl o
-// localhost (desarrollo): cualquier otro host —o una llamada sin Origin/Referer,
-// p. ej. curl directo— recibe 403 NO AUTORIZADO. CORS habilitado para esos
-// mismos orígenes.
+// cual. Solo acepta llamadas desde ninjascl.github.io (el panel) o ninjas.cl:
+// cualquier otro host —o una llamada sin Origin/Referer, p. ej. curl directo—
+// recibe 403 NO AUTORIZADO (localhost va comentado dentro, para desarrollo).
+// CORS habilitado para esos mismos orígenes.
 //
 // Interfaz idéntica a ms4 (el panel solo cambia el host en la cadena de fetch):
 //   GET https://ninjas.cl/merval/merval.php?arg={"idOrigen":14,"idDestino":1}
@@ -35,10 +35,9 @@ const CACHE_TTL = 30;               // segundos; 0 desactiva la caché
 const RATE_MAX  = 120;              // consultas por IP por minuto; 0 desactiva.
                                     // una carga completa del panel son 42 (21 estaciones × 2 direcciones)
 
-/** Control de acceso: solo llamadas desde ninjascl.github.io (el panel),
- *  ninjas.cl o localhost/127.0.0.1 (desarrollo, cualquier puerto). El navegador
- *  envía Origin en todo fetch cruzado y Referer en el resto; sin ninguna de las
- *  dos, o desde otro host, no se responde. */
+/** Control de acceso: solo llamadas desde ninjascl.github.io (el panel) o
+ *  ninjas.cl. El navegador envía Origin en todo fetch cruzado y Referer en el
+ *  resto; sin ninguna de las dos, o desde otro host, no se responde. */
 function origen_permitido(string $origen, string $referer): bool
 {
     static $hosts = ['ninjascl.github.io', 'ninjas.cl', 'www.ninjas.cl'];
@@ -50,9 +49,11 @@ function origen_permitido(string $origen, string $referer): bool
         if (in_array($host, $hosts, true)) {
             return true;
         }
-        if ($host === 'localhost' || $host === '127.0.0.1' || $host === '::1') {
-            return true; // desarrollo local, cualquier puerto
-        }
+        // desarrollo local: descomentar para permitir pruebas del panel servido
+        // desde localhost (cualquier puerto) contra este puente en producción
+        // if ($host === 'localhost' || $host === '127.0.0.1' || $host === '::1') {
+        //     return true;
+        // }
     }
     return false;
 }
@@ -149,8 +150,8 @@ function pedir_ms4(int $o, int $d): array
 
 // ---------- flujo ----------
 
-// acceso primero: solo el panel (ninjascl.github.io), ninjas.cl o localhost;
-// cualquier otro host (o sin Origin/Referer, como un curl directo) no se atiende.
+// acceso primero: solo el panel (ninjascl.github.io) o ninjas.cl; cualquier
+// otro host (o sin Origin/Referer, como un curl directo) no se atiende.
 $origen  = $_SERVER['HTTP_ORIGIN'] ?? '';
 $referer = $_SERVER['HTTP_REFERER'] ?? '';
 if (!origen_permitido($origen, $referer)) {
