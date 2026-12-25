@@ -31,6 +31,7 @@ Funciona offline: nunca llama a APIs externas, SALVO con `merval --sync`
 | Info de línea, zonas y perfiles | `merval --info` |
 | Salida para parsing | añade `--json` |
 | Informe a archivo Markdown | `--markdown` (o `--markdown=ruta.md`) |
+| **Próximos trenes reales** (servidor EFE, sin cuenta) | `merval --api sol` (ambas direcciones) o `--api --from elsol --to limache` (tramo: filtra trenes que no llegan y estima llegada); **caché local de 30 s** |
 | Panel HTML autocontenido | `--html` (o `--html=ruta.html`) — tramo origen→destino, 21 estaciones en vivo, cuenta regresiva por segundo, selector múltiple; **hora siempre America/Santiago** (mostrada bajo el reloj) independiente de la zona del navegador; **clic en el nombre de una estación abre su ficha completa** (GPS + link a Google Maps, dirección, calles, equipamiento, entornos, combinaciones); genera además los assets **PWA** (manifest, service worker e íconos) para instalarlo y usarlo **offline** |
 
 El argumento posicional equivale a `--from`; los flags van en cualquier orden

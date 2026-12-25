@@ -62,9 +62,13 @@ merval --from sol --to vina --json           # para LLMs/tooling
 merval --from sol --to vina --markdown       # informe Markdown a archivo
 merval --html                                # panel HTML autocontenido
 merval --sync                                # actualizar src/merval.json desde los servicios EFE
+merval --api sol                             # 🟢 próximos trenes REALES desde el servidor EFE (caché 30 s)
+merval --api --from elsol --to limache       # tramo en tiempo real: filtra trenes que no llegan + llegada estimada
 ```
 
 **`--sync`** — refresca `src/merval.json` consultando los mismos servicios en línea que la app EFE (UA `okhttp/4.9.2`): franjas oficiales, próximos trenes reales por estación (RPC `ms4`, sección `tiempoReal` del JSON) y tarifas por zona × perfil × franja (`calculateTariff`), validando cada valor contra la fórmula. Cortesía: pausa de 400 ms entre consultas (`--sync-delay`), reintentos con backoff y deduplicación por zonas (`--sync-full` para el barrido literal de los 420 tramos; `--sync-dry` para solo planificar). Credenciales en `src/efe-auth.json` (junto al JSON; gitignored) o env `MERVAL_EFE_*`.
+
+**`--api`** — consulta **directamente** el RPC público de tiempo real de Metro Valparaíso (`ms4.metrovalparaiso.cl`, el mismo que usa la app EFE, **sin cuenta**) por estación (`--api sol` → ambas direcciones) o por tramo (`--api --from elsol --to limache`: filtra los trenes que no alcanzan el destino por su terminal «Hasta …» y estima la llegada con el modelo local de viaje). Con **caché local de 30 s** igual al puente web (`merval.php`): consultas repetidas no salen a la red y los «N minutos» se anclan al instante original de la consulta, sin deriva. Soporta `--json` y `--markdown`.
 
 **Argumento posicional**: `merval sol` ≡ `merval --from sol`; los flags van en cualquier orden (`merval sol --json`). **Estaciones** por slug, alias (`vina`, `sol`, `aldea`, `villa`…) o nombre parcial sin acentos.
 

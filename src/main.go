@@ -12,6 +12,7 @@
 //	merval --from vina --to limache --perfil estudiante
 //	merval --from elsol --to puerto --json          salida para LLM/tooling
 //	merval --sync                                   actualizar merval.json desde los servicios EFE
+//	merval --api sol                                próximos trenes reales desde el servidor EFE
 //	merval --stations | --search quilpue | --tarifas | --info
 package main
 
@@ -1498,6 +1499,7 @@ func main() {
 	tarifas := flag.Bool("tarifas", false, "listar tarifas capturadas")
 	info := flag.Bool("info", false, "información de la línea")
 	gps := flag.String("gps", "", "coordenada de destino \"lat,lng\" (con --from): compara a pie / vehículo / metrotren")
+	api := flag.Bool("api", false, "próximos trenes reales consultando directamente el RPC público de EFE (ms4, sin cuenta, caché local de 30 s): --api <estación> [--to destino]")
 	asJSON := flag.Bool("json", false, "salida JSON (para LLMs/tooling)")
 	var mdFlagValue markdownFlag
 	flag.Var(&mdFlagValue, "markdown", "guardar la respuesta en un archivo Markdown (--markdown solo, o --markdown=ruta.md)")
@@ -1538,6 +1540,45 @@ func main() {
 		return
 	}
 
+	// modo --api: próximos trenes reales desde el servidor EFE (RPC público ms4,
+	// sin autenticación, con caché local de 30 s como el puente web)
+	if *api {
+		if *gps != "" {
+			fail("--api no combina con --gps")
+		}
+		if *at != "" || *fechaFlag != "" || *dia != "" {
+			fail("--api consulta el servidor en tiempo real: no combina con --at/--date/--dia")
+		}
+		if rest := flag.Args(); len(rest) > 1 {
+			fail("un solo argumento posicional (estación); el destino se indica con --to")
+		} else if len(rest) == 1 {
+			if *from != "" && *from != rest[0] {
+				fail("origen duplicado: %q (posicional) y --from %q", rest[0], *from)
+			}
+			*from = rest[0]
+		}
+		if *from == "" {
+			fail("--api requiere una estación (merval --api sol) o --from")
+		}
+		stEfe, sug := data.resolve(*from)
+		if stEfe.APIID == 0 {
+			fail("estación de origen no reconocida: %q %s", *from, suggest(sug))
+		}
+		var stTo Station
+		if *to != "" {
+			var sug2 []string
+			stTo, sug2 = data.resolve(*to)
+			if stTo.APIID == 0 {
+				fail("estación de destino no reconocida: %q %s", *to, suggest(sug2))
+			}
+			if stTo.APIID == stEfe.APIID {
+				fail("origen y destino son la misma estación (%s)", stEfe.Nombre)
+			}
+		}
+		runReal(&data, stEfe, stTo, *asJSON, mdFlagValue)
+		return
+	}
+
 	// modo GPS: --from <estación> --gps "lat,lng" (destino por coordenadas)
 	if *gps != "" {
 		if *to != "" {
@@ -1563,6 +1604,7 @@ func main() {
 	if *from == "" {
 		fmt.Fprintln(os.Stderr, "uso: merval <estación> [--to destino] [--at HH:MM] [--date YYYY-MM-DD] [--dia ...] [--perfil ...] [--json] [--markdown]")
 		fmt.Fprintln(os.Stderr, "     sin --to muestra el próximo tren hacia Puerto y hacia Limache")
+		fmt.Fprintln(os.Stderr, "     merval --api <estación> [--to destino]   próximos trenes reales desde el servidor EFE (caché 30 s)")
 		fmt.Fprintln(os.Stderr, "     merval --stations | --search <texto> | --tarifas | --info")
 		os.Exit(2)
 	}

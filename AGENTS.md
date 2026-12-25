@@ -18,6 +18,7 @@ a APIs, cero dependencias externas (solo librería estándar de Go).
 src/                    # módulo Go (go.mod vive aquí)
   main.go               # CLI: modelos, resolución de estaciones, horarios, tarifas, salida
   sync.go               # --sync: actualización desde los servicios EFE en línea
+  api.go                # --api: consulta directa al RPC público ms4 (tiempo real, caché 30 s)
   pwa.go                # assets PWA: íconos PNG (dibujados con stdlib), manifest.json, sw.js
   merval.json           # TODA la data (incrustada al compilar, editable sin recompilar)
   panel.template.html   # plantilla del panel web (incrustada; placeholder __DATA__)
