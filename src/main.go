@@ -271,6 +271,7 @@ type Data struct {
 		Fuente    string `json:"fuente"`
 		Version   string `json:"versionHorario"`
 		Capturado string `json:"capturado"`
+		Sitio     string `json:"sitio,omitempty"` // URL canónica del panel (SEO/OG/Twitter)
 		Aviso     string `json:"aviso"`
 	} `json:"meta"`
 }
@@ -1407,6 +1408,19 @@ func (d *Data) panelJSON() []byte {
 	return b
 }
 
+// sitioDe devuelve la URL canónica del panel (meta.sitio de merval.json,
+// con fallback al GitHub Pages del repo), siempre con slash final.
+func sitioDe(d Data) string {
+	s := d.Meta.Sitio
+	if s == "" {
+		s = "https://ninjascl.github.io/merval/"
+	}
+	if !strings.HasSuffix(s, "/") {
+		s += "/"
+	}
+	return s
+}
+
 // generarPanelHTML escribe el dashboard autocontenido (merval --html) junto
 // con sus assets PWA (manifest, service worker e íconos) en el mismo
 // directorio: instalable, con datos y preferencias en local, usable offline.
@@ -1416,6 +1430,7 @@ func generarPanelHTML(d Data, path string) {
 	}
 	raw := d.panelJSON()
 	html := strings.Replace(panelTemplate, "__DATA__", string(raw), 1)
+	html = strings.ReplaceAll(html, "__SITEURL__", sitioDe(d))
 	if err := os.WriteFile(path, []byte(html), 0644); err != nil {
 		fail("no se pudo escribir %s: %v", path, err)
 	}

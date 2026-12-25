@@ -145,5 +145,12 @@
     "titulo": "—",
     "autor": "",
     "licencia": "© Google Maps (foto del place)"
+  },
+  "_og": {
+    "archivo": "og.jpg",
+    "origen": "Wikimedia Commons",
+    "titulo": "Estación_El_Sol.JPG",
+    "autor": "Açipni-Lovrij",
+    "licencia": "CC BY-SA 3.0"
   }
 }

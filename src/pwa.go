@@ -23,11 +23,13 @@ import (
 	"encoding/json"
 	"image"
 	"image/color"
+	"image/jpeg"
 	"image/png"
 	"math"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // ---------- íconos: dibujados con la librería estándar ----------
@@ -297,6 +299,39 @@ self.addEventListener("fetch", e => {
 
 // ---------- generación ----------
 
+// ogImage produce la imagen Open Graph/Twitter (1200×630) desde la foto
+// fuente fotos/og.jpg (Estación El Sol, incrustada en el binario):
+// recorte central, sin escalar. Si la fuente es menor al marco, va tal cual.
+func ogImage() ([]byte, error) {
+	raw, err := fotosFS.ReadFile("fotos/og.jpg")
+	if err != nil {
+		return nil, err
+	}
+	img, err := jpeg.Decode(bytes.NewReader(raw))
+	if err != nil {
+		return nil, err
+	}
+	const W, H = 1200, 630
+	b := img.Bounds()
+	if b.Dx() < W || b.Dy() < H {
+		return raw, nil
+	}
+	type subImager interface {
+		SubImage(r image.Rectangle) image.Image
+	}
+	si, ok := img.(subImager)
+	if !ok {
+		return raw, nil
+	}
+	x0 := b.Min.X + (b.Dx()-W)/2
+	y0 := b.Min.Y + (b.Dy()-H)/2
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, si.SubImage(image.Rect(x0, y0, x0+W, y0+H)), &jpeg.Options{Quality: 85}); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
 func escribirArchivo(path string, contenido []byte) {
 	if err := os.WriteFile(path, contenido, 0644); err != nil {
 		fail("no se pudo escribir %s: %v", path, err)
@@ -363,7 +398,8 @@ func generarPWA(dir string, d Data, htmlFinal []byte) int {
 		"./icon-maskable-512.png", "./apple-touch-icon.png"}
 	if entradas, err := fotosFS.ReadDir("fotos"); err == nil {
 		for _, f := range entradas {
-			if f.IsDir() || f.Name() == "fotos.json" {
+			// fotos.json (atribución) y og.jpg (fuente de la imagen OG) no se publican
+			if f.IsDir() || f.Name() == "fotos.json" || f.Name() == "og.jpg" {
 				continue
 			}
 			if raw, err := fotosFS.ReadFile("fotos/" + f.Name()); err == nil {
@@ -376,6 +412,25 @@ func generarPWA(dir string, d Data, htmlFinal []byte) int {
 			}
 		}
 	}
+	// imagen Open Graph/Twitter (1200×630, desde fotos/og.jpg) + robots.txt + sitemap.xml
+	if og, err := ogImage(); err == nil {
+		escribirArchivo(filepath.Join(dir, "og-image.jpg"), og)
+		escritos++
+		assets = append(assets, "./og-image.jpg")
+	}
+	sitio := sitioDe(d)
+	escribirArchivo(filepath.Join(dir, "robots.txt"),
+		[]byte("User-agent: *\nAllow: /\n\nSitemap: "+sitio+"sitemap.xml\n"))
+	escritos++
+	escribirArchivo(filepath.Join(dir, "sitemap.xml"), []byte(
+		"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"+
+			"<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"+
+			"  <url>\n    <loc>"+sitio+"</loc>\n"+
+			"    <lastmod>"+time.Now().Format("2006-01-02")+"</lastmod>\n"+
+			"    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n"+
+			"  </url>\n</urlset>\n"))
+	escritos++
+
 	assetsJSON, err := json.Marshal(assets)
 	if err != nil {
 		fail("no se pudo armar la lista de assets del SW: %v", err)
