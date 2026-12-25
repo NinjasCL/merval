@@ -584,14 +584,7 @@ function renderTramo(atSec) {
       '<br><span class="lleg">llega ' + d.nombre + ' ~' + t.llega + '</span></div>').join("") + '</div>';
   } else html += '<div class="sin">sin más trenes hoy</div>';
 
-  // bloque de conexión en bus (destino: Quillota, La Calera…)
-  if (cx) {
-    html += '</div><div class="conexion-info"><span class="bus">🚌 ' + cx.nombre + '</span>: bus desde ' +
-      d.nombre + ' · ~' + cx.viajeMin + ' min · ' + cx.frecuencia +
-      '<br><span style="color:var(--dim)">tarifa integrada: tren + $' + cx.suplementoCLP +
-      ' de bus · bus solo: $' + cx.busSoloCLP + ' · ' + (cx.nota || '') + '</span></div><div style="display:none">';
-  }
-
+  // tabla de tarifas SIEMPRE visible (con o sin conexión)
   html += '<div class="tramo-tarifas"><table><tr><th>perfil</th><th class="precio">' + (cx ? 'tren + bus' : 'tarifa') + '</th></tr>';
   let hayFormula = false;
   for (const p of (DATA.perfiles || [{ slug: "normal", nombre: "Pasajero general" }])) {
@@ -617,6 +610,15 @@ function renderTramo(atSec) {
     html += '<div class="fuente-nota">tren (por perfil) + bus $' + cx.suplementoCLP + ' (sin descuento de perfil)</div>';
   }
   html += '</div></div>';
+
+  // bloque de conexión en bus: DESPUÉS del flex tramo-body, siempre visible
+  if (cx) {
+    html += '<div class="conexion-info"><span class="bus">🚌 ' + cx.nombre + '</span>: bus desde ' +
+      d.nombre + ' · ~' + cx.viajeMin + ' min · ' + cx.frecuencia +
+      ' · tarifa integrada: tren + $' + cx.suplementoCLP + ' de bus (bus solo: $' + cx.busSoloCLP + ')' +
+      (cx.nota ? '<br><span style="color:var(--dim)">' + cx.nota + '</span>' : '') + '</div>';
+  }
+
   cont.innerHTML = html;
 }
 
