@@ -109,7 +109,7 @@
       "lat": -33.0429,
       "lng": -71.621,
       "alias": [],
-      "kmDesdePuerto": 0.72,
+      "kmDesdePuerto": 0.73,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -165,7 +165,7 @@
       "lat": -33.0438,
       "lng": -71.6128,
       "alias": [],
-      "kmDesdePuerto": 1.62,
+      "kmDesdePuerto": 1.64,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -207,7 +207,7 @@
       "lat": -33.0425,
       "lng": -71.6058,
       "alias": [],
-      "kmDesdePuerto": 2.4,
+      "kmDesdePuerto": 2.43,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -253,7 +253,7 @@
       "lat": -33.0328,
       "lng": -71.5922,
       "alias": [],
-      "kmDesdePuerto": 4.35,
+      "kmDesdePuerto": 4.41,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -299,7 +299,7 @@
       "lat": -33.0271,
       "lng": -71.5753,
       "alias": [],
-      "kmDesdePuerto": 6.34,
+      "kmDesdePuerto": 6.42,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -339,10 +339,10 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Alvarez 115",
-      "lat": -33.0242,
-      "lng": -71.5648,
+      "lat": -33.024903,
+      "lng": -71.5615193,
       "alias": [],
-      "kmDesdePuerto": 7.55,
+      "kmDesdePuerto": 7.97,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -416,7 +416,7 @@
       "alias": [
         "vina"
       ],
-      "kmDesdePuerto": 9.06,
+      "kmDesdePuerto": 9.13,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -505,10 +505,10 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Viana 1420",
-      "lat": -33.0295,
-      "lng": -71.5394,
+      "lat": -33.0285305,
+      "lng": -71.5429406,
       "alias": [],
-      "kmDesdePuerto": 10.41,
+      "kmDesdePuerto": 10.08,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -568,7 +568,7 @@
       "lat": -33.0333528,
       "lng": -71.5328447,
       "alias": [],
-      "kmDesdePuerto": 12.89,
+      "kmDesdePuerto": 11.37,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -619,7 +619,7 @@
       "alias": [
         "salto"
       ],
-      "kmDesdePuerto": 14.48,
+      "kmDesdePuerto": 13.02,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -653,7 +653,7 @@
       "lat": -33.0401664,
       "lng": -71.4688252,
       "alias": [],
-      "kmDesdePuerto": 18.89,
+      "kmDesdePuerto": 18.81,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -715,7 +715,7 @@
       "lat": -33.0452,
       "lng": -71.445,
       "alias": [],
-      "kmDesdePuerto": 21.8,
+      "kmDesdePuerto": 21.53,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -769,7 +769,7 @@
       "alias": [
         "sol"
       ],
-      "kmDesdePuerto": 23.71,
+      "kmDesdePuerto": 23.47,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -836,7 +836,7 @@
       "alias": [
         "belloto"
       ],
-      "kmDesdePuerto": 26.19,
+      "kmDesdePuerto": 25.98,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -887,7 +887,7 @@
       "alias": [
         "americas"
       ],
-      "kmDesdePuerto": 27.49,
+      "kmDesdePuerto": 27.29,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -922,7 +922,7 @@
       "alias": [
         "concepcion"
       ],
-      "kmDesdePuerto": 28.91,
+      "kmDesdePuerto": 28.73,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -956,7 +956,7 @@
       "alias": [
         "villa"
       ],
-      "kmDesdePuerto": 29.84,
+      "kmDesdePuerto": 29.67,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -1004,7 +1004,7 @@
         "aldea",
         "sargento"
       ],
-      "kmDesdePuerto": 30.67,
+      "kmDesdePuerto": 30.51,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -1037,7 +1037,7 @@
       "lat": -33.0402,
       "lng": -71.3529,
       "alias": [],
-      "kmDesdePuerto": 32.11,
+      "kmDesdePuerto": 31.97,
       "equipamiento": [
         {
           "tipo": "Equipamiento",

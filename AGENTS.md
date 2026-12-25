@@ -57,6 +57,7 @@ task html                   # build + panel PWA → docs/ (GitHub Pages)
 task serve                  # sirve docs/ en http://localhost:8000
 task clean                  # borra binario, dist/, docs/ y assets sueltos en la raíz
 go vet -C src ./...         # vet (el módulo vive en src/, no en la raíz)
+go test -C src ./...        # regression: el --sync preserva estaciones (GPS/km calibrados)
 go build -C src -o ../merval .   # build manual equivalente a task build
 ./merval sol                # smoke test del CLI (próximo tren desde El Sol)
 ./merval --sync --sync-dry  # plan de sync SIN red ni escritura (seguro)
@@ -92,7 +93,7 @@ explícito. `--sync-dry` es seguro: planifica sin red ni escritura.
 
 ## Verificación antes de terminar
 
-- `go vet -C src ./...` limpio; `task build && task html` sin errores.
+- `go vet -C src ./...` limpio; `go test -C src ./...` en verde; `task build && task html` sin errores.
 - `./merval sol` y `./merval --from elsol --to puerto --at 07:15` responden.
 - Si se tocó `panel.template.html`: extraer el `<script>` del `docs/index.html`
   generado y validarlo (`node --check`); revisar el panel con `task serve`.

@@ -7,7 +7,7 @@
 //   · assets     → caché primero, revalidación en segundo plano
 // La versión del caché es el hash del HTML generado: al publicar datos
 // nuevos este archivo cambia, el SW se reinstala y limpia cachés viejos.
-const VERSION = "535a14f2a072";
+const VERSION = "2b975634e186";
 const CACHE = "merval-" + VERSION;
 const ASSETS = [
   "./",
