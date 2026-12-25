@@ -168,6 +168,17 @@
   .card h3 { cursor: pointer; }
   .card h3:hover { color: var(--teal); text-decoration: underline dotted; }
   .card h3::after { content: " ⓘ"; color: var(--dim); font-size: .7rem; text-decoration: none; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .syncbtn { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; padding: 3px 9px; font-size: .95rem; line-height: 1.3; }
+  .syncbtn:hover { border-color: var(--teal); }
+  .syncerr { color: var(--red); font-size: .72rem; }
+  .badge.rt { color: var(--green); border-color: var(--green); }
+  .badge.cache { color: var(--yellow); border-color: var(--yellow); }
+  .tren.rt { border-color: var(--green); }
+  .revertbtn { background: none; border: 1px dashed var(--border); color: var(--dim);
+    border-radius: 6px; font-size: .72rem; cursor: pointer; padding: 2px 8px; margin-top: 8px; }
+  .revertbtn:hover { color: var(--text); border-color: var(--dim); }
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65);
     z-index: 100; padding: 20px; overflow-y: auto; }
   .modal.open { display: flex; align-items: flex-start; justify-content: center; }
@@ -616,6 +627,10 @@ document.addEventListener("keydown", ev => {
 // delegación sobre #grid: sobrevive a los re-render por minuto
 document.getElementById("grid").addEventListener("click", ev => {
   if (!ev.target.closest(".card")) return;
+  const sb = ev.target.closest(".syncbtn");
+  if (sb) { sincronizarEstacion(sb.dataset.slug); return; }
+  const rb = ev.target.closest(".revertbtn");
+  if (rb) { delete syncData[rb.dataset.slug]; guardarSync(); ultimoMinuto = -1; renderAll(true); return; }
   const h3 = ev.target.closest("h3");
   if (!h3) return;
   const e = est(Number(h3.closest(".card").dataset.apiid));
@@ -628,6 +643,97 @@ document.getElementById("modalBody").addEventListener("click", ev => {
   const e = est(Number(b.dataset.apiid));
   if (e) abrirFicha(e);
 });
+
+// ---------- sincronización de estación con el servidor (tiempo real EFE) ----------
+// La app EFE consulta GET ms4.metrovalparaiso.cl/?arg={"idOrigen":N,"idDestino":M}
+// (ids 1-21 = apiId) SIN autenticación. El servidor no envía cabeceras CORS, así
+// que el navegador no puede leer la respuesta directa: se intenta primero al
+// servidor (por si EFE las habilita) y luego vía proxies públicos. Cada consulta
+// se guarda en localStorage — evita repetir el golpe al servidor dentro de la
+// ventana de frescura y deja el dato disponible sin conexión (💾 con su hora).
+// Honestidad (como toda la app): EFE no documenta esta API para terceros y no
+// está confirmado que los tiempos sean tiempo real estricto.
+const MS4_URL = "https://ms4.metrovalparaiso.cl/?arg=";
+const MS4_PROXIES = [
+  u => u, // directo (hoy bloqueado por CORS; queda listo si EFE lo habilita)
+  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+  u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u)
+];
+const SYNC_KEY = "merval.sync.v1";
+const SYNC_TTL = 60000; // ms: no re-consultar el servidor con caché más fresco que esto
+let syncData = {};      // slug → {t, hacia_puerto:[…], hacia_limache:[…], aviso?}
+try { syncData = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}; } catch (e) {}
+const sincronizando = new Set();
+let syncErrores = {};   // slug → instante del último fallo (feedback efímero)
+
+function guardarSync() {
+  try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncData)); } catch (e) {}
+}
+
+// pedirMS4 consulta un par origen/destino probando la cadena directo → proxies
+async function pedirMS4(apiId, idDestino) {
+  const url = MS4_URL + encodeURIComponent(JSON.stringify({ idOrigen: apiId, idDestino }));
+  let ultimoError = null;
+  for (const via of MS4_PROXIES) {
+    try {
+      const r = await fetch(via(url), { headers: { Accept: "application/json" } });
+      if (!r.ok) { ultimoError = "HTTP " + r.status; continue; }
+      const j = await r.json();
+      if (j && j.status === "OK" && j.object && Array.isArray(j.object.servicios)) return j;
+      ultimoError = "respuesta inesperada";
+    } catch (e) { ultimoError = e.name || "error"; }
+  }
+  throw new Error(ultimoError || "sin conexión");
+}
+
+// sincronizarEstacion consulta ambas direcciones de la estación y guarda el resultado
+async function sincronizarEstacion(slug) {
+  if (sincronizando.has(slug)) return;
+  const estacion = DATA.estaciones.find(x => x.slug === slug);
+  if (!estacion) return;
+  const previo = syncData[slug];
+  if (previo && Date.now() - previo.t < SYNC_TTL) { ultimoMinuto = -1; renderAll(true); return; }
+  sincronizando.add(slug);
+  ultimoMinuto = -1; renderAll(true);
+  const dirs = [];
+  if (estacion.apiId !== PUERTO.apiId) dirs.push(["hacia_puerto", 1]);
+  if (estacion.apiId !== LIMACHE.apiId) dirs.push(["hacia_limache", 21]);
+  try {
+    const respuestas = await Promise.all(dirs.map(([, id]) => pedirMS4(estacion.apiId, id)));
+    const dato = { t: Date.now() };
+    dirs.forEach(([dirKey], i) => { dato[dirKey] = respuestas[i].object.servicios.slice(0, 3); });
+    if (!dirs.some(([dirKey]) => dato[dirKey].length)) {
+      const aviso = respuestas.map(r => r && r.message && r.message.serviceState && r.message.serviceState.warningMessage)
+        .find(x => x) || "";
+      if (aviso) dato.aviso = aviso; // p. ej. "Servicio no disponible por el momento"
+    }
+    syncData[slug] = dato;
+    guardarSync();
+  } catch (e) {
+    // sin conexión o proxies caídos: se conserva el caché anterior tal cual (se muestra 💾)
+    if (!previo) {
+      syncErrores[slug] = Date.now();
+      setTimeout(() => { delete syncErrores[slug]; ultimoMinuto = -1; renderAll(true); }, 4000);
+    }
+  }
+  sincronizando.delete(slug);
+  ultimoMinuto = -1; renderAll(true);
+}
+
+// trenRealHTML arma el chip de un servicio informado por EFE:
+// «14 minutos» → hora estimada + cuenta regresiva; «cercano» u otro texto → tal cual
+function trenRealHTML(s, syncMin) {
+  const m = /^(\d+)\s+minutos?$/i.exec(s.tiempo || "");
+  const hasta = (s.hasta || "").replace(/^hasta\s+/i, "");
+  let cabeza, cnt = "";
+  if (m) {
+    const depMin = syncMin + Number(m[1]); // minutos EFE relativos al momento de la consulta
+    cabeza = fmt(depMin);
+    cnt = ` · <span class="cnt" data-dep="${depMin * 60}">—</span>`;
+  } else cabeza = escAttr(s.tiempo || "—");
+  return `<div class="tren rt"><span class="sal">${cabeza}</span>${cnt}` +
+    (hasta ? `<br><span class="lleg">→ ${escAttr(hasta)}</span>` : "") + `</div>`;
+}
 
 // ---------- render ----------
 const seleccion = new Set(DATA.estaciones.map(e => e.apiId)); // por defecto: todas
@@ -652,11 +758,16 @@ function renderAll(force) {
     if (e.apiId !== PUERTO.apiId) dirs.push(dirHTML(e, PUERTO, "hacia_puerto", atSec, franja));
     if (e.apiId !== LIMACHE.apiId) dirs.push(dirHTML(e, LIMACHE, "hacia_limache", atSec, franja));
     const tp = tarifaNormal(e, PUERTO, franja), tl = tarifaNormal(e, LIMACHE, franja);
+    const cargando = sincronizando.has(e.slug);
+    const fallo = syncErrores[e.slug] && Date.now() - syncErrores[e.slug] < 4000;
     return `<div class="card" data-apiid="${e.apiId}">
-      <h3>${e.nombre}</h3>
+      <div class="card-head"><h3>${e.nombre}</h3>
+        <button class="syncbtn" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por un proxy público porque EFE no permite CORS)">${cargando ? "⏳" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
+      </div>
       <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
       ${amenHTML(e)}
       ${dirs.join("")}
+      ${syncData[e.slug] ? `<button class="revertbtn" data-slug="${e.slug}" type="button">↩ volver a la estimación</button>` : ""}
       <div class="tarifas-mini">🎫 a Puerto $${tp ?? "—"} · a Limache $${tl ?? "—"} · perfil normal · ${franjaLabel(franja)}</div>
     </div>`;
   }).join("");
@@ -665,9 +776,24 @@ function renderAll(force) {
 }
 
 function dirHTML(e, terminal, dirKey, atSec, franja) {
-  const r = proximos(e, terminal, dirKey, atSec);
   const cls = dirKey === "hacia_puerto" ? "down" : "up";
   const titulo = dirKey === "hacia_puerto" ? "HACIA PUERTO" : "HACIA LIMACHE";
+  // sincronizada con el servidor: se muestran los servicios informados por EFE
+  const sync = syncData[e.slug];
+  if (sync && Array.isArray(sync[dirKey])) {
+    const a = partesStgo(new Date(sync.t));
+    const syncMin = a.hh * 60 + a.mm; // minuto de la consulta (los minutos EFE son relativos a él)
+    const fresco = Date.now() - sync.t < SYNC_TTL;
+    const badge = `<span class="badge ${fresco ? "rt" : "cache"}" title="Servicios informados por el servidor EFE (ms4) al sincronizar; no está confirmado que sea tiempo real estricto">${fresco ? "🟢 EFE · " : "💾 EFE caché · "}${pd(a.hh)}:${pd(a.mm)}</span>`;
+    let cuerpo;
+    if (!sync[dirKey].length) {
+      cuerpo = `<div class="sin">sin servicios informados${sync.aviso ? " · " + escAttr(sync.aviso) : ""}</div>`;
+    } else {
+      cuerpo = '<div class="trenes">' + sync[dirKey].map(s => trenRealHTML(s, syncMin)).join("") + '</div>';
+    }
+    return `<div class="dir ${cls}"><div class="head"><span class="t">${titulo}</span>${badge}</div>${cuerpo}</div>`;
+  }
+  const r = proximos(e, terminal, dirKey, atSec);
   let cuerpo;
   if (r.antes) cuerpo = `<div class="sin">el servicio inicia a las ${r.antes}</div>`;
   else if (r.fin) cuerpo = `<div class="sin">último servicio fue ${r.fin} — finalizado</div>`;
