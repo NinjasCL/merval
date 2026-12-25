@@ -125,6 +125,9 @@
   .tramo-selects select { background: var(--bg); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 8px 10px; font-size: .9rem; cursor: pointer; color-scheme: dark; }
   .tramo-selects select:focus { outline: 1px solid var(--teal); }
+  .swapbtn { background: var(--card); color: var(--teal); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; padding: 6px 12px; font-size: 1.1rem; line-height: 1.2; }
+  .swapbtn:hover { border-color: var(--teal); background: rgba(45,212,191,.08); }
   .tramo-body { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px;
     align-items: flex-start; }
   .tramo-tarifas { flex: 1; min-width: 280px; }
@@ -287,10 +290,10 @@
 
 <section class="tramo" id="tramo">
   <div class="tramo-head">
-    <h2>🧭 Planificador de tramo</h2>
+    <h2>🧭 Planificador de viaje</h2>
     <div class="tramo-selects">
       <label>Origen <select id="origenSel"></select></label>
-      <span style="color:var(--dim)">→</span>
+      <button type="button" id="swapBtn" class="swapbtn" title="Intercambiar origen y destino">⇄</button>
       <label>Destino <select id="destinoSel"></select></label>
     </div>
   </div>
@@ -922,8 +925,9 @@ async function sincronizarVisibles() {
   // recarga reciente: si TODAS las estaciones visibles tienen datos dentro de
   // su TTL inteligente, no se hace ni un request — todo sale del localStorage
   const origenTramo = Number(document.getElementById("origenSel").value);
+  const destinoTramo = Number(document.getElementById("destinoSel").value);
   const todasVigentes = DATA.estaciones.every(s => {
-    if (!seleccion.has(s.apiId) && s.apiId !== origenTramo) return true; // no visible
+    if (!seleccion.has(s.apiId) && s.apiId !== origenTramo && s.apiId !== destinoTramo) return true; // no visible
     if (sincDescartadas.has(s.slug)) return true; // el usuario la descartó
     const previo = syncData[s.slug];
     return previo && Date.now() - previo.t < syncTTLPara(previo);
@@ -935,7 +939,9 @@ async function sincronizarVisibles() {
   try {
     let fallosPuente = 0;
     for (const s of DATA.estaciones) {
-      if ((!seleccion.has(s.apiId) && s.apiId !== origenTramo) || sincDescartadas.has(s.slug)) continue;
+      // el origen Y destino del planificador se sincronizan (ambas direcciones:
+      // ida desde el origen, vuelta desde el destino — el ⇄ es instantáneo)
+      if ((!seleccion.has(s.apiId) && s.apiId !== origenTramo && s.apiId !== destinoTramo) || sincDescartadas.has(s.slug)) continue;
       const previo = syncData[s.slug];
       if (previo && Date.now() - previo.t < syncTTLPara(previo)) continue; // TTL inteligente
       const ok = await sincronizarEstacion(s.slug, true, true);
@@ -1218,7 +1224,18 @@ function actualizarCount() {
 }
 
 document.getElementById("origenSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); sincronizarVisibles(); });
-document.getElementById("destinoSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); });
+document.getElementById("destinoSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); sincronizarVisibles(); });
+
+// ⇄ intercambiar origen y destino (instantáneo: ambos ya están sincronizados)
+document.getElementById("swapBtn").addEventListener("click", () => {
+  const o = document.getElementById("origenSel");
+  const d = document.getElementById("destinoSel");
+  if (d.value.startsWith("cx:")) return; // conexiones (bus) no se intercambian: siempre parten de Limache
+  const tmp = o.value;
+  o.value = d.value;
+  d.value = tmp;
+  ultimoMinuto = -1; renderAll(true); savePrefs(); sincronizarVisibles();
+});
 
 // ---------- simulación ----------
 // ponerSimActual deja los campos con la fecha y hora actual de Santiago.
