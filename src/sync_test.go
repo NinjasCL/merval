@@ -35,10 +35,11 @@ func TestAplicarSyncPreservaEstaciones(t *testing.T) {
 	estacionesAntes := string(raw)[antesIni:antesFin]
 
 	// valores corregidos que deben sobrevivir a cualquier sync
+	// (GPS = places de Google Maps, verificados contra nodos OSM 2026-12-25)
 	claves := map[string][3]float64{ // slug: {lat, lng, km}
-		"miramar":  {-33.024903, -71.5615193, 7.97},
-		"hospital": {-33.0285305, -71.5429406, 10.08},
-		"limache":  {-32.9846, -71.2783, 43.0},
+		"miramar":  {-33.0249638, -71.5615964, 8.08},
+		"hospital": {-33.0285403, -71.543108, 10.17},
+		"limache":  {-32.9842667, -71.277706, 43.0},
 	}
 
 	verificar := func(etapa string) {

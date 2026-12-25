@@ -16,8 +16,8 @@
       "comuna": "Valparaíso",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Errazuriz 629",
-      "lat": -33.0393,
-      "lng": -71.626,
+      "lat": -33.0384613,
+      "lng": -71.6270877,
       "alias": [],
       "kmDesdePuerto": 0.0,
       "equipamiento": [
@@ -106,10 +106,10 @@
       "comuna": "Valparaíso",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Errazuriz 1351",
-      "lat": -33.0429,
-      "lng": -71.621,
+      "lat": -33.0429537,
+      "lng": -71.6208831,
       "alias": [],
-      "kmDesdePuerto": 0.73,
+      "kmDesdePuerto": 0.90,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -162,10 +162,10 @@
       "comuna": "Valparaíso",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Errazuriz 2291",
-      "lat": -33.0438,
-      "lng": -71.6128,
+      "lat": -33.0440485,
+      "lng": -71.6124362,
       "alias": [],
-      "kmDesdePuerto": 1.64,
+      "kmDesdePuerto": 1.84,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -204,10 +204,10 @@
       "comuna": "Valparaíso",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Errazuriz 2973",
-      "lat": -33.0425,
-      "lng": -71.6058,
+      "lat": -33.0424096,
+      "lng": -71.6056732,
       "alias": [],
-      "kmDesdePuerto": 2.43,
+      "kmDesdePuerto": 2.61,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -250,10 +250,10 @@
       "comuna": "Valparaíso",
       "region": "V Región de Valparaíso",
       "direccion": "Av. España 2111",
-      "lat": -33.0328,
-      "lng": -71.5922,
+      "lat": -33.0326279,
+      "lng": -71.591104,
       "alias": [],
-      "kmDesdePuerto": 4.41,
+      "kmDesdePuerto": 4.67,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -296,10 +296,10 @@
       "comuna": "Valparaíso",
       "region": "V Región de Valparaíso",
       "direccion": "Av. España s/n",
-      "lat": -33.0271,
-      "lng": -71.5753,
+      "lat": -33.0270308,
+      "lng": -71.57501,
       "alias": [],
-      "kmDesdePuerto": 6.42,
+      "kmDesdePuerto": 6.58,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -339,10 +339,10 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Alvarez 115",
-      "lat": -33.024903,
-      "lng": -71.5615193,
+      "lat": -33.0249638,
+      "lng": -71.5615964,
       "alias": [],
-      "kmDesdePuerto": 7.97,
+      "kmDesdePuerto": 8.08,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -411,12 +411,12 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Alvarez 705",
-      "lat": -33.0265,
-      "lng": -71.5512,
+      "lat": -33.0264219,
+      "lng": -71.5518012,
       "alias": [
         "vina"
       ],
-      "kmDesdePuerto": 9.13,
+      "kmDesdePuerto": 9.17,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -505,10 +505,10 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Viana 1420",
-      "lat": -33.0285305,
-      "lng": -71.5429406,
+      "lat": -33.0285403,
+      "lng": -71.543108,
       "alias": [],
-      "kmDesdePuerto": 10.08,
+      "kmDesdePuerto": 10.17,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -565,10 +565,10 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Limache 2260",
-      "lat": -33.0333528,
-      "lng": -71.5328447,
+      "lat": -33.0329992,
+      "lng": -71.5334637,
       "alias": [],
-      "kmDesdePuerto": 11.37,
+      "kmDesdePuerto": 11.38,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -614,12 +614,12 @@
       "comuna": "Viña del Mar",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Limache 3250",
-      "lat": -33.0412344,
-      "lng": -71.5211845,
+      "lat": -33.0413078,
+      "lng": -71.5212024,
       "alias": [
         "salto"
       ],
-      "kmDesdePuerto": 13.02,
+      "kmDesdePuerto": 13.11,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -650,10 +650,10 @@
       "comuna": "Quilpué",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Enrique Costa 500",
-      "lat": -33.0401664,
-      "lng": -71.4688252,
+      "lat": -33.0403621,
+      "lng": -71.4687339,
       "alias": [],
-      "kmDesdePuerto": 18.81,
+      "kmDesdePuerto": 18.88,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -712,10 +712,10 @@
       "comuna": "Quilpué",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Enrique Costa 500",
-      "lat": -33.0452,
-      "lng": -71.445,
+      "lat": -33.0453236,
+      "lng": -71.4445347,
       "alias": [],
-      "kmDesdePuerto": 21.53,
+      "kmDesdePuerto": 21.62,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -764,12 +764,12 @@
       "comuna": "Quilpué",
       "region": "V Región de Valparaíso",
       "direccion": "Aviador Acevedo 2140",
-      "lat": -33.0395,
-      "lng": -71.4288,
+      "lat": -33.0396585,
+      "lng": -71.4288364,
       "alias": [
         "sol"
       ],
-      "kmDesdePuerto": 23.47,
+      "kmDesdePuerto": 23.50,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -831,12 +831,12 @@
       "comuna": "Quilpué",
       "region": "V Región de Valparaíso",
       "direccion": "Aviador Acevedo 651",
-      "lat": -33.0432,
-      "lng": -71.4065,
+      "lat": -33.0431107,
+      "lng": -71.4065125,
       "alias": [
         "belloto"
       ],
-      "kmDesdePuerto": 25.98,
+      "kmDesdePuerto": 25.99,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -882,12 +882,12 @@
       "comuna": "Villa Alemana",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Berlin 2380",
-      "lat": -33.0439,
-      "lng": -71.3947,
+      "lat": -33.0438543,
+      "lng": -71.3946748,
       "alias": [
         "americas"
       ],
-      "kmDesdePuerto": 27.29,
+      "kmDesdePuerto": 27.30,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -917,8 +917,8 @@
       "comuna": "Villa Alemana",
       "region": "V Región de Valparaíso",
       "direccion": "Av. General Ibañez 1497",
-      "lat": -33.0416,
-      "lng": -71.3819,
+      "lat": -33.0415822,
+      "lng": -71.3819328,
       "alias": [
         "concepcion"
       ],
@@ -951,12 +951,12 @@
       "comuna": "Villa Alemana",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Buenos Aires 650",
-      "lat": -33.0425,
-      "lng": -71.3735,
+      "lat": -33.0425829,
+      "lng": -71.3735395,
       "alias": [
         "villa"
       ],
-      "kmDesdePuerto": 29.67,
+      "kmDesdePuerto": 29.66,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -998,13 +998,13 @@
       "comuna": "Villa Alemana",
       "region": "V Región de Valparaíso",
       "direccion": "General Ibañez 51",
-      "lat": -33.042,
-      "lng": -71.3659,
+      "lat": -33.0420296,
+      "lng": -71.3659427,
       "alias": [
         "aldea",
         "sargento"
       ],
-      "kmDesdePuerto": 30.51,
+      "kmDesdePuerto": 30.50,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -1034,10 +1034,10 @@
       "comuna": "Villa Alemana",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Baquedano 651",
-      "lat": -33.0402,
-      "lng": -71.3529,
+      "lat": -33.0401937,
+      "lng": -71.3530224,
       "alias": [],
-      "kmDesdePuerto": 31.97,
+      "kmDesdePuerto": 31.94,
       "equipamiento": [
         {
           "tipo": "Equipamiento",
@@ -1071,8 +1071,8 @@
       "comuna": "Limache",
       "region": "V Región de Valparaíso",
       "direccion": "Av. Urmeneta 01",
-      "lat": -32.9846,
-      "lng": -71.2783,
+      "lat": -32.9842667,
+      "lng": -71.277706,
       "alias": [],
       "kmDesdePuerto": 43.0,
       "equipamiento": [
