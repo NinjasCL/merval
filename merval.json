@@ -857,6 +857,21 @@
         "Aviador Acevedo",
         "Avenida El Belloto",
         "Almirante Gómez Carreño"
+      ],
+      "entornos": [
+        {
+          "nombre": "Feria El Belloto",
+          "lat": -33.0476663,
+          "lng": -71.4078749,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas OSM"
+        },
+        {
+          "nombre": "CESFAM Aviador Acevedo",
+          "lat": -33.0417345,
+          "lng": -71.4094456,
+          "notaProcedencia": "aporte de campo 2026-12-24; coordenadas del link Google Maps aportado (coinciden con OSM)",
+          "direccion": "Aviador Acevedo 960, Quilpué"
+        }
       ]
     },
     {

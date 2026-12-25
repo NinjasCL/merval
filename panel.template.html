@@ -501,13 +501,15 @@ function fichaHTML(e) {
   if ((e.entornos || []).length) {
     h += "<h4>🗺️ Entornos (puntos de interés)</h4><ul>" + e.entornos.map(x => {
       // cada POI enlaza a Google Maps: por coordenadas si EFE las informa,
-      // si no por búsqueda de texto
+      // si no por búsqueda de texto; la dirección (si existe) va como detalle
       const tieneCo = x.lat !== undefined && x.lng !== undefined;
       const q = tieneCo ? x.lat + "," + x.lng : encodeURIComponent(x.nombre + ", Gran Valparaíso");
-      const co = tieneCo
-        ? ' <span class="dim">(' + x.lat.toFixed(4) + "," + x.lng.toFixed(4) + ")</span>"
-        : ' <span class="dim">(búsqueda por nombre)</span>';
-      return '<li><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">' + escAttr(x.nombre) + "</a>" + co + "</li>";
+      const det = x.direccion
+        ? ' <span class="dim">(' + escAttr(x.direccion) + ")</span>"
+        : tieneCo
+          ? ' <span class="dim">(' + x.lat.toFixed(4) + "," + x.lng.toFixed(4) + ")</span>"
+          : ' <span class="dim">(búsqueda por nombre)</span>';
+      return '<li><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">' + escAttr(x.nombre) + "</a>" + det + "</li>";
     }).join("") + "</ul>";
   }
   return h;

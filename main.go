@@ -49,9 +49,10 @@ type Combinacion struct {
 }
 
 type Entorno struct {
-	Nombre string   `json:"nombre"`
-	Lat    *float64 `json:"lat,omitempty"`
-	Lng    *float64 `json:"lng,omitempty"`
+	Nombre    string   `json:"nombre"`
+	Lat       *float64 `json:"lat,omitempty"`
+	Lng       *float64 `json:"lng,omitempty"`
+	Direccion string   `json:"direccion,omitempty"`
 }
 
 // iconoEquipo mapea los equipamientos oficiales a íconos.
