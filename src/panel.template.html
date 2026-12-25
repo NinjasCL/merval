@@ -688,7 +688,7 @@ document.getElementById("modalBody").addEventListener("click", ev => {
 // La app EFE consulta GET ms4.metrovalparaiso.cl/?arg={"idOrigen":N,"idDestino":M}
 // (ids 1-21 = apiId) SIN autenticación. El servidor no envía cabeceras CORS, así
 // que el navegador no puede leer la respuesta directa: la consulta pasa por
-// nuestro puente merval.php (https://ninjas.cl/merval/merval.php, repo raíz:
+// nuestro puente merval.php (https://ninjas.cl/merval/merval.php, src/merval.php:
 // valida el arg, cachea 30 s en disco y agrega CORS), con proxies públicos de
 // respaldo si el puente no está disponible. Cada consulta se guarda en
 // localStorage — evita repetir el golpe al servidor dentro de la ventana de

@@ -19,6 +19,7 @@ src/                    # módulo Go (go.mod vive aquí)
   main.go               # CLI: modelos, resolución de estaciones, horarios, tarifas, salida
   sync.go               # --sync: actualización desde los servicios EFE en línea
   api.go                # --api: consulta directa al RPC público ms4 (tiempo real, caché 30 s)
+  merval.php            # puente CORS al RPC ms4 (deploy propio: ninjas.cl/merval/merval.php)
   pwa.go                # assets PWA: íconos PNG (dibujados con stdlib), manifest.json, sw.js
   merval.json           # TODA la data (incrustada al compilar, editable sin recompilar)
   panel.template.html   # plantilla del panel web (incrustada; placeholder __DATA__)
@@ -26,7 +27,6 @@ src/                    # módulo Go (go.mod vive aquí)
   fotos/                # fotos de estaciones (go:embed) + fotos.json con atribución
 docs/                   # panel PWA publicado (GitHub Pages) — GENERADO, no editar a mano
 dist/                   # ejecutables de release multiplataforma (task dist) — generado, gitignored
-merval.php              # puente CORS al RPC ms4 (deploy propio: ninjas.cl/merval/merval.php)
 Taskfile.yml            # build / dist / html / serve / clean
 SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el CLI)
 ```
@@ -49,7 +49,7 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
   HTML (el SW la precachea). Al cargar, cada 2 min (`SYNC_AUTO_MS`, solo con la
   pestaña visible — refresco inmediato al volver a ella vía `visibilitychange`)
   y al cambiar la selección, sincroniza en background las estaciones visibles
-  contra el puente propio (`merval.php`, raíz del repo, deploy en
+  contra el puente propio (`src/merval.php`, deploy en
   ninjas.cl/merval/): escalonado (400 ms entre estaciones, orden de línea),
   solo el puente — nunca proxies públicos en automático —, aborta tras 2
   fallos, respeta el TTL de localStorage (`merval.sync.v1`, 60 s) y salta las
