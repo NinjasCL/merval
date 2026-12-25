@@ -28,6 +28,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -429,6 +430,39 @@ func generarPWA(dir string, d Data, htmlFinal []byte) int {
 			"    <lastmod>"+time.Now().Format("2006-01-02")+"</lastmod>\n"+
 			"    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n"+
 			"  </url>\n</urlset>\n"))
+	escritos++
+	assets = append(assets, "./humans.txt")
+	escribirArchivo(filepath.Join(dir, "humans.txt"), []byte(
+		"/* TEAM */\n"+
+			"Principal author: Ninjas.cl\n"+
+			"Site: https://ninjas.cl\n"+
+			"Location: Valparaíso, Chile\n"+
+			"Date: 25 December 2026\n"+
+			"\n"+
+			"/* SITE */\n"+
+			"Last update: "+time.Now().Format("2006-01-02")+"\n"+
+			"Standards: HTML5, CSS3, JavaScript (vanilla, sin frameworks)\n"+
+			"Components: PWA (Service Worker + Manifest), JSON embebido (go:embed)\n"+
+			"Language: Spanish (Chile)\n"+
+			"\n"+
+			"/* TECHNOLOGY */\n"+
+			"Backend: Go "+runtime.Version()+" (cero dependencias, stdlib only)\n"+
+			"Frontend: HTML/CSS/JS vanilla, dark theme, responsive\n"+
+			"PWA: Service Worker (caché offline, red-primero), Web App Manifest\n"+
+			"Bridge: PHP (merval.php, puente CORS al RPC ms4 de EFE)\n"+
+			"CLI: Go (merval, ejecutables multiplataforma: Linux, macOS, Windows)\n"+
+			"Icons: dibujados con image/png (stdlib Go, sin assets binarios)\n"+
+			"Photos: Wikimedia Commons (CC BY-SA) + Google Maps\n"+
+			"Data: EFE ms4 API (RPC público, sin auth), OpenStreetMap, merval.json\n"+
+			"SEO: Open Graph, Twitter Cards, JSON-LD, sitemap.xml, robots.txt\n"+
+			"\n"+
+			"/* THANKS */\n"+
+			"EFE Trenes de Chile (servicio Merval Limache-Puerto)\n"+
+			"Metro Valparaíso (RPC ms4, datos de tiempo real)\n"+
+			"OpenStreetMap (coordenadas de estaciones y vías)\n"+
+			"Wikimedia Commons (fotografías de estaciones)\n"+
+			"navaja-chilena-HA (referencia del RPC ms4)\n"+
+			"trenurbanovalparaiso.cl (tarifas de buses de combinación)\n"))
 	escritos++
 
 	assetsJSON, err := json.Marshal(assets)

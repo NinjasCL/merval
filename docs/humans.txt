@@ -1,0 +1,30 @@
+/* TEAM */
+Principal author: Ninjas.cl
+Site: https://ninjas.cl
+Location: Valparaíso, Chile
+Date: 25 December 2026
+
+/* SITE */
+Last update: 2026-12-25
+Standards: HTML5, CSS3, JavaScript (vanilla, sin frameworks)
+Components: PWA (Service Worker + Manifest), JSON embebido (go:embed)
+Language: Spanish (Chile)
+
+/* TECHNOLOGY */
+Backend: Go go1.27.5 (cero dependencias, stdlib only)
+Frontend: HTML/CSS/JS vanilla, dark theme, responsive
+PWA: Service Worker (caché offline, red-primero), Web App Manifest
+Bridge: PHP (merval.php, puente CORS al RPC ms4 de EFE)
+CLI: Go (merval, ejecutables multiplataforma: Linux, macOS, Windows)
+Icons: dibujados con image/png (stdlib Go, sin assets binarios)
+Photos: Wikimedia Commons (CC BY-SA) + Google Maps
+Data: EFE ms4 API (RPC público, sin auth), OpenStreetMap, merval.json
+SEO: Open Graph, Twitter Cards, JSON-LD, sitemap.xml, robots.txt
+
+/* THANKS */
+EFE Trenes de Chile (servicio Merval Limache-Puerto)
+Metro Valparaíso (RPC ms4, datos de tiempo real)
+OpenStreetMap (coordenadas de estaciones y vías)
+Wikimedia Commons (fotografías de estaciones)
+navaja-chilena-HA (referencia del RPC ms4)
+trenurbanovalparaiso.cl (tarifas de buses de combinación)
