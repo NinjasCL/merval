@@ -810,19 +810,35 @@ async function sincronizarVisibles() {
   }
 }
 
+// etiquetaCercano: «cercano» de EFE = el tren está llegando a la estación
+// (menos de ~2 min: la escala numérica de EFE parte en «2 minutos»; hallazgo
+// documentado en efe.md). Se traduce a un mensaje con urgencia; cualquier otro
+// texto va tal cual, sin inventar.
+function etiquetaCercano(tiempo) {
+  return /^cercano$/i.test((tiempo || "").trim())
+    ? { sal: "¡Llegando!", min: "menos de 2 min" }
+    : null;
+}
+
 // trenRealHTML arma el chip de un servicio informado por EFE:
-// «14 minutos» → hora estimada + cuenta regresiva; «cercano» u otro texto → tal cual
+// «14 minutos» → hora estimada + cuenta regresiva; «cercano» → ¡Llegando! con
+// pulso; otro texto → tal cual.
 function trenRealHTML(s, syncMin) {
   const m = /^(\d+)\s+minutos?$/i.exec(s.tiempo || "");
   const hasta = (s.hasta || "").replace(/^hasta\s+/i, "");
-  let cabeza, cnt = "";
+  const cercano = etiquetaCercano(s.tiempo);
+  let cuerpo;
   if (m) {
     const depMin = syncMin + Number(m[1]); // minutos EFE relativos al momento de la consulta
-    cabeza = fmt(depMin);
-    cnt = ` · <span class="cnt" data-dep="${depMin * 60}">—</span>`;
-  } else cabeza = escAttr(s.tiempo || "—");
-  return `<div class="tren rt"><span class="sal">${cabeza}</span>${cnt}` +
-    (hasta ? `<br><span class="lleg">→ ${escAttr(hasta)}</span>` : "") + `</div>`;
+    cuerpo = `<span class="sal">${fmt(depMin)}</span> · <span class="cnt" data-dep="${depMin * 60}">—</span>` +
+      (hasta ? `<br><span class="lleg">→ ${escAttr(hasta)}</span>` : "");
+  } else if (cercano) {
+    cuerpo = `<span class="sal">${cercano.sal}</span><br><span class="lleg">${cercano.min}` +
+      (hasta ? ` · → ${escAttr(hasta)}` : "") + `</span>`;
+  } else {
+    cuerpo = `<span class="sal">${escAttr(s.tiempo || "—")}</span>`;
+  }
+  return `<div class="tren rt${cercano ? " now" : ""}">${cuerpo}</div>`;
 }
 
 // trenRealTramo arma el chip de un servicio EFE para el planificador de tramo:
@@ -834,18 +850,22 @@ function trenRealTramo(s, syncMin, viaje, o, d) {
   const hasta = (s.hasta || "").replace(/^hasta\s+/i, "");
   const term = DATA.estaciones.find(x => x.nombre.toLowerCase() === hasta.toLowerCase());
   const cubreDestino = !term || (d.apiId > o.apiId ? term.apiId >= d.apiId : term.apiId <= d.apiId);
+  const cercano = etiquetaCercano(s.tiempo);
   let cabeza, cnt = "", extra = "";
   if (m) {
     const depMin = syncMin + Number(m[1]);
     cabeza = fmt(depMin);
     cnt = ' · <span class="cnt" data-dep="' + depMin * 60 + '">—</span>';
     if (cubreDestino) extra = '<br><span class="lleg">llega ' + escAttr(d.nombre) + ' ~' + fmt(depMin + viaje) + '</span>';
+  } else if (cercano) {
+    cabeza = cercano.sal;
+    if (cubreDestino) extra = '<br><span class="lleg">' + cercano.min + ' · llega ' + escAttr(d.nombre) + ' en ~' + viaje + ' min</span>';
   } else {
     cabeza = escAttr(s.tiempo || "—");
     if (cubreDestino) extra = '<br><span class="lleg">hora por confirmar</span>';
   }
   if (!cubreDestino) extra = '<br><span class="lleg">⚠ termina en ' + escAttr(hasta) + ' · no llega a ' + escAttr(d.nombre) + '</span>';
-  return '<div class="tren rt' + (cubreDestino ? '' : ' nollega') + '"><span class="sal">' + cabeza + '</span>' + cnt + extra + '</div>';
+  return '<div class="tren rt' + (cercano ? ' now' : '') + (cubreDestino ? '' : ' nollega') + '"><span class="sal">' + cabeza + '</span>' + cnt + extra + '</div>';
 }
 
 // ---------- render ----------

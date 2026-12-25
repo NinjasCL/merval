@@ -7,7 +7,7 @@
 //   · assets     → caché primero, revalidación en segundo plano
 // La versión del caché es el hash del HTML generado: al publicar datos
 // nuevos este archivo cambia, el SW se reinstala y limpia cachés viejos.
-const VERSION = "4a0b57eb8292";
+const VERSION = "b81997792e53";
 const CACHE = "merval-" + VERSION;
 const ASSETS = ["./","./index.html","./manifest.json","./sw.js","./icon-192.png","./icon-512.png","./icon-maskable-192.png","./icon-maskable-512.png","./apple-touch-icon.png","./fotos/baron.jpg","./fotos/bellavista.jpg","./fotos/chorrillos.jpg","./fotos/elbelloto.jpg","./fotos/elsalto.jpg","./fotos/elsol.jpg","./fotos/francia.jpg","./fotos/hospital.jpg","./fotos/laconcepcion.jpg","./fotos/lasamericas.jpg","./fotos/limache.jpg","./fotos/miramar.jpg","./fotos/penablanca.jpg","./fotos/portales.jpg","./fotos/puerto.jpg","./fotos/quilpue.jpg","./fotos/recreo.jpg","./fotos/sargentoaldea.jpg","./fotos/valencia.jpg","./fotos/villaalemana.jpg","./fotos/vinadelmar.jpg","./og-image.jpg"];
 

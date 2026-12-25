@@ -104,8 +104,19 @@ func realMS4(o, d int) (respMS4, time.Time, bool, error) {
 		return respMS4{}, time.Time{}, false, err
 	}
 	var r respMS4
-	if err := json.Unmarshal(raw, &r); err != nil || r.Status != "OK" {
+	if err := json.Unmarshal(raw, &r); err != nil {
+		// ms4 devuelve errores con "status": 2 (número, no "OK"): extraer el
+		// mensaje del servidor para no enmascararlo con "respuesta inesperada"
+		var errResp struct {
+			Message string `json:"message"`
+		}
+		if json.Unmarshal(raw, &errResp) == nil && errResp.Message != "" {
+			return respMS4{}, time.Time{}, false, fmt.Errorf("ms4: %s", errResp.Message)
+		}
 		return respMS4{}, time.Time{}, false, fmt.Errorf("respuesta inesperada de ms4")
+	}
+	if r.Status != "OK" {
+		return respMS4{}, time.Time{}, false, fmt.Errorf("ms4: %s", r.Message.ServiceState.WarningMessage)
 	}
 	ref := time.Now()
 	realCacheGuardar(o, d, raw)
@@ -123,6 +134,17 @@ func realMinutos(tiempo string) (int, bool) {
 	}
 	n, err := strconv.Atoi(m[1])
 	return n, err == nil
+}
+
+// realEtiqueta traduce «cercano» a un mensaje con urgencia: el tren está
+// llegando a la estación (menos de ~2 min — la escala numérica de EFE parte
+// en «2 minutos»; hallazgo documentado en efe.md). Otros textos desconocidos
+// se muestran tal cual, sin inventar.
+func realEtiqueta(tiempo string) (etiqueta, detalle string, ok bool) {
+	if strings.EqualFold(strings.TrimSpace(tiempo), "cercano") {
+		return "¡Llegando!", "menos de 2 min", true
+	}
+	return "", "", false
 }
 
 // terminalDeHasta resuelve «Hasta Puerto» → Station (para saber si un tren
@@ -258,6 +280,7 @@ func runReal(d *Data, st, stTo Station, asJSON bool, md markdownFlag) {
 		res.Direcciones = append(res.Direcciones, dir)
 	}
 	res.Notas = append(res.Notas,
+		"«cercano» (texto crudo de EFE, conservado en JSON) = tren llegando a la estación: la escala de EFE parte en «2 minutos»",
 		"«N minutos» relativos al instante de la consulta (caché ≤ 30 s); llegada estimada con el modelo local de viaje",
 		"EFE no documenta esta API para terceros: una lista vacía no garantiza que no haya trenes")
 
@@ -305,13 +328,17 @@ func renderRealPretty(r ResultReal) {
 			continue
 		}
 		for _, s := range dir.Servicios {
-			hora := s.SalidaEstimada
-			if hora == "" {
-				hora = s.Tiempo
-			}
-			falta := ""
+			hora, falta := s.SalidaEstimada, ""
 			if s.Minutos > 0 {
 				falta = " (" + enTexto(s.Minutos) + ")"
+			}
+			if et, det, ok := realEtiqueta(s.Tiempo); ok {
+				if hora == "" {
+					hora = et
+				}
+				falta = " (" + det + ")"
+			} else if hora == "" {
+				hora = s.Tiempo
 			}
 			switch {
 			case s.LlegaDestino != nil && !*s.LlegaDestino:
@@ -350,7 +377,12 @@ func renderRealMarkdown(r ResultReal) string {
 		b.WriteString("| salida | falta | hasta | llega |\n|---:|---:|---|---:|\n")
 		for _, s := range dir.Servicios {
 			hora, falta, hasta := s.SalidaEstimada, s.Tiempo, strings.TrimPrefix(s.Hasta, "Hasta ")
-			if hora == "" {
+			if et, det, ok := realEtiqueta(s.Tiempo); ok {
+				if hora == "" {
+					hora = et
+				}
+				falta = det
+			} else if hora == "" {
 				hora = "—"
 			}
 			llega := "—"
