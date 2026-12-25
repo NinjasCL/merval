@@ -631,7 +631,7 @@ document.addEventListener("keydown", ev => {
 document.getElementById("grid").addEventListener("click", ev => {
   if (!ev.target.closest(".card")) return;
   const sb = ev.target.closest(".syncbtn");
-  if (sb) { sincronizarEstacion(sb.dataset.slug); return; }
+  if (sb) { sincDescartadas.delete(sb.dataset.slug); sincronizarEstacion(sb.dataset.slug); return; } // manual: re-habilita el auto-sync de esa estación
   const rb = ev.target.closest(".revertbtn");
   if (rb) {
     delete syncData[rb.dataset.slug];
@@ -673,6 +673,8 @@ const MS4_PROXIES = [
 const SYNC_KEY = "merval.sync.v1";
 const SYNC_TTL = 60000; // ms: no re-consultar el servidor con caché más fresco que esto
 const SYNC_CARGA_PAUSA = 400; // ms entre estaciones en la sincronización automática al cargar
+const SYNC_AUTO_MS = 120000; // ms: refresco periódico de los datos EFE (2 min; solo pestaña visible)
+const SYNC_FRESCO = SYNC_AUTO_MS + 30000; // ms: edad máxima para mostrar el badge 🟢 (cadencia + margen de pasada)
 let syncData = {};      // slug → {t, hacia_puerto:[…], hacia_limache:[…], aviso?}
 try { syncData = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}; } catch (e) {}
 const sincronizando = new Set();
@@ -749,9 +751,13 @@ async function sincronizarEstacion(slug, soloPuente, silencioso) {
 // nunca proxies públicos en automático — y si el puente no responde dos veces
 // seguidas se aborta en silencio: quedan las estimaciones.
 let sincAutoActiva = false;
+let sincUltimaPasada = 0; // instante de la última pasada automática iniciada
 async function sincronizarVisibles() {
-  if (sincAutoActiva) return;
+  // prudente: con la pestaña oculta no se golpea el servidor (al volver a ella
+  // el visibilitychange refresca de inmediato si corresponde)
+  if (sincAutoActiva || document.hidden) return;
   sincAutoActiva = true;
+  sincUltimaPasada = Date.now();
   try {
     let fallosPuente = 0;
     for (const s of DATA.estaciones) {
@@ -831,7 +837,7 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
   if (sync && Array.isArray(sync[dirKey])) {
     const a = partesStgo(new Date(sync.t));
     const syncMin = a.hh * 60 + a.mm; // minuto de la consulta (los minutos EFE son relativos a él)
-    const fresco = Date.now() - sync.t < SYNC_TTL;
+    const fresco = Date.now() - sync.t < SYNC_FRESCO;
     const badge = `<span class="badge ${fresco ? "rt" : "cache"}" title="Servicios informados por el servidor EFE (ms4) al sincronizar; no está confirmado que sea tiempo real estricto">${fresco ? "🟢 EFE · " : "💾 EFE caché · "}${pd(a.hh)}:${pd(a.mm)}</span>`;
     let cuerpo;
     if (!sync[dirKey].length) {
@@ -1129,9 +1135,15 @@ renderTarifas();
 renderAll(true);
 tick();
 setInterval(tick, 1000);
-// sincronización automática al cargar: el cálculo local se muestra primero y
-// las tarjetas pasan a datos EFE a medida que llegan (escalonado, solo puente)
+// sincronización automática: al cargar, cada SYNC_AUTO_MS (solo con la pestaña
+// visible — al volver a ella se refresca de inmediato si la data está vencida)
+// y al cambiar la selección. El cálculo local se muestra primero; las tarjetas
+// pasan a datos EFE a medida que llegan (escalonado, solo puente).
 setTimeout(sincronizarVisibles, 1000);
+setInterval(sincronizarVisibles, SYNC_AUTO_MS);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - sincUltimaPasada >= SYNC_AUTO_MS) sincronizarVisibles();
+});
 </script>
 </body>
 </html>
