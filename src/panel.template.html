@@ -249,7 +249,7 @@
     <span aria-hidden="true">🕐</span>
     <input type="date" id="simDate" aria-label="Fecha de simulación (hora de Santiago)">
     <input type="time" id="simTime" aria-label="Hora de simulación (hora de Santiago)">
-    <button type="button" id="simReset">Hora real</button>
+    <button type="button" id="simReset">Hora Actual</button>
     <span id="simTag" class="sim"></span>
   </div>
   <span class="count" id="countInfo"></span>
@@ -914,12 +914,19 @@ document.getElementById("origenSel").addEventListener("change", () => { ultimoMi
 document.getElementById("destinoSel").addEventListener("change", () => { ultimoMinuto = -1; renderAll(true); savePrefs(); });
 
 // ---------- simulación ----------
+// ponerSimActual deja los campos con la fecha y hora actual de Santiago.
+// Es solo cosmético: la simulación se activa al editarlos (simDate/simTime
+// siguen null hasta que el usuario toca un campo).
+function ponerSimActual() {
+  const a = partesStgo(new Date());
+  document.getElementById("simDate").value = a.y + "-" + pd(a.m) + "-" + pd(a.d);
+  document.getElementById("simTime").value = pd(a.hh) + ":" + pd(a.mm);
+}
 document.getElementById("simDate").addEventListener("change", e => { simDate = e.target.value || null; ultimoMinuto = -1; marcaSim(); });
 document.getElementById("simTime").addEventListener("change", e => { simTime = e.target.value || null; ultimoMinuto = -1; marcaSim(); });
 document.getElementById("simReset").addEventListener("click", () => {
   simDate = simTime = null;
-  document.getElementById("simDate").value = "";
-  document.getElementById("simTime").value = "";
+  ponerSimActual(); // los campos vuelven a mostrar la hora actual, no quedan vacíos
   ultimoMinuto = -1; marcaSim(); renderAll(true);
 });
 function marcaSim() {
@@ -934,7 +941,7 @@ function loadPrefs() {
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
     if (!p) return;
-    if (Array.isArray(p.seleccion) && p.seleccion.length) {
+    if (Array.isArray(p.seleccion)) { // incluye la selección vacía («Ninguna»)
       seleccion.clear();
       for (const id of p.seleccion) if (est(Number(id))) seleccion.add(Number(id));
     }
@@ -1068,6 +1075,8 @@ poblarSelectTramo(document.getElementById("destinoSel"), 1);
 // preferencias guardadas (estaciones visibles + planificador), antes del primer render
 loadPrefs();
 sincronizarChecks();
+// campos de simulación precargados con la fecha y hora actual de Santiago
+ponerSimActual();
 
 actualizarBtn();
 actualizarCount();
