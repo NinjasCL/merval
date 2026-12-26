@@ -4,24 +4,26 @@
 // Por qué: el panel (https://ninjascl.github.io/merval/) consulta los próximos
 // trenes reales por estación a
 //   https://ms4.metrovalparaiso.cl/?arg={"idOrigen":N,"idDestino":M}
-// (la API pública que usa la app oficial, sin autenticación; ids 1-21 = apiId
-// de merval.json, 1=Puerto … 21=Limache). Ese servidor NO envía cabeceras CORS,
-// así que el navegador no puede leer la respuesta. Este archivo, desplegado en
-//   https://ninjas.cl/merval/merval.php
-// hace de puente: valida la consulta, la reenvía a ms4 y devuelve el JSON tal
-// cual. Solo acepta llamadas desde ninjascl.github.io (el panel) o ninjas.cl:
-// cualquier otro host —o una llamada sin Origin/Referer, p. ej. curl directo—
-// recibe 403 NO AUTORIZADO (localhost va comentado dentro, para desarrollo).
+// (la API pública que usa la app oficial, sin autenticación). Ese servidor NO
+// envía cabeceras CORS, así que el navegador no puede leer la respuesta. Este
+// archivo, desplegado en https://ninjas.cl/merval/merval.php, hace de puente:
+// valida la consulta, mapea los ids de merval.json (1-21) a los de ms4 (1-20),
+// parcela las llamadas, cachea en disco y agrega CORS. Solo acepta llamadas
+// desde ninjascl.github.io (el panel) o ninjas.cl: cualquier otro host —o una
+// llamada sin Origin/Referer, p. ej. curl directo— recibe 403 NO AUTORIZADO
+// (localhost va comentado dentro, para desarrollo).
 // CORS habilitado para esos mismos orígenes.
 //
 // Interfaz idéntica a ms4 (el panel solo cambia el host en la cadena de fetch):
 //   GET https://ninjas.cl/merval/merval.php?arg={"idOrigen":14,"idDestino":1}
 // Respuesta: el JSON de ms4 sin alterar ({status:"OK",object:{servicios:[…]},…}).
-// Errores (JSON): 400 arg inválido · 405 método · 429 límite por IP · 502 EFE no respondió.
+// Errores (JSON): 400 arg inválido · 405 método · 429 límite por IP / cupo global · 502 EFE no respondió o devolvió un error.
 //
 // Cortesía con los servidores (misma filosofía que merval --sync):
-//   · caché de disco de 30 s por par de estaciones — varios usuarios
+//   · caché de disco de 45/120 s por par de estaciones — varios usuarios
 //     sincronizando la misma estación = un solo golpe a EFE;
+//   · parcelado: al menos MS4_PAUSA_MS entre llamadas a EFE (lock de archivo)
+//     y tope global de MS4_MAX_MIN consultas upstream por minuto;
 //   · límite opcional de RATE_MAX consultas por IP por minuto;
 //   · timeouts cortos (8 s de conexión, 15 s total).
 //
@@ -35,6 +37,24 @@ const CACHE_TTL = 120;              // segundos; EFE no actualiza más rápido q
 const CACHE_TTL_CERCANO = 45;       // segundos; «cercano» = tren partiendo: caché corta
 const RATE_MAX  = 120;              // consultas por IP por minuto; 0 desactiva.
                                     // una carga completa del panel son 42 (21 estaciones × 2 direcciones)
+const MS4_PAUSA_MS   = 250;         // pausa mínima entre llamadas upstream a EFE
+const MS4_MAX_MIN    = 150;         // tope global de llamadas upstream por minuto (todos los IPs)
+
+/** Mapeo de ids: merval.json tiene 21 estaciones (1=Puerto … 21=Limache), pero
+ *  el RPC ms4 de EFE solo acepta idOrigen 1-20 (20=Limache, 19≈Peñablanca:
+ *  el salto 19→20 reproduce los ~12 min Peñablanca→Limache). Un idOrigen=21
+ *  devuelve siempre HTTP 200 con {"status":2,"message":"COD-100..."}.
+ *  Se verifica empíricamente en ms4: idDestino 20 y 21 son equivalentes
+ *  (dirección hacia Limache), 1 es hacia Puerto. */
+function id_origen_ms4(int $apiId): int
+{
+    return $apiId >= 20 ? $apiId - 1 : $apiId;
+}
+
+function id_destino_ms4(int $destino): int
+{
+    return $destino >= 20 ? 20 : 1;
+}
 
 /** TTL de caché para un cuerpo de respuesta: si contiene «cercano» el tren
  *  está partiendo y el dato es efímero (45 s); con «N minutos» (N≥2, estable)
@@ -133,7 +153,55 @@ function rate_limit_ok(): bool
     return $n < RATE_MAX;
 }
 
-/** Reenvía la consulta a ms4 (validada y reconstruida, nunca tal cual llega). */
+/** Parcelado: garantiza al menos MS4_PAUSA_MS entre el inicio de dos consultas
+ *  upstream a EFE, aunque lleguen varias a la vez (pestañas o usuarios). El lock
+ *  se suelta antes del curl para no encolar la respuesta completa. */
+function pausar_ms4(): void
+{
+    $dir = dir_disco();
+    if ($dir === null) return;
+    $fh = @fopen($dir . '/ms4-ultimo.txt', 'c+');
+    if ($fh === false) return;
+    if (flock($fh, LOCK_EX)) {
+        $ultimo = (float) @fread($fh, 64);
+        $espera = MS4_PAUSA_MS - (int) ((microtime(true) - $ultimo) * 1000);
+        if ($espera > 0) usleep($espera * 1000);
+        rewind($fh);
+        ftruncate($fh, 0);
+        fwrite($fh, (string) microtime(true));
+        fflush($fh);
+        flock($fh, LOCK_UN);
+    }
+    fclose($fh);
+}
+
+/** Tope global de llamadas upstream por minuto (todos los IPs). La caché de
+ *  disco ya absorbe las repeticiones; esto frena picos simultáneos de usuarios. */
+function cupo_ms4_ok(): bool
+{
+    if (MS4_MAX_MIN <= 0) return true;
+    $dir = dir_disco();
+    if ($dir === null) return true;
+    $f = $dir . '/ms4-cupo-' . date('YmdHi') . '.txt';
+    $fh = @fopen($f, 'c+');
+    if ($fh === false) return true;
+    if (!flock($fh, LOCK_EX)) { fclose($fh); return true; }
+    $n = (int) trim((string) @fread($fh, 32));
+    rewind($fh);
+    ftruncate($fh, 0);
+    fwrite($fh, (string) ($n + 1));
+    fflush($fh);
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    if ($n === 0 && mt_rand(0, 50) === 0) {
+        foreach (glob($dir . '/ms4-cupo-*.txt') ?: [] as $viejo) {
+            if (filemtime($viejo) < time() - 120) @unlink($viejo);
+        }
+    }
+    return $n < MS4_MAX_MIN;
+}
+
+/** Reenvía la consulta a ms4 (validada, mapeada y reconstruida, nunca tal cual llega). */
 function pedir_ms4(int $o, int $d): array
 {
     $arg = json_encode(['idOrigen' => $o, 'idDestino' => $d]);   // {"idOrigen":14,"idDestino":1}
@@ -189,10 +257,6 @@ if ($metodo !== 'GET') {
     json_salida(405, ['error' => 'solo GET']);
 }
 
-if (!rate_limit_ok()) {
-    json_salida(429, ['error' => 'demasiadas consultas; reintenta en un minuto']);
-}
-
 // Validación estricta del arg: ids 1-21, nada más (evita proxy abierto/SSRF).
 $arg = $_GET['arg'] ?? '';
 $par = $arg !== '' ? json_decode($arg, true) : null;
@@ -204,18 +268,31 @@ if (!is_array($par) || count($par) !== 2
     || !$id_ok($par['idOrigen']) || !$id_ok($par['idDestino'])) {
     json_salida(400, ['error' => 'arg inválido: usar {"idOrigen":1-21,"idDestino":1-21}']);
 }
-$o = (int) $par['idOrigen'];
-$d = (int) $par['idDestino'];
+$o = id_origen_ms4((int) $par['idOrigen']);
+$d = id_destino_ms4((int) $par['idDestino']);
 
-// caché → ms4 → respuesta tal cual
+// caché → ms4 → respuesta tal cual (los errores de EFE nunca se cachean)
 $hit   = false;
 $cuerpo = cache_leer($o, $d, $hit);
 if ($cuerpo === null) {
+    if (!rate_limit_ok()) {
+        json_salida(429, ['error' => 'demasiadas consultas; reintenta en un minuto']);
+    }
+    if (!cupo_ms4_ok()) {
+        json_salida(429, ['error' => 'cupo de consultas a EFE agotado; reintenta en un minuto']);
+    }
+    pausar_ms4();
     [$cuerpo, $http, $error] = pedir_ms4($o, $d);
-    if ($cuerpo === false || $http !== 200 || strpos($cuerpo, '"servicios"') === false) {
+    if ($cuerpo === false || $http !== 200) {
         json_salida(502, ['error' => 'EFE no respondió', 'detalle' => $error !== '' ? $error : 'HTTP ' . $http]);
     }
     $cuerpo = (string) $cuerpo;
+    $j = json_decode($cuerpo, true);
+    if (!is_array($j) || !isset($j['object']['servicios']) || !is_array($j['object']['servicios'])) {
+        $msg = is_array($j) && is_string($j['message'] ?? null) ? $j['message']
+            : (is_array($j) && is_string($j['message']['notice'] ?? null) ? $j['message']['notice'] : 'respuesta sin servicios');
+        json_salida(502, ['error' => 'EFE devolvió un error', 'detalle' => $msg]);
+    }
     cache_guardar($o, $d, $cuerpo);
 }
 

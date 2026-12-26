@@ -900,15 +900,20 @@ function actualizarTarjeta(apiId) {
 
 // ---------- sincronización de estación con el servidor (tiempo real EFE) ----------
 // La app EFE consulta GET ms4.metrovalparaiso.cl/?arg={"idOrigen":N,"idDestino":M}
-// (ids 1-21 = apiId) SIN autenticación. El servidor no envía cabeceras CORS, así
-// que el navegador no puede leer la respuesta directa: la consulta pasa por
-// nuestro puente merval.php (https://ninjas.cl/merval/merval.php, src/merval.php:
-// valida el arg, cachea 30 s en disco y agrega CORS). Cada consulta se guarda en
+// (ids de EFE 1-20; apiId >= 20 se mapea a apiId-1) SIN autenticación. El
+// servidor no envía cabeceras CORS, así que el navegador no puede leer la
+// respuesta directa: la consulta pasa por nuestro puente merval.php
+// (https://ninjas.cl/merval/merval.php, src/merval.php: valida y mapea el arg,
+// parcela las llamadas, cachea 45/120 s en disco y agrega CORS). Cada consulta se guarda en
 // localStorage — evita repetir el golpe al servidor dentro de la ventana de
 // frescura y deja el dato disponible sin conexión (💾 con su hora).
 // Honestidad (como toda la app): EFE no documenta esta API para terceros y no
 // está confirmado que los tiempos sean tiempo real estricto.
 const MS4_PUENTE = "https://ninjas.cl/merval/merval.php?arg="; // puente propio: mismo contrato que ms4 + CORS + caché
+// merval.json tiene 21 estaciones (1=Puerto…21=Limache), pero el RPC de EFE
+// solo conoce orígenes 1-20 (20=Limache, 19≈Peñablanca): idOrigen=21 devuelve
+// COD-100. Mapear >=20 a id-1 alinea los ids del panel con los de EFE.
+const idMS4 = n => n >= 20 ? n - 1 : n;
 const SYNC_KEY = "merval.sync.v1";
 const SYNC_PASS_KEY = "merval.sync.last"; // timestamp (epoch ms) de la última pasada completa
 const SYNC_TTL = 60000; // ms: anti-spam del botón 🔄 manual (no re-consultar clicks rápidos)
@@ -949,7 +954,8 @@ function guardarSync() {
 // pedirMS4 consulta un par origen/destino únicamente a través del puente propio
 // (merval.php); sin proxies públicos de respaldo.
 async function pedirMS4(apiId, idDestino) {
-  const url = MS4_PUENTE + encodeURIComponent(JSON.stringify({ idOrigen: apiId, idDestino }));
+  const arg = { idOrigen: idMS4(apiId), idDestino: idDestino >= 20 ? 20 : 1 };
+  const url = MS4_PUENTE + encodeURIComponent(JSON.stringify(arg));
   const r = await fetch(url, { headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const j = await r.json();
@@ -975,7 +981,7 @@ async function sincronizarEstacion(slug, silencioso) {
   if (btn) { btn.textContent = ""; btn.classList.add("sync"); }
   const dirs = [];
   if (estacion.apiId !== PUERTO.apiId) dirs.push(["hacia_puerto", 1]);
-  if (estacion.apiId !== LIMACHE.apiId) dirs.push(["hacia_limache", 21]);
+  if (estacion.apiId !== LIMACHE.apiId) dirs.push(["hacia_limache", 20]);
   try {
     const respuestas = await Promise.all(dirs.map(([, id]) => pedirMS4(estacion.apiId, id)));
     const dato = { t: Date.now() };

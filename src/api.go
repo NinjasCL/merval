@@ -88,10 +88,29 @@ func realCacheGuardar(o, d int, raw []byte) {
 
 // ---------- consulta al RPC público ----------
 
+// idMS4 mapea el apiId de merval.json (1-21) al idOrigen del RPC ms4 de EFE
+// (1-20; 20=Limache, 19≈Peñablanca). Un idOrigen=21 siempre devuelve COD-100.
+func idMS4(apiID int) int {
+	if apiID >= 20 {
+		return apiID - 1
+	}
+	return apiID
+}
+
+// idDestinoMS4 normaliza la dirección a 1 (hacia Puerto) o 20 (hacia Limache;
+// EFE acepta 21 como equivalente a 20).
+func idDestinoMS4(dest int) int {
+	if dest >= 20 {
+		return 20
+	}
+	return 1
+}
+
 // realMS4 consulta un par origen/destino (caché de 30 s primero, como la web).
 // Devuelve la respuesta, el instante de referencia de sus tiempos y si salió
 // del caché.
 func realMS4(o, d int) (respMS4, time.Time, bool, error) {
+	o, d = idMS4(o), idDestinoMS4(d)
 	if raw, ref, ok := realCacheLeer(o, d); ok {
 		var r respMS4
 		if json.Unmarshal(raw, &r) == nil && r.Status == "OK" {

@@ -659,7 +659,7 @@ func syncSalidas(cli *syncClient, d *Data, plan []consultaMS4, asJSON bool) (*ti
 		if tr.Salidas[q.st.Slug] == nil {
 			tr.Salidas[q.st.Slug] = map[string][]servicioMS4{}
 		}
-		arg := url.QueryEscape(fmt.Sprintf(`{"idOrigen":%d,"idDestino":%d}`, q.st.APIID, q.destino))
+		arg := url.QueryEscape(fmt.Sprintf(`{"idOrigen":%d,"idDestino":%d}`, idMS4(q.st.APIID), idDestinoMS4(q.destino)))
 		raw, err := cli.do("GET", efeMS4Base+arg, nil, false)
 		if err != nil {
 			if !asJSON {

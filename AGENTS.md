@@ -19,7 +19,7 @@ src/                    # módulo Go (go.mod vive aquí)
   main.go               # CLI: modelos, resolución de estaciones, horarios, tarifas, salida
   sync.go               # --sync: actualización desde los servicios EFE en línea
   api.go                # --api: consulta directa al RPC público ms4 (tiempo real, caché 30 s)
-  merval.php            # puente CORS al RPC ms4 (deploy propio: ninjas.cl/merval/merval.php)
+  merval.php            # puente CORS al RPC ms4 (deploy propio: ninjas.cl/merval/merval.php; mapea apiId 20,21 → ms4 19,20 y parcela llamadas)
   pwa.go                # assets PWA: íconos PNG (dibujados con stdlib), manifest.json, sw.js
   merval.json           # TODA la data (incrustada al compilar, editable sin recompilar)
   panel.template.html   # plantilla del panel web (incrustada; placeholder __DATA__)
@@ -52,7 +52,7 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
   contra el puente propio (`src/merval.php`, deploy en
   ninjas.cl/merval/): escalonado (400 ms entre estaciones, orden de línea),
   solo el puente `merval.php` (sin proxies públicos), aborta tras 2
-  fallos, respeta el TTL de localStorage (`merval.sync.v1`, 60 s) y salta las
+  fallos, respeta el TTL dinámico de localStorage (`merval.sync.v1`, 45/120 s) y salta las
   estaciones descartadas por el usuario (`sincDescartadas`); las tarjetas
   pasan de estimación a datos EFE a medida que llegan. El planificador de tramo
   usa las salidas reales del origen con llegada estimada del modelo local
