@@ -1665,12 +1665,10 @@
     gap: 10px;
     flex-wrap: wrap;
     align-items: center;
-    font-size: 0.82rem;
-    margin-bottom: 14px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 8px 12px;
+    font-size: 0.8rem;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border);
   }
   .ficha-geo code {
     font-family: var(--font-mono);
@@ -1712,6 +1710,35 @@
     color: var(--yellow);
     margin-bottom: 6px;
   }
+  /* Encabezado de ubicación clickeable → abre la estación en Google Maps */
+  .ficha-sec a.ubi-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: -4px -8px 8px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+  .ficha-sec a.ubi-link h4 { margin-bottom: 0; }
+  .ficha-sec a.ubi-link .ubi-hint {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .ficha-sec a.ubi-link:hover {
+    background: var(--mar-soft);
+    box-shadow: inset 0 0 0 1px rgba(78, 168, 255, 0.4);
+    text-decoration: none;
+  }
+  .ficha-sec a.ubi-link:hover h4 { color: var(--mar); }
+  .ficha-sec a.ubi-link:hover .ubi-hint { color: var(--mar); }
+  .ficha-sec a.ubi-link:focus-visible { outline: 2px solid var(--mar); outline-offset: 2px; }
   .ficha-sec p, .ficha-sec li { font-size: 0.85rem; line-height: 1.48; }
   .ficha-sec ul { margin-left: 16px; display: flex; flex-direction: column; gap: 4px; }
   .ficha-sec a { color: var(--mar); text-decoration: none; font-weight: 600; }
@@ -2485,16 +2512,16 @@ function fichaHTML(e) {
 
   h += vecinasHTML(e);
 
-  h += '<div class="ficha-geo"><span>📍 <code>' + coordsTxt + '</code></span>' +
-    '<button type="button" class="copy-btn" data-copy="' + coordsTxt + '">Copiar coords</button></div>';
-
   h += '<div class="ficha-grid">';
-  if (e.direccion || (e.calles || []).length) {
-    h += '<div class="ficha-sec"><h4>🚏 Ubicación y calles</h4>';
-    if (e.direccion) h += '<p><b>' + escAttr(e.direccion) + '</b></p>';
-    if ((e.calles || []).length) h += '<p class="dim" style="margin-top:4px">' + escAttr(e.calles.join(" · ")) + '</p>';
-    h += '</div>';
-  }
+  // Ubicación y calles: encabezado clickeable (Google Maps) + coordenadas dentro
+  h += '<div class="ficha-sec">' +
+    '<a class="ubi-link" href="' + gmaps + '" target="_blank" rel="noopener" title="Abrir ' + escAttr(e.nombre) + ' en Google Maps">' +
+    '<h4>🚏 Ubicación y calles</h4>' +
+    '<span class="ubi-hint">🗺️ Ver en Google Maps ↗</span></a>';
+  if (e.direccion) h += '<p><b>' + escAttr(e.direccion) + '</b></p>';
+  if ((e.calles || []).length) h += '<p class="dim" style="margin-top:4px">' + escAttr(e.calles.join(" · ")) + '</p>';
+  h += '<div class="ficha-geo"><span>📍 <code>' + coordsTxt + '</code></span>' +
+    '<button type="button" class="copy-btn" data-copy="' + coordsTxt + '">Copiar coords</button></div></div>';
   if ((e.equipamiento || []).length) {
     h += '<div class="ficha-sec"><h4>Equipamiento</h4><ul>' + e.equipamiento.map(q =>
       "<li>" + (EQ_ICONS[q.nombre] || "•") + " " + escAttr(q.nombre) +
