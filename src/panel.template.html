@@ -1637,8 +1637,14 @@
     background: var(--teal);
     box-shadow: 0 0 10px var(--teal);
   }
-  .vecina-slot { display: flex; flex-direction: column; gap: 1px; }
+  /* align-items/text-align explícitos: los <button> traen text-align:center
+     del navegador y, estirados a todo el ancho de la columna, el nombre de la
+     estación quedaba flotando al centro. Así: slot izq. justificado a la
+     izquierda, slot der. pegado a la derecha. */
+  .vecina-slot { display: flex; flex-direction: column; gap: 1px; align-items: flex-start; }
+  .vecina-slot .vecina { text-align: left; }
   .vecina-slot.right { text-align: right; align-items: flex-end; }
+  .vecina-slot.right .vecina { text-align: right; }
   .vecina-dir { font-family: var(--font-mono); font-size: 0.62rem; color: var(--dim); text-transform: uppercase; }
   .vecina {
     background: none;
