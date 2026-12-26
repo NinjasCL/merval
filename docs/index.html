@@ -63,6 +63,9 @@
     --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3;
     --dim: #8b949e; --teal: #2dd4bf; --green: #3fb950; --yellow: #d29922;
     --magenta: #db61a2; --blue: #58a6ff; --red: #f85149;
+    --mar: #58a6ff;         /* azul del mar: trenes hacia Puerto 🌊 */
+    --tomate: #ff6b6b;      /* rojo tomate: trenes hacia Limache 🍅 */
+    --militar: #8fa845;     /* verde militar: trenes cortos / intermedios 🫒 */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text);
@@ -163,6 +166,8 @@
   .dir .head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
     font-size: .8rem; margin-bottom: 4px; }
   .dir .head .t { font-weight: 700; color: var(--yellow); }
+  .dir.down .head .t { color: var(--mar); }       /* ⬇️ hacia Puerto: azul del mar */
+  .dir.up .head .t { color: var(--tomate); }       /* ⬆️ hacia Limache: rojo tomate */
   .dir.down .head .t::before { content: "⬇️ "; }
   .dir.up .head .t::before { content: "⬆️ "; }
   .badge { font-size: .68rem; background: var(--bg); border: 1px solid var(--border);
@@ -176,6 +181,25 @@
   .tren .lleg { font-size: .7rem; color: var(--dim); }
   .tren.now { border-color: var(--green); animation: pulse 1s infinite alternate; }
   @keyframes pulse { from { box-shadow: 0 0 0 rgba(63,185,80,.0); } to { box-shadow: 0 0 12px rgba(63,185,80,.45); } }
+  /* color por destino: mar (Puerto) / tomate (Limache) / militar (intermedios) */
+  .tren.dest-puerto { border-color: var(--mar); }
+  .tren.dest-puerto .sal { color: var(--mar); }
+  .tren.dest-puerto .lleg { color: var(--mar); opacity: .75; }
+  .tren.dest-puerto.now { border-color: var(--mar); }
+  .tren.dest-puerto.now { animation: pulsePuerto 1s infinite alternate; }
+  @keyframes pulsePuerto { from { box-shadow: 0 0 0 rgba(88,166,255,0); } to { box-shadow: 0 0 12px rgba(88,166,255,.5); } }
+  .tren.dest-limache { border-color: var(--tomate); }
+  .tren.dest-limache .sal { color: var(--tomate); }
+  .tren.dest-limache .lleg { color: var(--tomate); opacity: .75; }
+  .tren.dest-limache.now { border-color: var(--tomate); }
+  .tren.dest-limache.now { animation: pulseLimache 1s infinite alternate; }
+  @keyframes pulseLimache { from { box-shadow: 0 0 0 rgba(255,107,107,0); } to { box-shadow: 0 0 12px rgba(255,107,107,.5); } }
+  .tren.dest-intermedio { border-color: var(--militar); }
+  .tren.dest-intermedio .sal { color: var(--militar); }
+  .tren.dest-intermedio .lleg { color: var(--militar); opacity: .75; }
+  .tren.dest-intermedio.now { border-color: var(--militar); }
+  .tren.dest-intermedio.now { animation: pulseIntermedio 1s infinite alternate; }
+  @keyframes pulseIntermedio { from { box-shadow: 0 0 0 rgba(143,168,69,0); } to { box-shadow: 0 0 12px rgba(143,168,69,.5); } }
   .sin { color: var(--dim); font-size: .8rem; font-style: italic; }
   .tarifas-mini { font-size: .72rem; color: var(--magenta); margin-top: 8px;
     border-top: 1px dashed var(--border); padding-top: 6px; }
@@ -196,7 +220,6 @@
   .syncerr { color: var(--red); font-size: .72rem; }
   .badge.rt { color: var(--green); border-color: var(--green); }
   .badge.cache { color: var(--yellow); border-color: var(--yellow); }
-  .tren.rt { border-color: var(--green); }
   .tren.nollega { opacity: .55; }
   .revertbtn { background: none; border: 1px dashed var(--border); color: var(--dim);
     border-radius: 6px; font-size: .72rem; cursor: pointer; padding: 2px 8px; margin-top: 8px; }
@@ -595,8 +618,9 @@ function renderTramo(atSec) {
   } else if (r.antes) html += '<div class="sin">el servicio inicia a las ' + r.antes + '</div>';
   else if (r.fin) html += '<div class="sin">último servicio fue ' + r.fin + ' — finalizado</div>';
   else if (r.trenes && r.trenes.length) {
+    const tramoCls = dirKey === "hacia_puerto" ? "dest-puerto" : "dest-limache";
     html += '<div class="trenes">' + r.trenes.map(t =>
-      '<div class="tren" data-dep="' + t.depSec + '"><span class="sal">' + t.salida + '</span> · ' +
+      '<div class="tren ' + tramoCls + '" data-dep="' + t.depSec + '"><span class="sal">' + t.salida + '</span> · ' +
       '<span class="cnt" data-dep="' + t.depSec + '">—</span>' +
       '<br><span class="lleg">llega ' + d.nombre + ' ~' + t.llega + '</span></div>').join("") + '</div>';
   } else html += '<div class="sin">sin más trenes hoy</div>';
@@ -967,6 +991,16 @@ function etiquetaCercano(tiempo) {
     : null;
 }
 
+// claseDestino mapea el terminal del tren («Hasta Puerto», «Hasta Limache»,
+// «Hasta Sargento Aldea»…) a la clase CSS de color por destino:
+// mar=azul (Puerto) · tomate=rojo (Limache) · militar=verde (intermedios).
+function claseDestino(hasta) {
+  const h = (hasta || "").toLowerCase();
+  if (h.includes("puerto")) return "dest-puerto";
+  if (h.includes("limache")) return "dest-limache";
+  return "dest-intermedio";
+}
+
 // trenRealHTML arma el chip de un servicio informado por EFE:
 // «14 minutos» → hora estimada + cuenta regresiva; «cercano» → ¡Llegando! con
 // pulso (y data-sync-t para envejecerlo en tick()); otro texto → tal cual.
@@ -985,7 +1019,7 @@ function trenRealHTML(s, syncMin, syncT) {
   } else {
     cuerpo = `<span class="sal">${escAttr(s.tiempo || "—")}</span>`;
   }
-  return `<div class="tren rt${cercano ? " now" : ""}"${cercano && syncT ? ` data-sync-t="${syncT}"` : ""}>${cuerpo}</div>`;
+  return `<div class="tren ${claseDestino(s.hasta)}${cercano ? " now" : ""}"${cercano && syncT ? ` data-sync-t="${syncT}"` : ""}>${cuerpo}</div>`;
 }
 
 // trenRealTramo arma el chip de un servicio EFE para el planificador de tramo:
@@ -1012,7 +1046,7 @@ function trenRealTramo(s, syncMin, viaje, o, d) {
     if (cubreDestino) extra = '<br><span class="lleg">hora por confirmar</span>';
   }
   if (!cubreDestino) extra = '<br><span class="lleg">⚠ termina en ' + escAttr(hasta) + ' · no llega a ' + escAttr(d.nombre) + '</span>';
-  return '<div class="tren rt' + (cercano ? ' now' : '') + (cubreDestino ? '' : ' nollega') + '"><span class="sal">' + cabeza + '</span>' + cnt + extra + '</div>';
+  return '<div class="tren ' + claseDestino(s.hasta) + (cercano ? ' now' : '') + (cubreDestino ? '' : ' nollega') + '"><span class="sal">' + cabeza + '</span>' + cnt + extra + '</div>';
 }
 
 // ---------- render ----------
@@ -1057,6 +1091,7 @@ function renderAll(force) {
 
 function dirHTML(e, terminal, dirKey, atSec, franja) {
   const cls = dirKey === "hacia_puerto" ? "down" : "up";
+  const dirCls = dirKey === "hacia_puerto" ? "dest-puerto" : "dest-limache";
   const titulo = dirKey === "hacia_puerto" ? "HACIA PUERTO" : "HACIA LIMACHE";
   // sincronizada con el servidor: se muestran los servicios informados por EFE
   const sync = syncData[e.slug];
@@ -1079,7 +1114,7 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
   else if (r.fin) cuerpo = `<div class="sin">último servicio fue ${r.fin} — finalizado</div>`;
   else if (!r.trenes || !r.trenes.length) cuerpo = `<div class="sin">sin más trenes hoy</div>`;
   else cuerpo = `<div class="trenes">` + r.trenes.map(t =>
-    `<div class="tren" data-dep="${t.depSec}"><span class="sal">${t.salida}</span> · <span class="cnt" data-dep="${t.depSec}">—</span><br><span class="lleg">llega ${terminal.nombre} ~${t.llega}</span></div>`
+    `<div class="tren ${dirCls}" data-dep="${t.depSec}"><span class="sal">${t.salida}</span> · <span class="cnt" data-dep="${t.depSec}">—</span><br><span class="lleg">llega ${terminal.nombre} ~${t.llega}</span></div>`
   ).join("") + `</div>`;
   return `<div class="dir ${cls}"><div class="head"><span class="t">${titulo}</span>
     <span class="badge ${r.freq.ventana ? "freq6" : ""}">${r.freq.detalle}</span></div>${cuerpo}</div>`;
@@ -1131,7 +1166,7 @@ function tick() {
   });
   // envejecer «¡Llegando!» con más de SYNC_CERCANO_VENCE desde la sincronización:
   // «cercano» dura <2 min; a los 60 s se atenúa y a los 90 s se marca como partido
-  document.querySelectorAll(".tren.rt[data-sync-t]").forEach(el => {
+  document.querySelectorAll(".tren[data-sync-t]").forEach(el => {
     const t = Number(el.dataset.syncT);
     if (!t) return;
     const edad = Date.now() - t;
