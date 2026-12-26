@@ -1254,9 +1254,13 @@ function actualizarDayinfo(a, tipo, festivo, forzar) {
   const frCls = fr.tipo === "punta" ? "punta" : "baja";
   const frTxt = fr.tipo === "punta" ? "HORA PUNTA" : "FUERA DE PUNTA";
   const frHasta = fr.todoDia ? "todo el día" : "hasta " + fr.hasta;
+  const lbl = diaLabel(tipo);
+  // si la etiqueta ya nombra el día (sábado / domingo), no repetirlo en la fecha
+  const fecha = (lbl.includes(DIAS_ES[a.dow]) ? "" : DIAS_ES[a.dow] + " ") +
+    a.d + " de " + MESES_ES[a.m - 1] + " de " + a.y;
   document.getElementById("dayinfo").innerHTML =
-    diaLabel(tipo) + (festivo ? " · <b>festivo: " + festivo + "</b>" : "") +
-    " · " + DIAS_ES[a.dow] + " " + a.d + " de " + MESES_ES[a.m - 1] + " de " + a.y +
+    lbl + (festivo ? " · <b>festivo: " + festivo + "</b>" : "") +
+    " · " + fecha +
     ' · <span class="franja ' + frCls + '">🎫 ' + frTxt + " · " + frHasta + "</span>";
 
   const segundos = segundosHastaCambioDayinfo(a, tipo);
