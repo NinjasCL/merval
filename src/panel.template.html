@@ -1192,9 +1192,11 @@ function segundosHastaCambioDayinfo(a, tipo) {
   return Math.max(1, resto);
 }
 
-function actualizarDayinfo(a, tipo, festivo) {
+function actualizarDayinfo(a, tipo, festivo, forzar) {
   const dia = a.y + "-" + pd(a.m) + "-" + pd(a.d);
-  if (dayinfoCache && dayinfoCache.dia === dia && dayinfoCache.vence && Date.now() < dayinfoCache.vence) return;
+  // en cada carga el DOM empieza vacío: siempre se dibuja la primera vez,
+  // aunque el caché siga vigente; luego solo al vencer los segundos guardados
+  if (!forzar && dayinfoCache && dayinfoCache.dia === dia && dayinfoCache.vence && Date.now() < dayinfoCache.vence) return;
 
   const fr = franjaVigente(a.hh * 60 + a.mm, tipo);
   const frCls = fr.tipo === "punta" ? "punta" : "baja";
@@ -1211,12 +1213,14 @@ function actualizarDayinfo(a, tipo, festivo) {
 }
 
 // tick cada segundo: reloj + cuentas regresivas (siempre en America/Santiago)
+let dayinfoPrimeraCarga = true;
 function tick() {
   const a = ahora();
   document.getElementById("clock").textContent = pd(a.hh) + ":" + pd(a.mm) + ":" + pd(a.ss);
   document.getElementById("tzinfo").textContent = tzEtiqueta(a);
   const { tipo, festivo } = tipoDia(a);
-  actualizarDayinfo(a, tipo, festivo);
+  actualizarDayinfo(a, tipo, festivo, dayinfoPrimeraCarga);
+  dayinfoPrimeraCarga = false;
   renderAll(false);
   const atSec = nowSec();
   document.querySelectorAll(".cnt").forEach(el => {
