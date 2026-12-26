@@ -2701,7 +2701,7 @@ function actualizarTarjeta(apiId) {
 // ---------- sincronización con el servidor EFE (puente merval.php) ----------
 const MS4_PUENTE = "https://ninjas.cl/merval/merval.php?arg=";
 const idMS4 = n => n >= 20 ? n - 1 : n;
-const SYNC_KEY = "merval.sync.v1";
+const SYNC_KEY = "merval.sync.v2";
 const SYNC_PASS_KEY = "merval.sync.last";
 const SYNC_TTL = 60000;
 const SYNC_TTL_CERCANO = 45000;
@@ -2712,6 +2712,12 @@ const SYNC_FRESCO = SYNC_AUTO_MS + 60000;
 const SYNC_CERCANO_VENCE = 60000;
 let syncData = {};
 try { syncData = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}; } catch (e) {}
+for (const dato of Object.values(syncData)) {
+  if (!dato || typeof dato !== "object") continue;
+  for (const dirKey of ["hacia_puerto", "hacia_limache"]) {
+    if (Array.isArray(dato[dirKey]) && !serviciosCoinciden(dato[dirKey], dirKey)) delete dato[dirKey];
+  }
+}
 const sincronizando = new Set();
 let syncErrores = {};
 const sincDescartadas = new Set();
@@ -2743,6 +2749,20 @@ async function pedirMS4(apiId, idDestino) {
   throw new Error("respuesta inesperada");
 }
 
+// Cada carril se calcula desde ESTA estación hacia su terminal (Puerto o
+// Limache). ms4 resume los servicios por dirección en el campo «hasta»; si
+// una respuesta llega con la otra dirección (fallo de EFE o caché cruzada),
+// se descarta solo ese carril y se usa la estimación local en vez de repetir
+// el mismo sentido dos veces en la tarjeta.
+function serviciosCoinciden(servicios, dirKey) {
+  return (servicios || []).every(s => {
+    const h = (s.hasta || "").toLowerCase();
+    return dirKey === "hacia_puerto"
+      ? h.includes("puerto")
+      : (h.includes("limache") || h.includes("sargento aldea"));
+  });
+}
+
 async function sincronizarEstacion(slug, silencioso) {
   if (sincronizando.has(slug)) return !!syncData[slug];
   const estacion = DATA.estaciones.find(x => x.slug === slug);
@@ -2758,8 +2778,11 @@ async function sincronizarEstacion(slug, silencioso) {
   try {
     const respuestas = await Promise.all(dirs.map(([, id]) => pedirMS4(estacion.apiId, id)));
     const dato = { t: Date.now() };
-    dirs.forEach(([dirKey], i) => { dato[dirKey] = respuestas[i].object.servicios.slice(0, 3); });
-    if (!dirs.some(([dirKey]) => dato[dirKey].length)) {
+    dirs.forEach(([dirKey], i) => {
+      const servicios = respuestas[i].object.servicios.slice(0, 3);
+      if (serviciosCoinciden(servicios, dirKey)) dato[dirKey] = servicios;
+    });
+    if (!dirs.some(([dirKey]) => (dato[dirKey] || []).length)) {
       const aviso = respuestas.map(r => r && r.message && r.message.serviceState && r.message.serviceState.warningMessage)
         .find(x => x) || "";
       if (aviso) dato.aviso = aviso;

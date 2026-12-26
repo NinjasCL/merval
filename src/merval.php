@@ -17,7 +17,7 @@
 // Interfaz idéntica a ms4 (el panel solo cambia el host en la cadena de fetch):
 //   GET https://ninjas.cl/merval/merval.php?arg={"idOrigen":14,"idDestino":1}
 // Respuesta: el JSON de ms4 sin alterar ({status:"OK",object:{servicios:[…]},…}).
-// Errores (JSON): 400 arg inválido · 405 método · 429 límite por IP / cupo global · 502 EFE no respondió o devolvió un error.
+// Errores (JSON): 400 arg inválido · 405 método · 429 límite por IP / cupo global · 502 EFE no respondió, devolvió un error o services de otra dirección.
 //
 // Cortesía con los servidores (misma filosofía que merval --sync):
 //   · caché de disco de 45/120 s por par de estaciones — varios usuarios
@@ -62,6 +62,25 @@ function id_destino_ms4(int $destino): int
 function cache_ttl_para(string $cuerpo): int
 {
     return strpos($cuerpo, '"cercano"') !== false ? CACHE_TTL_CERCANO : CACHE_TTL;
+}
+
+/** Verifica que los servicios devueltos correspondan a la dirección pedida.
+ *  Ms4 puede responder HTTP 200 con un cuerpo de la otra dirección (p. ej.
+ *  «Hasta Limache» para idDestino=1); esos datos NO se cachean ni se entregan:
+ *  mejor fallar y que el panel use su estimación local que duplicar un sentido. */
+function direccion_valida(array $j, int $d): bool
+{
+    $servicios = $j['object']['servicios'] ?? null;
+    if (!is_array($servicios)) return false;
+    foreach ($servicios as $s) {
+        $hasta = strtolower((string) ($s['hasta'] ?? ''));
+        if ($d === 1) {
+            if (strpos($hasta, 'puerto') === false) return false;
+        } else {
+            if (strpos($hasta, 'limache') === false && strpos($hasta, 'sargento aldea') === false) return false;
+        }
+    }
+    return true;
 }
 
 /** Control de acceso: solo llamadas desde ninjascl.github.io (el panel) o
@@ -292,6 +311,9 @@ if ($cuerpo === null) {
         $msg = is_array($j) && is_string($j['message'] ?? null) ? $j['message']
             : (is_array($j) && is_string($j['message']['notice'] ?? null) ? $j['message']['notice'] : 'respuesta sin servicios');
         json_salida(502, ['error' => 'EFE devolvió un error', 'detalle' => $msg]);
+    }
+    if (!direccion_valida($j, $d)) {
+        json_salida(502, ['error' => 'EFE devolvió servicios de otra dirección', 'detalle' => 'se esperaba ' . ($d === 1 ? 'Hasta Puerto' : 'Hasta Limache')]);
     }
     cache_guardar($o, $d, $cuerpo);
 }
