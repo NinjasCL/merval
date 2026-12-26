@@ -420,7 +420,7 @@ function tipoDiaDe(a) {
   if (a.dow === 0) return { tipo: "domingo_festivo", festivo: null, key };
   return { tipo: "laboral", festivo: null, key };
 }
-function tipoDia() { return tipoDiaDe(ahora()); }
+function tipoDia(a) { return tipoDiaDe(a || ahora()); }
 const diaLabel = t => ({ laboral: "lunes a viernes (laboral)", sabado: "sábado", domingo_festivo: "domingo y festivos" }[t]);
 
 function fechaMasDias(y, m, d, delta) {
@@ -1171,13 +1171,32 @@ function franjaVigente(atMin, tipo) {
   return { tipo: "punta", hasta: null, todoDia: false };
 }
 
-// tick cada segundo: reloj + cuentas regresivas (siempre en America/Santiago)
-function tick() {
-  const a = ahora();
-  document.getElementById("clock").textContent = pd(a.hh) + ":" + pd(a.mm) + ":" + pd(a.ss);
-  document.getElementById("tzinfo").textContent = tzEtiqueta(a);
-  const { tipo, festivo } = tipoDia();
-  const fr = franjaVigente(Math.floor(nowSec() / 60), tipo);
+// caché del dayinfo: solo se recalcula cuando vence el tiempo restante
+// (cambio de día o de franja en America/Santiago), nunca cada segundo
+const DAYINFO_KEY = "merval.dayinfo.v1";
+let dayinfoCache = null;
+try { dayinfoCache = JSON.parse(localStorage.getItem(DAYINFO_KEY) || "null"); } catch (e) {}
+
+// segundos hasta el próximo cambio del dayinfo: medianoche de Santiago o
+// inicio de la siguiente franja tarifaria (en laborales)
+function segundosHastaCambioDayinfo(a, tipo) {
+  const ahoraSeg = a.hh * 3600 + a.mm * 60 + a.ss;
+  let resto = 86400 - ahoraSeg;
+  if (tipo === "laboral") {
+    const minActual = a.hh * 60 + a.mm;
+    for (const f of DATA.franjas) {
+      const desde = HM(f.desde);
+      if (desde > minActual) resto = Math.min(resto, desde * 60 - ahoraSeg);
+    }
+  }
+  return Math.max(1, resto);
+}
+
+function actualizarDayinfo(a, tipo, festivo) {
+  const dia = a.y + "-" + pd(a.m) + "-" + pd(a.d);
+  if (dayinfoCache && dayinfoCache.dia === dia && dayinfoCache.vence && Date.now() < dayinfoCache.vence) return;
+
+  const fr = franjaVigente(a.hh * 60 + a.mm, tipo);
   const frCls = fr.tipo === "punta" ? "punta" : "baja";
   const frTxt = fr.tipo === "punta" ? "HORA PUNTA" : "FUERA DE PUNTA";
   const frHasta = fr.todoDia ? "todo el día" : "hasta " + fr.hasta;
@@ -1185,6 +1204,19 @@ function tick() {
     diaLabel(tipo) + (festivo ? " · <b>festivo: " + festivo + "</b>" : "") +
     " · " + DIAS_ES[a.dow] + " " + a.d + " de " + MESES_ES[a.m - 1] + " de " + a.y +
     ' · <span class="franja ' + frCls + '">🎫 ' + frTxt + " · " + frHasta + "</span>";
+
+  const segundos = segundosHastaCambioDayinfo(a, tipo);
+  dayinfoCache = { dia, segundos, vence: Date.now() + segundos * 1000 };
+  try { localStorage.setItem(DAYINFO_KEY, JSON.stringify(dayinfoCache)); } catch (e) { /* navegación privada: sin persistencia */ }
+}
+
+// tick cada segundo: reloj + cuentas regresivas (siempre en America/Santiago)
+function tick() {
+  const a = ahora();
+  document.getElementById("clock").textContent = pd(a.hh) + ":" + pd(a.mm) + ":" + pd(a.ss);
+  document.getElementById("tzinfo").textContent = tzEtiqueta(a);
+  const { tipo, festivo } = tipoDia(a);
+  actualizarDayinfo(a, tipo, festivo);
   renderAll(false);
   const atSec = nowSec();
   document.querySelectorAll(".cnt").forEach(el => {

@@ -5,7 +5,7 @@ Location: Valparaíso, Chile
 Date: 25 December 2026
 
 /* SITE */
-Last update: 2026-12-25
+Last update: 2026-12-26
 Standards: HTML5, CSS3, JavaScript (vanilla, sin frameworks)
 Components: PWA (Service Worker + Manifest), JSON embebido (go:embed)
 Language: Spanish (Chile)
