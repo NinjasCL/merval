@@ -344,7 +344,7 @@ const DATA = __DATA__;
 // EMOJI por estación: identidad visual al instante en tarjetas, fichas y selects
 const EMOJI = {
   puerto: "⚓", bellavista: "🌅", francia: "🗼", baron: "🎩",
-  portales: "🏛️", recreo: "🏖️", miramar: "🔭", vinadelmar: "🍇",
+  portales: "🏛️", recreo: "🏖️", miramar: "🌸", vinadelmar: "🍇",
   hospital: "🏥", chorrillos: "💦", elsalto: "⛰️", valencia: "🏘️",
   quilpue: "🌄", elsol: "☀️", elbelloto: "🌳", lasamericas: "🌎",
   laconcepcion: "⭐", villaalemana: "🥨", sargentoaldea: "🎖️",
@@ -459,7 +459,7 @@ function sinServiciosHTML(e, dirKey, terminal, aviso) {
     h += '<div class="sin" style="margin-top:2px"><b>' + p.salida + '</b> (llega ~' + p.llega + ') · ' + p.etiquetaDia +
       (p.festivo ? ' · ' + escAttr(p.festivo) : '') + '</div>';
   }
-  h += '<div class="sin" style="margin-top:4px;color:var(--dim);font-size:.72rem">Estimación local según horario oficial; confirma en la app EFE al acercarse la hora.</div>';
+  h += '<div class="sin" style="margin-top:4px;color:var(--dim);font-size:.72rem">Estimación local según horario oficial; recarga la página al acercarse la hora.</div>';
   return h;
 }
 
