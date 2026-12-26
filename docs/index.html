@@ -204,6 +204,10 @@
   .sin-otrodia-head b { color: var(--yellow); }
   .sin-otrodia-sub { color: var(--dim); font-size: .75rem; margin: 6px 0; }
   .sin-otrodia .tren { display: inline-block; }
+  /* en el planificador (.tramo-body es flex) mantiene las líneas apiladas */
+  .sin-bloque { display: block; }
+  .tramo-body > .sin-bloque { flex: 1; min-width: 280px; }
+  .sin-bloque > :first-child { margin-top: 0; }
   .tarifas-mini { font-size: .72rem; color: var(--magenta); margin-top: 8px;
     border-top: 1px dashed var(--border); padding-top: 6px; }
   .amen { font-size: .82rem; margin-bottom: 10px; letter-spacing: 3px; }
@@ -486,7 +490,7 @@ function sinServiciosHTML(e, dirKey, terminal, aviso, atSec) {
   const base = "Sin servicios por ahora · Servicio no disponible por el momento";
   const avisoTxt = aviso ? String(aviso).trim() : "";
   const extra = avisoTxt && !base.includes(avisoTxt) ? ' · ' + escAttr(avisoTxt) : "";
-  let h = '<div class="sin">' + base + extra + '</div>';
+  let h = '<div class="sin-bloque"><div class="sin">' + base + extra + '</div>';
   const hoy = proximoTrenHoy(e, terminal, dirKey, ahoraSeg);
   if (hoy) {
     h += '<div class="sin-hoy"><span class="badge hoy">🕐 HOY</span> ' +
@@ -504,7 +508,7 @@ function sinServiciosHTML(e, dirKey, terminal, aviso, atSec) {
         '<br><span class="lleg">llega ' + escAttr(terminal.nombre) + ' ~' + p.llega + '</span></div></div>';
     }
   }
-  h += '<div class="sin" style="margin-top:4px;color:var(--dim);font-size:.72rem">Estimación local según horario oficial; recarga la página al acercarse la hora.</div>';
+  h += '<div class="sin" style="margin-top:8px;color:var(--dim);font-size:.72rem">Estimación local según horario oficial; recarga la página al acercarse la hora.</div></div>';
   return h;
 }
 
@@ -694,9 +698,9 @@ function renderTramo(atSec) {
       : sinServiciosHTML(o, dirKey, d, reales.aviso, atSec);
   } else if (r.antes) {
     const hoy = proximoTrenHoy(o, d, dirKey, atSec);
-    html += '<div class="sin-hoy"><span class="badge hoy">🕐 HOY</span> ' +
+    html += '<div class="sin-bloque"><div class="sin-hoy"><span class="badge hoy">🕐 HOY</span> ' +
       'Próximo tren (estimado): <b>' + r.antes + '</b>' +
-      (hoy ? ' (llega ~' + hoy.llega + ')' : '') + '</div>';
+      (hoy ? ' (llega ~' + hoy.llega + ')' : '') + '</div></div>';
   } else if (r.fin || !r.trenes || !r.trenes.length) {
     html += sinServiciosHTML(o, dirKey, d, undefined, atSec);
   } else {
