@@ -193,6 +193,17 @@
   .tren.dest-intermedio.now { animation: pulseIntermedio 1s infinite alternate; }
   @keyframes pulseIntermedio { from { box-shadow: 0 0 0 rgba(143,168,69,0); } to { box-shadow: 0 0 12px rgba(143,168,69,.5); } }
   .sin { color: var(--dim); font-size: .8rem; font-style: italic; }
+  .sin-hoy { color: var(--text); font-size: .8rem; margin-top: 8px; }
+  .sin-hoy b { color: var(--green); font-variant-numeric: tabular-nums; }
+  .badge.hoy { color: var(--teal); border-color: var(--teal); }
+  .badge.otrodia { color: var(--yellow); border-color: var(--yellow);
+    background: rgba(210,153,34,.15); font-weight: 700; }
+  .sin-otrodia { background: rgba(210,153,34,.08); border: 1px dashed var(--yellow);
+    border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-style: normal; }
+  .sin-otrodia-head { font-size: .85rem; color: var(--text); }
+  .sin-otrodia-head b { color: var(--yellow); }
+  .sin-otrodia-sub { color: var(--dim); font-size: .75rem; margin: 6px 0; }
+  .sin-otrodia .tren { display: inline-block; }
   .tarifas-mini { font-size: .72rem; color: var(--magenta); margin-top: 8px;
     border-top: 1px dashed var(--border); padding-top: 6px; }
   .amen { font-size: .82rem; margin-bottom: 10px; letter-spacing: 3px; }
@@ -442,22 +453,56 @@ function primerServicioProximoDia(station, terminal, dirKey, diasAdelante) {
       salida: dir.primerServicio,
       llega: fmt(primer + Math.round(viaje)),
       tipo: td.tipo,
+      y: f.y, m: f.m, d: f.d, dow: f.dow,
       etiquetaDia: delta === 1 ? "mañana" : (pd(f.d) + "/" + pd(f.m)),
       festivo: td.festivo ? (td.festivo.nombre || td.festivo) : null
     };
   }
   return null;
 }
-function sinServiciosHTML(e, dirKey, terminal, aviso) {
-  // Servicio no disponible ahora: mostrar primer tren del próximo día para ESTA
-  // dirección (estimación local por horario oficial).
-  let h = '<div class="sin">Sin servicios por ahora · Servicio no disponible por el momento' +
-    (aviso ? ' · ' + escAttr(aviso) : '') + '</div>';
-  const p = primerServicioProximoDia(e, terminal, dirKey, 2);
-  if (p) {
-    h += '<div class="sin" style="margin-top:6px;color:var(--text)">Primer tren próximo día (estimado):</div>';
-    h += '<div class="sin" style="margin-top:2px"><b>' + p.salida + '</b> (llega ~' + p.llega + ') · ' + p.etiquetaDia +
-      (p.festivo ? ' · ' + escAttr(p.festivo) : '') + '</div>';
+// próximo tren de HOY según los horarios oficiales (una sola salida), o null
+// si ya no quedan salidas hoy en esta dirección
+function proximoTrenHoy(station, terminal, dirKey, atSec) {
+  const { tipo } = tipoDia();
+  const dir = (DATA.horarios[tipo] || {})[dirKey];
+  if (!dir) return null;
+  const primer = HM(dir.primerServicio), ultimo = HM(dir.ultimoServicio);
+  const atMin = Math.floor(atSec / 60);
+  if (atMin > ultimo) return null;
+  const f = freqEn(dir, station, atMin);
+  const desde = Math.max(primer, Math.ceil((atSec - 90) / 60)); // misma tolerancia de 90 s que proximos()
+  const t = desde === primer ? primer : primer + Math.ceil((desde - primer) / f.freq) * f.freq;
+  if (t > ultimo) return null;
+  const paradas = Math.max(0, Math.abs(station.apiId - terminal.apiId) - 1);
+  const viajeCfg = (DATA.parametrosEstimacion && DATA.parametrosEstimacion.viaje) || { velocidadMovilKmH: 54, detencionPorEstacionSeg: 25 };
+  const viaje = Math.abs(station.kmDesdePuerto - terminal.kmDesdePuerto) / viajeCfg.velocidadMovilKmH * 60 + paradas * viajeCfg.detencionPorEstacionSeg / 60;
+  return { salida: fmt(t), depSec: t * 60, llega: fmt(t + Math.round(viaje)), tipo };
+}
+
+function sinServiciosHTML(e, dirKey, terminal, aviso, atSec) {
+  // 1) buscar el próximo tren de hoy según los horarios oficiales;
+  // 2) solo si hoy ya no hay salidas, mostrar el primer tren del próximo día.
+  const ahoraSeg = atSec != null ? atSec : nowSec();
+  const base = "Sin servicios por ahora · Servicio no disponible por el momento";
+  const avisoTxt = aviso ? String(aviso).trim() : "";
+  const extra = avisoTxt && !base.includes(avisoTxt) ? ' · ' + escAttr(avisoTxt) : "";
+  let h = '<div class="sin">' + base + extra + '</div>';
+  const hoy = proximoTrenHoy(e, terminal, dirKey, ahoraSeg);
+  if (hoy) {
+    h += '<div class="sin-hoy"><span class="badge hoy">🕐 HOY</span> ' +
+      'Próximo tren (estimado): <b>' + hoy.salida + '</b> (llega ~' + hoy.llega + ')</div>';
+  } else {
+    const p = primerServicioProximoDia(e, terminal, dirKey, 2);
+    if (p) {
+      const fecha = DIAS_ES[p.dow] + " " + p.d + " de " + MESES_ES[p.m - 1];
+      const etiqueta = p.etiquetaDia === "mañana" ? "MAÑANA · OTRO DÍA" : "OTRO DÍA · " + p.etiquetaDia;
+      h += '<div class="sin-otrodia">' +
+        '<div class="sin-otrodia-head"><span class="badge otrodia">📅 ' + etiqueta + '</span> <b>' + fecha + '</b>' +
+        (p.festivo ? ' · ' + escAttr(p.festivo) : '') + '</div>' +
+        '<div class="sin-otrodia-sub">No quedan servicios hoy · primer tren del próximo día (estimado)</div>' +
+        '<div class="tren ' + claseDestino(terminal.nombre) + '"><span class="sal">' + p.salida + '</span>' +
+        '<br><span class="lleg">llega ' + escAttr(terminal.nombre) + ' ~' + p.llega + '</span></div></div>';
+    }
   }
   h += '<div class="sin" style="margin-top:4px;color:var(--dim);font-size:.72rem">Estimación local según horario oficial; recarga la página al acercarse la hora.</div>';
   return h;
@@ -646,11 +691,14 @@ function renderTramo(atSec) {
   if (reales) {
     html += reales[dirKey].length
       ? '<div class="trenes">' + reales[dirKey].map(s => trenRealTramo(s, syncMin, viaje, o, d)).join("") + '</div>'
-      : sinServiciosHTML(o, dirKey, d, reales.aviso);
+      : sinServiciosHTML(o, dirKey, d, reales.aviso, atSec);
   } else if (r.antes) {
-    html += '<div class="sin">El servicio inicia a las ' + r.antes + '</div>';
+    const hoy = proximoTrenHoy(o, d, dirKey, atSec);
+    html += '<div class="sin-hoy"><span class="badge hoy">🕐 HOY</span> ' +
+      'Próximo tren (estimado): <b>' + r.antes + '</b>' +
+      (hoy ? ' (llega ~' + hoy.llega + ')' : '') + '</div>';
   } else if (r.fin || !r.trenes || !r.trenes.length) {
-    html += sinServiciosHTML(o, dirKey, d);
+    html += sinServiciosHTML(o, dirKey, d, undefined, atSec);
   } else {
     const tramoCls = dirKey === "hacia_puerto" ? "dest-puerto" : "dest-limache";
     html += '<div class="trenes">' + r.trenes.map(t =>
@@ -1136,7 +1184,7 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
     const badge = `<span class="badge ${fresco ? "rt" : "cache"}" title="Servicios informados por el servidor EFE (ms4) al sincronizar; no está confirmado que sea tiempo real estricto">${fresco ? "🟢 EFE · " : "💾 EFE caché · "}${pd(a.hh)}:${pd(a.mm)}</span>`;
     let cuerpo;
     if (!sync[dirKey].length) {
-      cuerpo = sinServiciosHTML(e, dirKey, terminal, sync.aviso);
+      cuerpo = sinServiciosHTML(e, dirKey, terminal, sync.aviso, atSec);
     } else {
       cuerpo = '<div class="trenes">' + sync[dirKey].map(s => trenRealHTML(s, syncMin, sync.t)).join("") + '</div>';
     }
@@ -1147,8 +1195,8 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
   if (r.antes) {
     cuerpo = `<div class="sin">El servicio inicia a las ${r.antes}</div>`;
   } else if (r.fin || !r.trenes || !r.trenes.length) {
-    // sin servicios por ahora: mostrar primer tren del próximo día (ambas direcciones)
-    cuerpo = sinServiciosHTML(e, dirKey, terminal);
+    // sin servicios por ahora: buscar próximo tren hoy, si no hay → próximo día
+    cuerpo = sinServiciosHTML(e, dirKey, terminal, undefined, atSec);
   } else {
     cuerpo = `<div class="trenes">` + r.trenes.map(t =>
       `<div class="tren ${dirCls}" data-dep="${t.depSec}"><span class="sal">${t.salida}</span> · <span class="cnt" data-dep="${t.depSec}">—</span><br><span class="lleg">llega ${terminal.nombre} ~${t.llega}</span></div>`
