@@ -494,27 +494,30 @@
   .rail-node.is-origin .rn-dot {
     width: 16px;
     height: 16px;
-    background: var(--mar);
+    background: var(--teal);
     border-width: 3px;
     border-color: var(--text);
-    box-shadow: 0 0 0 3px rgba(78, 168, 255, 0.28), 0 0 12px rgba(78, 168, 255, 0.5);
+    box-shadow: 0 0 0 3px rgba(52, 224, 192, 0.28), 0 0 12px rgba(52, 224, 192, 0.5);
     transform: scale(1.1);
   }
   .rail-node.is-origin .rn-name {
-    color: var(--mar);
+    color: var(--teal);
     font-weight: 700;
   }
+  /* Destino: toma el color de la dirección del tramo (--route-col):
+     azul (hacia Puerto) o rojo tomate (hacia Limache), siempre borde blanco. */
   .rail-node.is-dest .rn-dot {
     width: 16px;
     height: 16px;
-    background: var(--tomate);
+    background: var(--route-col, var(--teal));
     border-width: 3px;
     border-color: var(--text);
-    box-shadow: 0 0 0 3px rgba(255, 110, 94, 0.28), 0 0 12px rgba(255, 110, 94, 0.5);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--route-col, var(--teal)) 30%, transparent),
+      0 0 12px color-mix(in srgb, var(--route-col, var(--teal)) 55%, transparent);
     transform: scale(1.1);
   }
   .rail-node.is-dest .rn-name {
-    color: var(--tomate);
+    color: var(--route-col, var(--teal));
     font-weight: 700;
   }
 
@@ -1856,8 +1859,8 @@
         <span class="leg"><span class="dot" style="background:var(--tomate)"></span>Limache (valle) →</span>
         <span class="leg"><span class="dot" style="background:var(--militar)"></span>corto</span>
         <span class="leg" title="Composición informada por EFE (ms4): doble = 2 unidades, simple = 1 unidad">🚆 doble · 🚋 simple</span>
-        <span class="leg" title="Clic en una estación más cercana a Puerto (km ≤ 21,5) la fija como origen del planificador"><span class="dot" style="background:var(--mar);box-shadow:0 0 0 2px var(--text)"></span>origen</span>
-        <span class="leg" title="Clic en una estación más cercana a Limache la fija como destino del planificador"><span class="dot" style="background:var(--tomate);box-shadow:0 0 0 2px var(--text)"></span>destino</span>
+        <span class="leg" title="Clic en una estación más cercana a Puerto (km ≤ 21,5) la fija como origen del planificador"><span class="dot" style="background:var(--teal);box-shadow:0 0 0 2px var(--text)"></span>origen</span>
+        <span class="leg" title="Clic en una estación más cercana a Limache la fija como destino del planificador. Azul si el tramo va hacia Puerto, rojo si va hacia Limache"><span class="dot" style="background:var(--mar);box-shadow:0 0 0 2px var(--text)"></span>/<span class="dot" style="background:var(--tomate);box-shadow:0 0 0 2px var(--text)"></span>destino</span>
       </div>
     </div>
     <div class="corredor-scroll" id="corredorScroll" role="region" aria-label="Estaciones de Puerto a Limache" tabindex="0">
@@ -2242,6 +2245,8 @@ function actualizarCorredor() {
   const dId = destVal.startsWith("cx:") ? 21 : Number(destVal);
   const nodes = [...track.querySelectorAll(".rail-node")];
   const haciaPuerto = dId < oId;
+  // color del extremo destino y del tramo: azul hacia Puerto, rojo hacia Limache
+  const routeCol = oId === dId ? "var(--teal)" : (haciaPuerto ? "var(--mar)" : "var(--tomate)");
 
   let oNode = null, dNode = null;
   const minId = Math.min(oId, dId), maxId = Math.max(oId, dId);
@@ -2250,6 +2255,7 @@ function actualizarCorredor() {
     n.classList.toggle("is-origin", id === oId);
     n.classList.toggle("is-dest", id === dId);
     n.classList.toggle("is-in-route", id >= minId && id <= maxId);
+    n.style.setProperty("--route-col", routeCol);
     if (id === oId) oNode = n;
     if (id === dId) dNode = n;
   }
