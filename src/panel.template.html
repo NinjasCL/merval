@@ -145,17 +145,9 @@
   .tramo-tarifas .bus-col { color: var(--blue); font-weight: 700; text-align: right; }
   .tramo-meta { color: var(--dim); font-size: .8rem; margin: 3px 0; }
   .tramo-meta b { color: var(--text); }
-  .simul-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .simul-inline input { background: var(--card); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 10px; font-size: .85rem; color-scheme: dark; }
-  .simul-inline input:hover, .simul-inline input:focus { border-color: var(--teal); outline: none; }
-  .simul-inline button { background: var(--card); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 10px; font-size: .8rem; cursor: pointer; }
-  .simul-inline button:hover { border-color: var(--teal); }
   #btnInstall { background: var(--teal); color: var(--bg); font-weight: 700; border: none;
     border-radius: 8px; padding: 8px 14px; font-size: .85rem; cursor: pointer; }
   #btnInstall:hover { filter: brightness(1.15); }
-  .sim { color: var(--red); font-weight: 700; margin-left: 4px; font-size: .8rem; }
   #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     padding: 14px 16px; }
@@ -301,13 +293,7 @@
       <div id="msLista"></div>
     </div>
   </div>
-  <div class="simul-inline" title="Simulación de fecha y hora — interpretada como hora de Santiago (America/Santiago)">
-    <span aria-hidden="true">🕐</span>
-    <input type="date" id="simDate" aria-label="Fecha de simulación (hora de Santiago)">
-    <input type="time" id="simTime" aria-label="Hora de simulación (hora de Santiago)">
-    <button type="button" id="simReset">Hora Actual</button>
-    <span id="simTag" class="sim"></span>
-  </div>
+
   <span class="count" id="countInfo"></span>
 </div>
 
@@ -410,7 +396,6 @@ function partesStgo(date) {
 
 // etiqueta de la zona usada (bajo el reloj): incluye el offset vigente
 function tzEtiqueta(a) {
-  if (a.sim) return "SIMULACIÓN · hora de " + TZ;
   if (TZ_FALLBACK) return "⚠ zona no soportada · hora local del navegador";
   const comoUTC = Date.UTC(a.y, a.m - 1, a.d, a.hh, a.mm, a.ss);
   const off = Math.round((comoUTC - a.ms) / 60000); // -180 verano / -240 invierno
@@ -419,30 +404,64 @@ function tzEtiqueta(a) {
 }
 
 // estado de simulación: fecha/hora interpretadas como hora de Santiago
-let simDate = null, simTime = null;
 function ahora() {
-  const real = partesStgo(new Date());
-  if (!simDate && !simTime) return real;
-  const hoy = real.y + "-" + pd(real.m) + "-" + pd(real.d);
-  const [y, m, d] = (simDate || hoy).split("-").map(Number);
-  const hhmm = simTime || (simDate ? "12:00" : pd(real.hh) + ":" + pd(real.mm));
-  const [hh, mm] = hhmm.split(":").map(Number);
-  return { y, m, d, hh, mm, ss: 0, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), ms: undefined, sim: true };
+  // Hora real de Santiago, siempre (independiente de la zona del navegador).
+  return partesStgo(new Date());
 }
 function nowSec() {
   const a = ahora();
   return a.hh * 3600 + a.mm * 60 + a.ss;
 }
-function tipoDia() {
-  const a = ahora();
+function tipoDiaDe(a) {
   const key = a.y + "-" + pd(a.m) + "-" + pd(a.d);
   const festivo = DATA.feriados[key];
-  if (festivo) return { tipo: "domingo_festivo", festivo };
-  if (a.dow === 6) return { tipo: "sabado", festivo: null };
-  if (a.dow === 0) return { tipo: "domingo_festivo", festivo: null };
-  return { tipo: "laboral", festivo: null };
+  if (festivo) return { tipo: "domingo_festivo", festivo, key };
+  if (a.dow === 6) return { tipo: "sabado", festivo: null, key };
+  if (a.dow === 0) return { tipo: "domingo_festivo", festivo: null, key };
+  return { tipo: "laboral", festivo: null, key };
 }
+function tipoDia() { return tipoDiaDe(ahora()); }
 const diaLabel = t => ({ laboral: "lunes a viernes (laboral)", sabado: "sábado", domingo_festivo: "domingo y festivos" }[t]);
+
+function fechaMasDias(y, m, d, delta) {
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), dow: dt.getUTCDay() };
+}
+function primerServicioProximoDia(station, terminal, dirKey, diasAdelante) {
+  const base = ahora();
+  for (let delta = 1; delta <= (diasAdelante || 2); delta++) {
+    const f = fechaMasDias(base.y, base.m, base.d, delta);
+    const td = tipoDiaDe(f);
+    const dir = (DATA.horarios[td.tipo] || {})[dirKey];
+    if (!dir || !dir.primerServicio) continue;
+    const primer = HM(dir.primerServicio);
+    const paradas = Math.max(0, Math.abs(station.apiId - terminal.apiId) - 1);
+    const viajeCfg = (DATA.parametrosEstimacion && DATA.parametrosEstimacion.viaje) || { velocidadMovilKmH: 54, detencionPorEstacionSeg: 25 };
+    const viaje = Math.abs(station.kmDesdePuerto - terminal.kmDesdePuerto) / viajeCfg.velocidadMovilKmH * 60 + paradas * viajeCfg.detencionPorEstacionSeg / 60;
+    return {
+      salida: dir.primerServicio,
+      llega: fmt(primer + Math.round(viaje)),
+      tipo: td.tipo,
+      etiquetaDia: delta === 1 ? "mañana" : (pd(f.d) + "/" + pd(f.m)),
+      festivo: td.festivo ? (td.festivo.nombre || td.festivo) : null
+    };
+  }
+  return null;
+}
+function sinServiciosHTML(e, dirKey, terminal, aviso) {
+  // Servicio no disponible ahora: mostrar primer tren del próximo día para ESTA
+  // dirección (estimación local por horario oficial).
+  let h = '<div class="sin">Sin servicios por ahora · Servicio no disponible por el momento' +
+    (aviso ? ' · ' + escAttr(aviso) : '') + '</div>';
+  const p = primerServicioProximoDia(e, terminal, dirKey, 2);
+  if (p) {
+    h += '<div class="sin" style="margin-top:6px;color:var(--text)">Primer tren próximo día (estimado):</div>';
+    h += '<div class="sin" style="margin-top:2px"><b>' + p.salida + '</b> (llega ~' + p.llega + ') · ' + p.etiquetaDia +
+      (p.festivo ? ' · ' + escAttr(p.festivo) : '') + '</div>';
+  }
+  h += '<div class="sin" style="margin-top:4px;color:var(--dim);font-size:.72rem">Estimación local según horario oficial; confirma en la app EFE al acercarse la hora.</div>';
+  return h;
+}
 
 // frecuencia vigente en una estación (ventanas de 6 min los días laborales)
 function freqEn(dir, station, atMin) {
@@ -465,8 +484,9 @@ function proximos(station, terminal, dirKey, atSec) {
   if (atMin < primer) return { antes: dir.primerServicio, freq: f };
   if (atMin > ultimo) return { fin: dir.ultimoServicio, freq: f };
   // tiempo de viaje hasta el terminal (marcha + detenciones)
-  const paradas = Math.abs(station.apiId - terminal.apiId) - 1;
-  const viaje = Math.abs(station.kmDesdePuerto - terminal.kmDesdePuerto) / DATA.viaje.velocidadMovilKmH * 60 + paradas * DATA.viaje.detencionPorEstacionSeg / 60;
+  const paradas = Math.max(0, Math.abs(station.apiId - terminal.apiId) - 1);
+  const viajeCfg = (DATA.parametrosEstimacion && DATA.parametrosEstimacion.viaje) || { velocidadMovilKmH: 54, detencionPorEstacionSeg: 25 };
+  const viaje = Math.abs(station.kmDesdePuerto - terminal.kmDesdePuerto) / viajeCfg.velocidadMovilKmH * 60 + paradas * viajeCfg.detencionPorEstacionSeg / 60;
   const trenes = [];
   for (let t = primer; t <= ultimo; t += f.freq) {
     const depSec = t * 60;
@@ -595,9 +615,10 @@ function renderTramo(atSec) {
   const dirKey = d.apiId > o.apiId ? "hacia_limache" : "hacia_puerto";
   const r = proximos(o, d, dirKey, atSec);
   const franja = franjaAhora(Math.floor(atSec / 60));
-  const paradas = Math.abs(o.apiId - d.apiId) - 1;
+  const paradas = Math.max(0, Math.abs(o.apiId - d.apiId) - 1);
   const dist = Math.abs(o.kmDesdePuerto - d.kmDesdePuerto);
-  const viaje = Math.round(dist / DATA.viaje.velocidadMovilKmH * 60 + paradas * DATA.viaje.detencionPorEstacionSeg / 60);
+  const viajeCfg = (DATA.parametrosEstimacion && DATA.parametrosEstimacion.viaje) || { velocidadMovilKmH: 54, detencionPorEstacionSeg: 25 };
+  const viaje = Math.round(dist / viajeCfg.velocidadMovilKmH * 60 + paradas * viajeCfg.detencionPorEstacionSeg / 60);
 
   const viajeTotal = cx ? viaje + cx.viajeMin : viaje;
 
@@ -625,16 +646,18 @@ function renderTramo(atSec) {
   if (reales) {
     html += reales[dirKey].length
       ? '<div class="trenes">' + reales[dirKey].map(s => trenRealTramo(s, syncMin, viaje, o, d)).join("") + '</div>'
-      : '<div class="sin">sin servicios informados' + (reales.aviso ? " · " + escAttr(reales.aviso) : "") + '</div>';
-  } else if (r.antes) html += '<div class="sin">el servicio inicia a las ' + r.antes + '</div>';
-  else if (r.fin) html += '<div class="sin">último servicio fue ' + r.fin + ' — finalizado</div>';
-  else if (r.trenes && r.trenes.length) {
+      : sinServiciosHTML(o, dirKey, d, reales.aviso);
+  } else if (r.antes) {
+    html += '<div class="sin">El servicio inicia a las ' + r.antes + '</div>';
+  } else if (r.fin || !r.trenes || !r.trenes.length) {
+    html += sinServiciosHTML(o, dirKey, d);
+  } else {
     const tramoCls = dirKey === "hacia_puerto" ? "dest-puerto" : "dest-limache";
     html += '<div class="trenes">' + r.trenes.map(t =>
       '<div class="tren ' + tramoCls + '" data-dep="' + t.depSec + '"><span class="sal">' + t.salida + '</span> · ' +
       '<span class="cnt" data-dep="' + t.depSec + '">—</span>' +
       '<br><span class="lleg">llega ' + d.nombre + ' ~' + t.llega + '</span></div>').join("") + '</div>';
-  } else html += '<div class="sin">sin más trenes hoy</div>';
+  }
 
   // tabla de tarifas SIEMPRE visible (con o sin conexión)
   html += '<div class="tramo-tarifas"><table><tr><th>perfil</th><th class="precio">' + (cx ? 'tren + bus' : 'tarifa') + '</th></tr>';
@@ -1113,7 +1136,7 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
     const badge = `<span class="badge ${fresco ? "rt" : "cache"}" title="Servicios informados por el servidor EFE (ms4) al sincronizar; no está confirmado que sea tiempo real estricto">${fresco ? "🟢 EFE · " : "💾 EFE caché · "}${pd(a.hh)}:${pd(a.mm)}</span>`;
     let cuerpo;
     if (!sync[dirKey].length) {
-      cuerpo = `<div class="sin">sin servicios informados${sync.aviso ? " · " + escAttr(sync.aviso) : ""}</div>`;
+      cuerpo = sinServiciosHTML(e, dirKey, terminal, sync.aviso);
     } else {
       cuerpo = '<div class="trenes">' + sync[dirKey].map(s => trenRealHTML(s, syncMin, sync.t)).join("") + '</div>';
     }
@@ -1121,12 +1144,16 @@ function dirHTML(e, terminal, dirKey, atSec, franja) {
   }
   const r = proximos(e, terminal, dirKey, atSec);
   let cuerpo;
-  if (r.antes) cuerpo = `<div class="sin">el servicio inicia a las ${r.antes}</div>`;
-  else if (r.fin) cuerpo = `<div class="sin">último servicio fue ${r.fin} — finalizado</div>`;
-  else if (!r.trenes || !r.trenes.length) cuerpo = `<div class="sin">sin más trenes hoy</div>`;
-  else cuerpo = `<div class="trenes">` + r.trenes.map(t =>
-    `<div class="tren ${dirCls}" data-dep="${t.depSec}"><span class="sal">${t.salida}</span> · <span class="cnt" data-dep="${t.depSec}">—</span><br><span class="lleg">llega ${terminal.nombre} ~${t.llega}</span></div>`
-  ).join("") + `</div>`;
+  if (r.antes) {
+    cuerpo = `<div class="sin">El servicio inicia a las ${r.antes}</div>`;
+  } else if (r.fin || !r.trenes || !r.trenes.length) {
+    // sin servicios por ahora: mostrar primer tren del próximo día (ambas direcciones)
+    cuerpo = sinServiciosHTML(e, dirKey, terminal);
+  } else {
+    cuerpo = `<div class="trenes">` + r.trenes.map(t =>
+      `<div class="tren ${dirCls}" data-dep="${t.depSec}"><span class="sal">${t.salida}</span> · <span class="cnt" data-dep="${t.depSec}">—</span><br><span class="lleg">llega ${terminal.nombre} ~${t.llega}</span></div>`
+    ).join("") + `</div>`;
+  }
   return `<div class="dir ${cls}"><div class="head"><span class="t">${titulo}</span>
     <span class="badge ${r.freq.ventana ? "freq6" : ""}">${r.freq.detalle}</span></div>${cuerpo}</div>`;
 }
@@ -1283,26 +1310,6 @@ document.getElementById("swapBtn").addEventListener("click", () => {
   ultimoMinuto = -1; renderAll(true); savePrefs(); sincronizarVisibles();
 });
 
-// ---------- simulación ----------
-// ponerSimActual deja los campos con la fecha y hora actual de Santiago.
-// Es solo cosmético: la simulación se activa al editarlos (simDate/simTime
-// siguen null hasta que el usuario toca un campo).
-function ponerSimActual() {
-  const a = partesStgo(new Date());
-  document.getElementById("simDate").value = a.y + "-" + pd(a.m) + "-" + pd(a.d);
-  document.getElementById("simTime").value = pd(a.hh) + ":" + pd(a.mm);
-}
-document.getElementById("simDate").addEventListener("change", e => { simDate = e.target.value || null; ultimoMinuto = -1; marcaSim(); });
-document.getElementById("simTime").addEventListener("change", e => { simTime = e.target.value || null; ultimoMinuto = -1; marcaSim(); });
-document.getElementById("simReset").addEventListener("click", () => {
-  simDate = simTime = null;
-  ponerSimActual(); // los campos vuelven a mostrar la hora actual, no quedan vacíos
-  ultimoMinuto = -1; marcaSim(); renderAll(true);
-});
-function marcaSim() {
-  document.getElementById("simTag").textContent = (simDate || simTime) ? "· SIMULACIÓN" : "";
-}
-
 // ---------- PWA: datos y preferencias locales, offline e instalación ----------
 
 // preferencias del usuario (estaciones visibles + planificador) en localStorage
@@ -1445,9 +1452,6 @@ poblarSelectTramo(document.getElementById("destinoSel"), 1);
 // preferencias guardadas (estaciones visibles + planificador), antes del primer render
 loadPrefs();
 sincronizarChecks();
-// campos de simulación precargados con la fecha y hora actual de Santiago
-ponerSimActual();
-
 actualizarBtn();
 actualizarCount();
 renderTarifas();
