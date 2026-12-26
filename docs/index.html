@@ -1735,45 +1735,36 @@
     padding-top: 18px;
     color: var(--dim);
     font-size: 0.8rem;
+  }
+  /* El footer es solo enlaces: los textos largos (créditos, procedencia de
+     datos, metodología) viven en CONTRIBUTORS.md del repositorio. */
+  .footer-links {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: center;
   }
-  footer details {
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 10px 14px;
-    margin-bottom: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--dim);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
   }
-  footer summary {
-    cursor: pointer;
-    color: var(--fare);
-    font-weight: 700;
-    font-size: 0.86rem;
-    list-style-position: inside;
+  .footer-links a:hover {
+    color: var(--teal);
+    border-color: rgba(52, 224, 192, 0.45);
+    background: var(--teal-soft);
   }
-  footer details[open] summary { margin-bottom: 10px; }
-  .table-scroll { overflow-x: auto; }
-  footer table {
-    border-collapse: collapse;
-    margin: 8px 0 12px;
-    font-size: 0.76rem;
-    width: 100%;
-    min-width: 340px;
-    font-family: var(--font-mono);
-  }
-  footer td, footer th { border: 1px solid var(--border); padding: 5px 10px; text-align: left; }
-  footer th { color: var(--teal); background: rgba(52, 224, 192, 0.06); }
-  footer h4 { color: var(--yellow); font-size: 0.8rem; margin: 12px 0 4px; }
-  .warn {
-    color: var(--yellow);
-    background: var(--yellow-soft);
-    border: 1px solid rgba(240, 182, 67, 0.28);
-    border-radius: var(--radius-sm);
-    padding: 9px 12px;
-    line-height: 1.45;
-  }
+  .footer-links a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
   .credito {
     margin-top: 26px;
@@ -1939,16 +1930,10 @@
   <main id="grid" aria-live="polite"></main>
 
   <footer>
-    <details id="tarifasDet">
-      <summary>🎫 Tarifas por zona y perfil (capturadas de la app oficial)</summary>
-      <div id="tarifasHTML"></div>
-    </details>
-    <p class="warn">⚠ Las salidas son <b>estimaciones</b> desde la frecuencia oficial (EFE no publica minutario exacto). Llegadas calculadas con 54 km/h de marcha + ~25 s por detención (calibrado con datos reales del modo Viajando: El Sol→Limache = 24 min).</p>
-    <p>🕐 Hora de referencia del panel: <b>America/Santiago</b> (Chile continental: GMT-3 en verano, GMT-4 en invierno) — independiente de la zona horaria del navegador que lo ve. La simulación también se interpreta como hora de Santiago.</p>
-    <p id="datosInfo"></p>
-    <p>📲 <b>App instalable (PWA)</b>: en Chrome/Edge/Android usa el botón "📲 Instalar app" o el ícono de instalación de la barra de direcciones; en iPhone/iPad: Compartir → "Agregar a pantalla de inicio". Tras abrirla una vez con internet, el panel y todos sus datos quedan guardados en el equipo y <b>funciona sin conexión</b>. Tus preferencias (estaciones visibles, favoritas y planificador) también se guardan localmente en el navegador.</p>
-    <p>🖼️ Imagen para redes (Open Graph): Estación El Sol · Açipni-Lovrij · CC BY-SA 3.0 · Wikimedia Commons</p>
-    <p id="aviso"></p>
+    <p class="footer-links">
+      <a href="https://github.com/NinjasCL/merval" target="_blank" rel="noopener" title="Ver el código fuente del proyecto en GitHub">💻 Código fuente</a>
+      <a href="https://github.com/NinjasCL/merval/blob/main/CONTRIBUTORS.md" target="_blank" rel="noopener" title="Créditos, procedencia de los datos y metodología de estimación">👥 Créditos, datos y metodología</a>
+    </p>
   </footer>
 
   <div class="credito">
@@ -3135,36 +3120,6 @@ function tick() {
   });
 }
 
-// ---------- tarifas (footer) ----------
-function renderTarifas() {
-  const m = DATA.modeloTarifario;
-  const f = m.formula;
-  let html = "";
-  if (f) {
-    html += "<h4>Fórmula inferida (validada contra todas las capturas: mitmproxy + viaje real + --sync; misma zona → base + $360)</h4>" +
-      "<p>tarifa = redondeo(<b>base $" + f.basePunta + "</b> (punta) / $" + f.baseFueraDePunta +
-      " (fuera de punta) + suma del valor de <b>todas las zonas atravesadas</b>) × ratio del perfil</p>" +
-      '<div class="table-scroll"><table><tr><th>zona</th><th>valor</th></tr>';
-    for (const [z, v] of Object.entries(f.valorZona)) {
-      const nom = ((m.zonas[z] || {}).nombre || "");
-      html += `<tr><td>${z} · ${escAttr(nom)}</td><td>$${v}</td></tr>`;
-    }
-    html += "</table></div><p>" + escAttr(f.inferidoDe) + "</p>";
-  }
-  html += '<h4>Matriz por zonas (perfil normal)</h4><div class="table-scroll"><table><tr><th>zonas</th><th>punta</th><th>fuera de punta</th></tr>';
-  for (const [k, c] of Object.entries(m.matriz)) {
-    html += `<tr><td>${k.replace("->", " ↔ ")}</td><td>$${c.punta}</td><td>$${c.fueraDePunta}</td></tr>`;
-  }
-  html += '</table></div><h4>Ratios por perfil (capturados)</h4><div class="table-scroll"><table><tr><th>perfil</th><th>ratio</th></tr>';
-  for (const [p, r] of Object.entries(m.ratiosPerfil)) html += `<tr><td>${escAttr(perfilLabel(p))}</td><td>${Math.round(r * 100)}%</td></tr>`;
-  html += `</table></div><h4>Tarifas capturadas (${DATA.tarifas.length})</h4><div class="table-scroll"><table><tr><th>origen</th><th>destino</th><th>perfil</th><th>franja</th><th>precio</th></tr>`;
-  for (const t of DATA.tarifas.slice(0, 400)) {
-    html += `<tr><td>${escAttr(t.origen)}</td><td>${escAttr(t.destino)}</td><td>${escAttr(perfilLabel(t.perfil))}</td><td>${franjaLabel(t.tipo)}</td><td>$${t.precioCLP}</td></tr>`;
-  }
-  html += "</table></div><p>" + escAttr(m.nota) + "</p>";
-  document.getElementById("tarifasHTML").innerHTML = html;
-}
-
 // ---------- pills de filtro rápido ----------
 function renderFilterPills() {
   const cont = document.getElementById("filterPills");
@@ -3381,16 +3336,8 @@ if ("serviceWorker" in navigator &&
   });
 }
 
-(function () {
-  const m = DATA.meta || {};
-  document.getElementById("datosInfo").innerHTML =
-    "📦 <b>datos locales</b>: horarios, estaciones y tarifas van incrustados en el panel · versión horario <b>" +
-    escAttr(m.version || "?") + "</b> · capturado " + escAttr(m.capturado || "?") + " · " + escAttr(m.fuente || "");
-})();
-
 // ---------- arranque ----------
 document.getElementById("linea").textContent = DATA.linea.nombre;
-document.getElementById("aviso").textContent = DATA.aviso;
 
 (function poblarSelector() {
   const lista = document.getElementById("msLista");
@@ -3437,7 +3384,6 @@ sincronizarChecks();
 poblarCorredor();
 renderFilterPills();
 actualizarBtn();
-renderTarifas();
 renderAll(true, true);
 tick();
 setInterval(tick, 1000);

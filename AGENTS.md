@@ -2,7 +2,7 @@
 
 Instrucciones para trabajar en este repositorio con agentes (OpenCode, Claude
 Code, etc.). Lo domain-specific (estaciones, tarifas, feriados, modelos de
-estimación) está en `README.md` y `SKILL.md`; aquí va lo operativo.
+estimación) está en `CONTRIBUTORS.md` y `SKILL.md`; aquí va lo operativo.
 
 ## Qué es
 
@@ -132,4 +132,4 @@ merval --html[=ruta.html]                  # panel PWA + assets
 ```
 
 Estaciones por slug, alias (`vina`, `sol`, `aldea`, `villa`…) o nombre parcial
-sin acentos. Detalle completo de modelos y derivación tarifaria: `README.md`.
+sin acentos. Detalle completo de modelos y derivación tarifaria: `CONTRIBUTORS.md`.
