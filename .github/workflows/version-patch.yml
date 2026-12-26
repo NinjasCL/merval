@@ -1,0 +1,44 @@
+# Sube el PATCH de VERSION automáticamente con cada push a main
+# ("cada nuevo commit aumenta el SEMVER patch").
+#
+# Anti-bucle: el commit del bot solo toca VERSION y este workflow se dispara
+# con paths-ignore: VERSION, así nunca se re-dispara a sí mismo.
+name: version (patch)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - VERSION
+
+# serializa bumps evitando carreras si llegan varios pushes juntos
+concurrency:
+  group: version-patch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Subir patch (x.y.z → x.y.z+1)
+        run: |
+          V=$(tr -d '[:space:]' < VERSION)
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "VERSION inválida: $V"; exit 1; }
+          IFS='.' read -r MA MI PA <<< "$V"
+          NEW="$MA.$MI.$((PA+1))"
+          echo "$NEW" > VERSION
+          echo "VERSION: $V → $NEW"
+          echo "new=$NEW" >> "$GITHUB_ENV"
+
+      - name: Commit y push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VERSION
+          git commit -m "chore(version): bump patch → $new"
+          git push

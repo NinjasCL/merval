@@ -286,13 +286,20 @@ merval/
 │   ├── efe-auth.json       # credenciales EFE para --sync (gitignored)
 │   └── go.mod
 ├── docs/                   # panel PWA publicado: index.html + manifest + sw.js + íconos
-├── dist/                   # ejecutables multiplataforma (task dist; gitignored)
+├── dist/                   # ejecutables multiplataforma (task dist / workflow release; gitignored)
+├── .github/workflows/      # version-patch (patch por push) y release (minor, dist + changelog)
 ├── Taskfile.yml            # build / dist / html / serve / clean
 ├── SKILL.md                # skill para LLMs (OpenCode lo detecta solo)
 ├── AGENTS.md               # guía para agentes de código
 ├── CONTRIBUTORS.md         # este archivo: créditos, datos y documentación
+├── VERSION                 # versión SEMVER (la manejan los workflows)
 └── README.md
 ```
+
+**Versionado (SEMVER)**: cada push a `main` sube el **patch** automáticamente
+(workflow `version-patch`). El release manual (workflow `release`) sube el
+**minor**, resetea el patch a 0, construye los ejecutables de `dist/` y publica
+el release de GitHub con el changelog de los commits desde el último tag.
 
 **Actualizar datos**: `merval --sync` (desde los servicios EFE en línea:
 tarifas, franjas y próximos trenes reales) o editar `src/merval.json` a mano

@@ -88,6 +88,19 @@ go build -C src -o ../merval .   # build manual equivalente a task build
 quedan incrustados igual que en el build normal, así que cada ejecutable de
 `dist/` funciona standalone en su plataforma.
 
+## Versionado (SEMVER) — `VERSION`
+
+- `VERSION` (raíz) guarda la versión actual en `MAJOR.MINOR.PATCH` (ej. `1.1.0`).
+  **No editar a mano**: la manejan los workflows.
+- **Cada push a `main` sube el patch automáticamente** —
+  `.github/workflows/version-patch.yml` (commit bot `chore(version): bump patch`,
+  solo toca `VERSION`, por eso el workflow usa `paths-ignore` y no se engancha).
+- **Release manual**: Actions → workflow **release** → Run workflow. Sube el
+  **minor**, **resetea el patch a 0**, compila `dist/` (windows-x64, linux-x64,
+  macos-x64, macos-arm64), genera el changelog con los commits desde el último
+  tag (excluye los `chore(version)`) y crea el release de GitHub con los
+  ejecutables adjuntos y tag `vX.Y.Z`.
+
 ## Flujo de datos
 
 1. `src/merval.json` es la fuente de verdad. El binario lo incrusta y en

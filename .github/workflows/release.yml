@@ -1,0 +1,94 @@
+# Release manual: sube el MINOR, resetea el patch a 0, construye los
+# ejecutables de dist/ (4 plataformas), genera el changelog con los commits
+# desde el último release y publica el release de GitHub con los binarios.
+#
+# Se dispara a mano: GitHub → Actions → "release" → Run workflow.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      notas:
+        description: "Notas adicionales para el release (opcional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # historia completa para el changelog
+          fetch-tags: true
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/go.mod
+
+      - name: Calcular versión (minor +1, patch a 0)
+        id: ver
+        run: |
+          V=$(tr -d '[:space:]' < VERSION)
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "VERSION inválida: $V"; exit 1; }
+          IFS='.' read -r MA MI PA <<< "$V"
+          NEW="$MA.$((MI+1)).0"
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+          echo "anterior=$V" >> "$GITHUB_OUTPUT"
+          echo "Release: $V → $NEW"
+
+      - name: Actualizar VERSION y commitear (resetea el patch)
+        run: |
+          echo "${{ steps.ver.outputs.version }}" > VERSION
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add VERSION
+          git commit -m "chore(version): release v${{ steps.ver.outputs.version }} (minor +1, patch a 0)"
+          git push
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Construir dist (windows-x64, linux-x64, macos-x64, macos-arm64)
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-windows-x64.exe .
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-linux-x64 .
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-macos-x64 .
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -C src -trimpath -ldflags "-s -w" -o ../dist/merval-macos-arm64 .
+          ls -lh dist/
+
+      - name: Changelog (commits desde el último release)
+        run: |
+          LAST=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          if [ -n "$LAST" ]; then
+            RANGE="$LAST..HEAD"
+            TITULO="Cambios desde $LAST"
+          else
+            RANGE="HEAD"
+            TITULO="Cambios (primer release)"
+          fi
+          {
+            echo "## $TITULO"
+            echo
+            git log --pretty=format:'- %s (%h)' "$RANGE" | grep -v 'chore(version)' || true
+            echo
+            if [ -n "${{ github.event.inputs.notas }}" ]; then
+              echo
+              echo "## Notas"
+              echo
+              echo "${{ github.event.inputs.notas }}"
+            fi
+          } > RELEASE_NOTES.md
+          cat RELEASE_NOTES.md
+
+      - name: Crear tag y release con los ejecutables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.ver.outputs.version }}" \
+            --title "v${{ steps.ver.outputs.version }}" \
+            --target "$SHA" \
+            --notes-file RELEASE_NOTES.md \
+            dist/*
