@@ -2093,7 +2093,7 @@ function sinServiciosHTML(e, dirKey, terminal, aviso, atSec) {
   const hoy = proximoTrenHoy(e, terminal, dirKey, ahoraSeg);
   if (hoy) {
     h += '<div class="sin-hoy"><span class="badge hoy">🕐 HOY</span> ' +
-      'Próximo tren (estimado): <b>' + hoy.salida + '</b> (llega ~' + hoy.llega + ')</div>';
+      'Próximo tren (estimado): <b>' + hoy.salida + '</b> (arriba a las ~' + hoy.llega + ')</div>';
   } else {
     const p = primerServicioProximoDia(e, terminal, dirKey, 2);
     if (p) {
@@ -2104,7 +2104,7 @@ function sinServiciosHTML(e, dirKey, terminal, aviso, atSec) {
         (p.festivo ? ' · ' + escAttr(p.festivo) : '') + '</div>' +
         '<div class="sin-otrodia-sub">No quedan servicios hoy · primer tren del próximo día (estimado)</div>' +
         '<div class="tren ' + claseDestino(terminal.nombre) + '"><span class="sal">' + p.salida + '</span>' +
-        '<span class="lleg">llega ' + escAttr(terminal.nombre) + ' ~' + p.llega + '</span></div></div>';
+        '<span class="lleg">arriba a ' + escAttr(terminal.nombre) + ' ~' + p.llega + '</span></div></div>';
     }
   }
   h += '<div class="sin" style="margin-top:6px;font-size:.7rem">Estimación local según horario oficial.</div></div>';
@@ -2399,7 +2399,7 @@ function renderTramo(atSec) {
     const hoy = proximoTrenHoy(o, d, dirKey, atSec);
     html += '<div class="sin-bloque"><div class="sin-hoy"><span class="badge hoy">🕐 HOY</span> ' +
       'Próximo tren (estimado): <b>' + r.antes + '</b>' +
-      (hoy ? ' (llega ~' + hoy.llega + ')' : '') + '</div></div>';
+      (hoy ? ' (arriba a las ~' + hoy.llega + ')' : '') + '</div></div>';
   } else if (r.fin || !r.trenes || !r.trenes.length) {
     html += sinServiciosHTML(o, dirKey, d, undefined, atSec);
   } else {
@@ -2408,7 +2408,7 @@ function renderTramo(atSec) {
     html += '<div class="trenes">' + r.trenes.map(t =>
       '<div class="tren ' + tramoCls + '" data-dep="' + t.depSec + '"><div class="sal-row"><span class="sal">' + t.salida + '</span>' +
       '<span class="cnt" data-dep="' + t.depSec + '">—</span></div>' +
-      '<span class="lleg">llega ' + escAttr(d.nombre) + ' ~' + t.llega + '</span></div>').join("") + '</div>';
+      '<span class="lleg">arriba a ' + escAttr(d.nombre) + ' ~' + t.llega + '</span></div>').join("") + '</div>';
   }
   html += '</div>';
 
@@ -2933,10 +2933,10 @@ function trenRealTramo(s, syncMin, viaje, o, d) {
     const depMin = syncMin + Number(m[1]);
     cabeza = fmt(depMin);
     cnt = '<span class="cnt" data-dep="' + depMin * 60 + '">—</span>';
-    if (cubreDestino) extra = '<span class="lleg">llega ' + escAttr(d.nombre) + ' ~' + fmt(depMin + viaje) + '</span>';
+    if (cubreDestino) extra = '<span class="lleg">arriba a ' + escAttr(d.nombre) + ' ~' + fmt(depMin + viaje) + '</span>';
   } else if (cercano) {
     cabeza = cercano.sal;
-    if (cubreDestino) extra = '<span class="lleg">' + cercano.min + ' · llega ~' + viaje + ' min</span>';
+    if (cubreDestino) extra = '<span class="lleg">' + cercano.min + ' · arriba en ~' + viaje + ' min</span>';
   } else {
     cabeza = escAttr(s.tiempo || "—");
     if (cubreDestino) extra = '<span class="lleg">hora por confirmar</span>';
