@@ -355,6 +355,17 @@
 <script>
 const DATA = __DATA__;
 
+// EMOJI por estación: identidad visual al instante en tarjetas, fichas y selects
+const EMOJI = {
+  puerto: "⚓", bellavista: "🌅", francia: "🗼", baron: "🎩",
+  portales: "🏛️", recreo: "🏖️", miramar: "🔭", vinadelmar: "🍇",
+  hospital: "🏥", chorrillos: "💦", elsalto: "⛰️", valencia: "🏘️",
+  quilpue: "🌄", elsol: "☀️", elbelloto: "🌳", lasamericas: "🌎",
+  laconcepcion: "⭐", villaalemana: "🥨", sargentoaldea: "🎖️",
+  penablanca: "🏔️", limache: "🏁"
+};
+const emojiDe = slug => EMOJI[slug] || "🚉";
+
 // ---------- utilidades ----------
 const HM = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
 const fmt = min => String(Math.floor(min / 60) % 24).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0");
@@ -524,7 +535,7 @@ function poblarSelectTramo(sel, valorDefault) {
     for (const e of list) {
       const o = document.createElement("option");
       o.value = e.apiId;
-      o.textContent = e.nombre;
+      o.textContent = emojiDe(e.slug) + " " + e.nombre;
       if (e.apiId === valorDefault) o.selected = true;
       og.appendChild(o);
     }
@@ -590,7 +601,7 @@ function renderTramo(atSec) {
 
   const viajeTotal = cx ? viaje + cx.viajeMin : viaje;
 
-  let html = '<div class="tramo-meta"><b>' + o.nombre + ' → ' + (cx ? cx.nombre + ' 🚌' : d.nombre) + '</b> · ' +
+  let html = '<div class="tramo-meta"><b>' + emojiDe(o.slug) + ' ' + o.nombre + ' → ' + (cx ? cx.nombre + ' 🚌' : emojiDe(d.slug) + ' ' + d.nombre) + '</b> · ' +
     (dirKey === "hacia_puerto" ? "⬇️ hacia Puerto" : "⬆️ hacia Limache") +
     ' · franja: ' + franjaLabel(franja) + '</div>';
   html += '<div class="tramo-meta">⏱ viaje ~' + viajeTotal + ' min' + (cx ? ' (tren ' + viaje + ' + bus ~' + cx.viajeMin + ')' : ' (' + dist.toFixed(1) + ' km · ' + paradas + ' paradas)') +
@@ -738,9 +749,9 @@ function vecinasHTML(e) {
 
 const modal = document.getElementById("modal");
 function abrirFicha(e) {
-  document.getElementById("modalTitulo").textContent = e.nombre;
+  document.getElementById("modalTitulo").textContent = emojiDe(e.slug) + " " + e.nombre;
   document.getElementById("modalSub").textContent =
-    e.comuna + " · km " + e.kmDesdePuerto.toFixed(1) + " desde Puerto · " + diaLabel(tipoDia().tipo);
+    emojiDe(e.slug) + " " + e.comuna + " · km " + e.kmDesdePuerto.toFixed(1) + " desde Puerto · " + diaLabel(tipoDia().tipo);
   document.getElementById("modalBody").innerHTML = vecinasHTML(e) + fichaHTML(e);
   modal.classList.add("open");
   modal.scrollTop = 0;
@@ -790,7 +801,7 @@ function actualizarTarjeta(apiId) {
   if (e.apiId !== LIMACHE.apiId) dirs.push(dirHTML(e, LIMACHE, "hacia_limache", atSec, franja));
   const tp = tarifaNormal(e, PUERTO, franja), tl = tarifaNormal(e, LIMACHE, franja);
   const fallo = syncErrores[e.slug] && Date.now() - syncErrores[e.slug] < 4000;
-  card.innerHTML = `<div class="card-head"><h3>${e.nombre}</h3>
+  card.innerHTML = `<div class="card-head"><h3>${emojiDe(e.slug)} ${e.nombre}</h3>
     <button class="syncbtn${sincronizando.has(e.slug) ? " sync" : ""}" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php con proxies de respaldo)">${sincronizando.has(e.slug) ? "" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
   </div>
   <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
@@ -1075,7 +1086,7 @@ function renderAll(force) {
     const cargando = sincronizando.has(e.slug);
     const fallo = syncErrores[e.slug] && Date.now() - syncErrores[e.slug] < 4000;
     return `<div class="card" data-apiid="${e.apiId}">
-      <div class="card-head"><h3>${e.nombre}</h3>
+      <div class="card-head"><h3>${emojiDe(e.slug)} ${e.nombre}</h3>
         <button class="syncbtn" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php con proxies de respaldo)">${cargando ? "⏳" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
       </div>
       <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
@@ -1418,7 +1429,7 @@ document.getElementById("aviso").textContent = DATA.aviso;
         refrescar();
       });
       label.appendChild(cb);
-      label.appendChild(document.createTextNode(e.nombre));
+      label.appendChild(document.createTextNode(emojiDe(e.slug) + " " + e.nombre));
       const km = document.createElement("span");
       km.className = "km";
       km.textContent = "km " + e.kmDesdePuerto.toFixed(1);
