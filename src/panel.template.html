@@ -1289,6 +1289,15 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
   }
+  /* Composición del tren informada por ms4 (campo tipo: doble / simple) */
+  .tren .tipo {
+    font-size: 0.62rem;
+    margin-left: 3px;
+    vertical-align: 1px;
+    opacity: 0.85;
+    cursor: help;
+  }
+  .tren .tipo.doble { opacity: 1; }
   .tren .cnt {
     font-family: var(--font-mono);
     font-size: 0.68rem;
@@ -1837,6 +1846,7 @@
         <span class="leg"><span class="dot" style="background:var(--mar)"></span>← Puerto (costa)</span>
         <span class="leg"><span class="dot" style="background:var(--tomate)"></span>Limache (valle) →</span>
         <span class="leg"><span class="dot" style="background:var(--militar)"></span>corto</span>
+        <span class="leg" title="Composición informada por EFE (ms4): doble = 2 unidades, simple = 1 unidad">🚆 doble · 🚋 simple</span>
       </div>
     </div>
     <div class="corredor-scroll" id="corredorScroll" role="region" aria-label="Estaciones de Puerto a Limache" tabindex="0">
@@ -2849,20 +2859,29 @@ function claseDestino(hasta) {
   return "dest-intermedio";
 }
 
+// Campo «tipo» de ms4: "doble" = 2 unidades acopladas, "simple" = 1 unidad.
+function tipoIcon(s) {
+  const t = (s && s.tipo || "").toLowerCase();
+  if (t === "doble") return '<span class="tipo doble" title="Tren doble (2 unidades)">🚆</span>';
+  if (t === "simple") return '<span class="tipo simple" title="Tren simple (1 unidad)">🚋</span>';
+  return "";
+}
+
 function trenRealHTML(s, syncMin, syncT) {
   const m = /^(\d+)\s+minutos?$/i.exec(s.tiempo || "");
   const hasta = (s.hasta || "").replace(/^hasta\s+/i, "");
   const cercano = etiquetaCercano(s.tiempo);
+  const tipo = tipoIcon(s);
   let cuerpo;
   if (m) {
     const depMin = syncMin + Number(m[1]);
-    cuerpo = `<div class="sal-row"><span class="sal">${fmt(depMin)}</span><span class="cnt" data-dep="${depMin * 60}">—</span></div>` +
+    cuerpo = `<div class="sal-row"><span class="sal">${fmt(depMin)}${tipo}</span><span class="cnt" data-dep="${depMin * 60}">—</span></div>` +
       (hasta ? `<span class="lleg">→ ${escAttr(hasta)}</span>` : "");
   } else if (cercano) {
-    cuerpo = `<div class="sal-row"><span class="sal">${cercano.sal}</span></div><span class="lleg">${cercano.min}` +
+    cuerpo = `<div class="sal-row"><span class="sal">${cercano.sal}${tipo}</span></div><span class="lleg">${cercano.min}` +
       (hasta ? ` · → ${escAttr(hasta)}` : "") + `</span>`;
   } else {
-    cuerpo = `<span class="sal">${escAttr(s.tiempo || "—")}</span>`;
+    cuerpo = `<span class="sal">${escAttr(s.tiempo || "—")}${tipo}</span>`;
   }
   return `<div class="tren ${claseDestino(s.hasta)}${cercano ? " now" : ""}"${cercano && syncT ? ` data-sync-t="${syncT}"` : ""}>${cuerpo}</div>`;
 }
@@ -2876,14 +2895,14 @@ function trenRealTramo(s, syncMin, viaje, o, d) {
   let cabeza, cnt = "", extra = "";
   if (m) {
     const depMin = syncMin + Number(m[1]);
-    cabeza = fmt(depMin);
+    cabeza = fmt(depMin) + tipoIcon(s);
     cnt = '<span class="cnt" data-dep="' + depMin * 60 + '">—</span>';
     if (cubreDestino) extra = '<span class="lleg">llega ' + escAttr(d.nombre) + ' ~' + fmt(depMin + viaje) + '</span>';
   } else if (cercano) {
-    cabeza = cercano.sal;
+    cabeza = cercano.sal + tipoIcon(s);
     if (cubreDestino) extra = '<span class="lleg">' + cercano.min + ' · llega ~' + viaje + ' min</span>';
   } else {
-    cabeza = escAttr(s.tiempo || "—");
+    cabeza = escAttr(s.tiempo || "—") + tipoIcon(s);
     if (cubreDestino) extra = '<span class="lleg">hora por confirmar</span>';
   }
   if (!cubreDestino) extra = '<span class="lleg">⚠ termina en ' + escAttr(hasta) + ' · no llega</span>';
