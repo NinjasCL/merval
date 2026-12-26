@@ -51,7 +51,7 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
   y al cambiar la selección, sincroniza en background las estaciones visibles
   contra el puente propio (`src/merval.php`, deploy en
   ninjas.cl/merval/): escalonado (400 ms entre estaciones, orden de línea),
-  solo el puente — nunca proxies públicos en automático —, aborta tras 2
+  solo el puente `merval.php` (sin proxies públicos), aborta tras 2
   fallos, respeta el TTL de localStorage (`merval.sync.v1`, 60 s) y salta las
   estaciones descartadas por el usuario (`sincDescartadas`); las tarjetas
   pasan de estimación a datos EFE a medida que llegan. El planificador de tramo
@@ -59,7 +59,7 @@ SKILL.md                # skill para LLMs (consultas de horarios/tarifas vía el
   (trenes que no alcanzan el destino, atenuados); su origen se incluye en la
   pasada aunque su tarjeta no esté visible y se sincroniza al cambiarlo.
   El botón 🔄 sincroniza
-  una estación a pedido con la cadena completa (puente→allorigins→codetabs).
+  una estación a pedido contra el mismo puente `merval.php`.
   Links externos: Google Maps.
 - **Hora siempre `America/Santiago`** en el panel, independiente de la zona
   del navegador que lo ve. La zona usada se muestra bajo el reloj.

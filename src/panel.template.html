@@ -877,7 +877,7 @@ function actualizarTarjeta(apiId) {
   const tp = tarifaNormal(e, PUERTO, franja), tl = tarifaNormal(e, LIMACHE, franja);
   const fallo = syncErrores[e.slug] && Date.now() - syncErrores[e.slug] < 4000;
   card.innerHTML = `<div class="card-head"><h3>${emojiDe(e.slug)} ${e.nombre}</h3>
-    <button class="syncbtn${sincronizando.has(e.slug) ? " sync" : ""}" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php con proxies de respaldo)">${sincronizando.has(e.slug) ? "" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
+    <button class="syncbtn${sincronizando.has(e.slug) ? " sync" : ""}" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php)">${sincronizando.has(e.slug) ? "" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
   </div>
   <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
   ${amenHTML(e)}
@@ -903,20 +903,12 @@ function actualizarTarjeta(apiId) {
 // (ids 1-21 = apiId) SIN autenticación. El servidor no envía cabeceras CORS, así
 // que el navegador no puede leer la respuesta directa: la consulta pasa por
 // nuestro puente merval.php (https://ninjas.cl/merval/merval.php, src/merval.php:
-// valida el arg, cachea 30 s en disco y agrega CORS), con proxies públicos de
-// respaldo si el puente no está disponible. Cada consulta se guarda en
+// valida el arg, cachea 30 s en disco y agrega CORS). Cada consulta se guarda en
 // localStorage — evita repetir el golpe al servidor dentro de la ventana de
 // frescura y deja el dato disponible sin conexión (💾 con su hora).
 // Honestidad (como toda la app): EFE no documenta esta API para terceros y no
 // está confirmado que los tiempos sean tiempo real estricto.
-const MS4_URL = "https://ms4.metrovalparaiso.cl/?arg=";
-const MS4_PROXIES = [
-  // puente propio: merval.php en ninjas.cl — mismo contrato que ms4 + CORS + caché
-  u => u.replace("https://ms4.metrovalparaiso.cl/?arg=", "https://ninjas.cl/merval/merval.php?arg="),
-  // respaldo si el puente no está disponible: proxies públicos
-  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
-  u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u)
-];
+const MS4_PUENTE = "https://ninjas.cl/merval/merval.php?arg="; // puente propio: mismo contrato que ms4 + CORS + caché
 const SYNC_KEY = "merval.sync.v1";
 const SYNC_PASS_KEY = "merval.sync.last"; // timestamp (epoch ms) de la última pasada completa
 const SYNC_TTL = 60000; // ms: anti-spam del botón 🔄 manual (no re-consultar clicks rápidos)
@@ -954,30 +946,22 @@ function guardarSync() {
   } catch (e) {}
 }
 
-// pedirMS4 consulta un par origen/destino por la cadena de vías. Con soloPuente
-// (sincronización automática) se usa ÚNICAMENTE el puente propio: los proxies
-// públicos son solo para las consultas manuales del usuario.
-async function pedirMS4(apiId, idDestino, soloPuente) {
-  const url = MS4_URL + encodeURIComponent(JSON.stringify({ idOrigen: apiId, idDestino }));
-  const vias = soloPuente ? [MS4_PROXIES[0]] : MS4_PROXIES;
-  let ultimoError = null;
-  for (const via of vias) {
-    try {
-      const r = await fetch(via(url), { headers: { Accept: "application/json" } });
-      if (!r.ok) { ultimoError = "HTTP " + r.status; continue; }
-      const j = await r.json();
-      if (j && j.status === "OK" && j.object && Array.isArray(j.object.servicios)) return j;
-      ultimoError = "respuesta inesperada";
-    } catch (e) { ultimoError = e.name || "error"; }
-  }
-  throw new Error(ultimoError || "sin conexión");
+// pedirMS4 consulta un par origen/destino únicamente a través del puente propio
+// (merval.php); sin proxies públicos de respaldo.
+async function pedirMS4(apiId, idDestino) {
+  const url = MS4_PUENTE + encodeURIComponent(JSON.stringify({ idOrigen: apiId, idDestino }));
+  const r = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  if (j && j.status === "OK" && j.object && Array.isArray(j.object.servicios)) return j;
+  throw new Error("respuesta inesperada");
 }
 
 // sincronizarEstacion consulta ambas direcciones de la estación y guarda el
 // resultado. Devuelve true si hay datos (nuevos o de caché fresco). Con
 // silencioso (automático) no se muestra el feedback de error: quedan las
 // estimaciones locales.
-async function sincronizarEstacion(slug, soloPuente, silencioso) {
+async function sincronizarEstacion(slug, silencioso) {
   if (sincronizando.has(slug)) return !!syncData[slug];
   const estacion = DATA.estaciones.find(x => x.slug === slug);
   if (!estacion) return false;
@@ -993,7 +977,7 @@ async function sincronizarEstacion(slug, soloPuente, silencioso) {
   if (estacion.apiId !== PUERTO.apiId) dirs.push(["hacia_puerto", 1]);
   if (estacion.apiId !== LIMACHE.apiId) dirs.push(["hacia_limache", 21]);
   try {
-    const respuestas = await Promise.all(dirs.map(([, id]) => pedirMS4(estacion.apiId, id, soloPuente)));
+    const respuestas = await Promise.all(dirs.map(([, id]) => pedirMS4(estacion.apiId, id)));
     const dato = { t: Date.now() };
     dirs.forEach(([dirKey], i) => { dato[dirKey] = respuestas[i].object.servicios.slice(0, 3); });
     if (!dirs.some(([dirKey]) => dato[dirKey].length)) {
@@ -1022,9 +1006,9 @@ async function sincronizarEstacion(slug, soloPuente, silencioso) {
 // sincronizarVisibles: al cargar la página (y al cambiar la selección) consulta
 // el puente propio por cada estación visible con datos vencidos. El cálculo
 // local se muestra primero y cada tarjeta pasa a los datos de EFE a medida que
-// llegan (escalonado, con pausa entre estaciones). Solo usa el puente propio —
-// nunca proxies públicos en automático — y si el puente no responde dos veces
-// seguidas se aborta en silencio: quedan las estimaciones.
+// llegan (escalonado, con pausa entre estaciones). Solo usa el puente propio y
+// si no responde dos veces seguidas se aborta en silencio: quedan las
+// estimaciones.
 let sincAutoActiva = false;
 let sincUltimaPasada = 0; // instante de la última pasada automática iniciada
 async function sincronizarVisibles() {
@@ -1054,7 +1038,7 @@ async function sincronizarVisibles() {
       if ((!seleccion.has(s.apiId) && s.apiId !== origenTramo && s.apiId !== destinoTramo) || sincDescartadas.has(s.slug)) continue;
       const previo = syncData[s.slug];
       if (previo && Date.now() - previo.t < syncTTLPara(previo)) continue; // TTL inteligente
-      const ok = await sincronizarEstacion(s.slug, true, true);
+      const ok = await sincronizarEstacion(s.slug, true);
       fallosPuente = ok ? 0 : fallosPuente + 1;
       if (fallosPuente >= 2) break; // el puente no está disponible: no insistir
       await new Promise(r => setTimeout(r, SYNC_CARGA_PAUSA));
@@ -1162,7 +1146,7 @@ function renderAll(force) {
     const fallo = syncErrores[e.slug] && Date.now() - syncErrores[e.slug] < 4000;
     return `<div class="card" data-apiid="${e.apiId}">
       <div class="card-head"><h3>${emojiDe(e.slug)} ${e.nombre}</h3>
-        <button class="syncbtn" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php con proxies de respaldo)">${cargando ? "⏳" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
+        <button class="syncbtn" data-slug="${e.slug}" type="button" title="Consultar los próximos trenes reales en el servidor de EFE (se guarda en este navegador; la consulta pasa por nuestro puente merval.php)">${cargando ? "⏳" : "🔄"}</button>${fallo ? '<span class="syncerr">✗ sin conexión</span>' : ""}
       </div>
       <div class="meta">${e.comuna} · <span class="km">km ${e.kmDesdePuerto.toFixed(1)}</span> desde Puerto</div>
       ${amenHTML(e)}
